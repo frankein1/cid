@@ -49,3 +49,4 @@ pypdfium2==5.13.0
 # Utilitaires supplémentaires
 python-dateutil==2.8.2
 pytz==2024.1
+whitenoise==6.12.0

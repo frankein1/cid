@@ -55,6 +55,10 @@ try:
 except Exception as e:
     print(f"⚠️  Erreur migrations (on continue): {e}")
 
+# Fichiers statiques (logo, scripts) collectés pour WhiteNoise
+print("📦 Collecte des fichiers statiques...")
+call_command('collectstatic', '--noinput', verbosity=0)
+
 # ============================================================
 # Étape 2 : Superuser (fallback si pas créé par install)
 # ============================================================
