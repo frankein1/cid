@@ -50,7 +50,7 @@
                                 <i class="fas fa-users mr-2"></i>Bénéficiaires
                                 <i class="fas fa-chevron-down ml-1 text-xs"></i>
                             </button>
-                            <div id="ben-menu" class="hidden absolute left-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200">
+                            <div id="ben-menu" class="whitespace-normal hidden absolute left-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200">
                                 <a href="{% url 'beneficiaire:annuaire' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Rechercher / créer un usager</a>
                                 <a href="{% url 'beneficiaire:annuaire' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Annuaire (toutes MDS)</a>
                             </div>
@@ -63,7 +63,7 @@
                                 <i class="fas fa-hands-helping mr-2"></i>Accompagnement
                                 <i class="fas fa-chevron-down ml-1 text-xs"></i>
                             </button>
-                            <div id="acc-menu" class="hidden absolute left-0 mt-2 w-64 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200 max-h-[80vh] overflow-y-auto">
+                            <div id="acc-menu" class="whitespace-normal hidden absolute left-0 mt-2 w-64 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200 max-h-[80vh] overflow-y-auto">
                                 {% if user.is_superuser or user|a_la_capacite:'peut_voir' or user|acces_insertion %}
                                 <div class="px-4 pt-2 pb-1 text-xs font-semibold text-gray-400 uppercase">Logement</div>
                                 {% if user.is_superuser or user|a_la_capacite:'peut_voir' %}
@@ -112,7 +112,7 @@
                                 <i class="fas fa-calendar-alt mr-2"></i>Planning
                                 <i class="fas fa-chevron-down ml-1 text-xs"></i>
                             </button>
-                            <div id="planning-menu" class="hidden absolute left-0 mt-2 w-64 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200">
+                            <div id="planning-menu" class="whitespace-normal hidden absolute left-0 mt-2 w-64 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200">
     <div class="px-4 py-2 text-xs font-semibold text-gray-400 uppercase">Consultation</div>
     <a href="{% url 'planning:calendrier_rdv' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
         <i class="fas fa-calendar-day mr-2 w-4"></i>Calendrier mensuel
@@ -204,7 +204,7 @@
         <i class="fas fa-screwdriver-wrench mr-2"></i>Admin
         <i class="fas fa-chevron-down ml-1 text-xs"></i>
     </button>
-    <div id="admin-menu" class="hidden absolute right-0 mt-2 w-[34rem] max-w-[95vw] max-h-[80vh] overflow-y-auto bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200">
+    <div id="admin-menu" class="whitespace-normal hidden absolute right-0 mt-2 w-[34rem] max-w-[95vw] max-h-[80vh] overflow-y-auto bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200">
       <div class="grid grid-cols-2 divide-x divide-gray-100">
        <div>
         <div class="px-4 py-2 text-xs font-semibold text-gray-400 uppercase">Paramétrage</div>
@@ -258,7 +258,7 @@
     </button>
 
     <div id="cadre-menu"
-         class="hidden absolute left-0 mt-2 w-56 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200">
+         class="whitespace-normal hidden absolute left-0 mt-2 w-56 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200">
 
         <div class="px-4 py-2 text-xs font-semibold text-gray-400 uppercase">
             Décisions
@@ -326,13 +326,13 @@
         <span id="msg-badge-mobile" class="hidden absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-bold"></span>
     </button>
     <div class="relative z-[60] mr-2" data-menu-profil>
-        <button type="button" id="profil-bouton" aria-haspopup="menu" aria-expanded="false" aria-controls="profil-menu"
+        <button type="button" id="profil-button" aria-haspopup="menu" aria-expanded="false" aria-controls="profil-dropdown"
                 aria-label="Mon compte" title="Mon compte"
                 class="flex items-center rounded-full p-0.5 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-white">
             <img src="{% static 'img/logo-profil.svg' %}" alt="" class="h-8 w-8">
         </button>
-        <div id="profil-menu" role="menu" hidden
-             class="absolute right-0 mt-2 w-56 bg-white text-gray-800 rounded-md shadow-lg py-1 z-50">
+        <div id="profil-dropdown" role="menu" hidden
+             class="whitespace-normal absolute right-0 mt-2 w-56 bg-white text-gray-800 rounded-md shadow-lg py-1 z-50">
             <div class="px-4 py-2 border-b border-gray-200">
                 <p class="text-sm font-medium truncate">{{ user.get_full_name|default:user.username }}</p>
                 {% if user.groups.all %}
