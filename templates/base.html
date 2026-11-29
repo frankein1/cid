@@ -330,24 +330,28 @@
         <i class="fas fa-bars text-xl"></i>
         <span id="msg-badge-mobile" class="hidden absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-bold"></span>
     </button>
-    <span class="text-blue-100 text-sm mr-4 hidden sm:block">
-        <a href="{% url 'core:mon_profil' %}" class="hover:text-white hover:underline" title="Mon profil et mon mot de passe"><i class="fas fa-user-circle mr-1"></i>
-        {{ user.get_full_name|default:user.username }}</a>
-        {% if user.groups.all %}
-            <br>
-            <span class="text-xs text-blue-200">
-                {% for group in user.groups.all %}
-                    {{ group.name }}{% if not forloop.last %}, {% endif %}
-                {% endfor %}
-            </span>
-        {% endif %}
-    </span>
-    <form action="{% url 'logout' %}" method="post" class="inline">
-        {% csrf_token %}
-        <button type="submit" class="bg-blue-700 hover:bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-200">
-            Déconnexion
+    <div class="relative mr-2" data-menu-profil>
+        <button type="button" id="profil-bouton" aria-haspopup="menu" aria-expanded="false" aria-controls="profil-menu"
+                aria-label="Mon compte" title="Mon compte"
+                class="flex items-center rounded-full p-0.5 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-white">
+            <img src="{% static 'img/logo-profil.svg' %}" alt="" class="h-8 w-8">
         </button>
-    </form>
+        <div id="profil-menu" role="menu" hidden
+             class="absolute right-0 mt-2 w-56 bg-white text-gray-800 rounded-md shadow-lg py-1 z-50">
+            <div class="px-4 py-2 border-b border-gray-200">
+                <p class="text-sm font-medium truncate">{{ user.get_full_name|default:user.username }}</p>
+                {% if user.groups.all %}
+                <p class="text-xs text-gray-500 truncate">{% for group in user.groups.all %}{{ group.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+                {% endif %}
+            </div>
+            <a href="{% url 'core:mon_profil' %}" role="menuitem" class="block px-4 py-2 text-sm hover:bg-blue-50">Modifier mon profil</a>
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" role="menuitem" class="w-full text-left px-4 py-2 text-sm hover:bg-red-50">Déconnexion</button>
+            </form>
+        </div>
+    </div>
+    <script src="{% static 'js/menu_profil.js' %}" defer></script>
     {% else %}
     <a href="{% url 'login' %}" class="bg-white text-blue-800 px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-50">
         Connexion Agent
