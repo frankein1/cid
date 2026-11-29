@@ -8,7 +8,10 @@
 # beneficiaire/forms.py - VERSION CORRIGÉE
 """
 
+import re
+
 from django import forms
+from django.core.exceptions import ValidationError
 from django.db.models import Q as models_Q
 from django.utils import timezone
 from django.contrib.auth import get_user_model
@@ -21,6 +24,23 @@ from .fields import (
 )
 
 User = get_user_model()
+
+# Numéro de sécurité sociale (NIR) : 15 caractères = 13 (sexe, année, mois, département, commune, ordre)
+# + clé de 2 chiffres. Le département (positions 6-7) peut valoir 2A ou 2B pour la Corse, rien d'autre.
+PATTERN_NIR = r"[1-9]\d{4}(2[AB]|\d{2})\d{6}\d{2}"
+MESSAGE_NIR = ("Le numéro de sécurité sociale comporte 15 caractères : 13 chiffres (2A ou 2B à la place "
+               "du département pour la Corse) puis une clé de 2 chiffres.")
+
+
+def valider_nir(valeur):
+    """Renvoie le NIR en majuscules sans espaces, ou lève ValidationError. Vide accepté."""
+    nir = re.sub(r"\s", "", (valeur or "")).upper()
+    if not nir:
+        return ""
+    if not re.fullmatch(PATTERN_NIR, nir):
+        raise ValidationError(MESSAGE_NIR)
+    return nir
+
 
 class BeneficiaireForm(forms.ModelForm):
     telephone_mobile = TelephoneField(
@@ -94,6 +114,9 @@ class BeneficiaireForm(forms.ModelForm):
         # Filtrage dynamique des référents si la MDS est connue
         if self.instance and hasattr(self.instance, 'mds') and self.instance.mds:
             self.fields["referent_mds"].queryset = User.objects.filter(mds_principale=self.instance.mds)
+
+    def clean_nir(self):
+        return valider_nir(self.cleaned_data.get('nir'))
 
     def clean_date_naissance(self):
         date = self.cleaned_data.get('date_naissance')

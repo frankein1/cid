@@ -45,3 +45,17 @@ class LectureHorairesTests(SimpleTestCase):
         self.assertEqual(verifier_pas_de_dix(time(10, 40)), time(10, 40))
         with self.assertRaises(ValidationError):
             verifier_pas_de_dix(time(10, 5))
+
+
+class SaisieSansSeparateursTests(SimpleTestCase):
+    def test_heure_sans_deux_points(self):
+        self.assertEqual(lire_heure("1500"), time(15, 0))
+        self.assertEqual(lire_heure("0930"), time(9, 30))
+
+    def test_date_sans_barres(self):
+        moment = lire_date_heure("17112000 1500")
+        self.assertEqual(timezone.localtime(moment).date(), date(2000, 11, 17))
+        self.assertEqual(timezone.localtime(moment).hour, 15)
+
+    def test_date_sans_barres_ni_heure_refusee(self):
+        self.assertIsNone(lire_date_heure("17112000"))

@@ -10,7 +10,7 @@ VERSION FINALE AVEC RECHERCHE BÉNÉFICIAIRE
 """
 
 from django import forms
-from core.horaires import TexteHoraire, TexteDateHeure, verifier_pas_de_dix
+from core.horaires import TexteHoraire, TexteDateHeure, HeureSaisie, verifier_pas_de_dix
 from django.core.exceptions import ValidationError
 from django.contrib.auth import get_user_model
 
@@ -301,8 +301,8 @@ class RdvAgentForm(SaisieHoraire, forms.Form):
     motif = forms.ChoiceField(label="Motif")
     agent = forms.ModelChoiceField(queryset=User.objects.none(), label="Agent")
     date = forms.DateField(label="Date", widget=forms.DateInput(attrs={'type': 'date'}))
-    heure_debut = forms.TimeField(label="Début", widget=TexteHoraire())
-    heure_fin = forms.TimeField(label="Fin", widget=TexteHoraire())
+    heure_debut = HeureSaisie(label="Début", widget=TexteHoraire())
+    heure_fin = HeureSaisie(label="Fin", widget=TexteHoraire())
     beneficiaire_id = forms.IntegerField(required=False, widget=forms.HiddenInput())
     lieu_type = forms.ChoiceField(label="Lieu", choices=TYPES_LIEU, required=False, initial='')
     lieu_precision = forms.CharField(label="Précision du domicile", required=False, max_length=120,
@@ -420,8 +420,8 @@ class ReunionForm(SaisieHoraire, forms.Form):
                                help_text="Visible des seuls participants. Ex. : Synthèse IP, réunion d'équipe…")
     domaine = forms.ChoiceField(label="Domaine", initial='INSTITUTIONNEL')
     date = forms.DateField(label="Date", widget=forms.DateInput(attrs={'type': 'date'}))
-    heure_debut = forms.TimeField(label="Début", widget=TexteHoraire())
-    heure_fin = forms.TimeField(label="Fin", widget=TexteHoraire())
+    heure_debut = HeureSaisie(label="Début", widget=TexteHoraire())
+    heure_fin = HeureSaisie(label="Fin", widget=TexteHoraire())
     lieu_precis = forms.CharField(label="Lieu", max_length=200, required=False, initial="Salle de réunion")
     ordre_du_jour = forms.CharField(label="Ordre du jour", required=False, widget=forms.Textarea(attrs={'rows': 3}))
     participants = forms.ModelMultipleChoiceField(queryset=User.objects.none(), label="Participants",

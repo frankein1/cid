@@ -15,6 +15,9 @@ from django.utils import timezone
 
 PATTERN_HEURE = r"([01]\d|2[0-3]):[0-5]\d"
 PATTERN_DATE_HEURE = r"\d{2}/\d{2}/\d{4} " + PATTERN_HEURE
+# Saisie tolérée : les deux-points sont facultatifs (1500 = 15:00), idem pour les barres (17112000 = 17/11/2000)
+PATTERN_HEURE_SAISIE = r"([01]\d|2[0-3]):?[0-5]\d"
+PATTERN_DATE_HEURE_SAISIE = r"\d{2}/?\d{2}/?\d{4}( \d{2}:?\d{2})?"
 MESSAGE_PAS_DE_DIX = "Les horaires se saisissent par pas de 10 minutes (00, 10, 20, 30, 40 ou 50)."
 
 
@@ -23,7 +26,7 @@ class TexteHoraire(forms.TimeInput):
     input_type = 'text'
 
     def __init__(self, attrs=None, format=None):
-        base = {'placeholder': 'HH:MM', 'pattern': PATTERN_HEURE, 'maxlength': '5', 'inputmode': 'numeric',
+        base = {'placeholder': 'HH:MM', 'pattern': PATTERN_HEURE_SAISIE, 'maxlength': '5', 'inputmode': 'numeric',
                 'autocomplete': 'off'}
         super().__init__(attrs={**base, **(attrs or {})}, format='%H:%M')
 
@@ -33,22 +36,40 @@ class TexteDateHeure(forms.DateTimeInput):
     input_type = 'text'
 
     def __init__(self, attrs=None, format=None):
-        base = {'placeholder': 'JJ/MM/AAAA HH:MM', 'pattern': PATTERN_DATE_HEURE, 'maxlength': '16',
+        base = {'placeholder': 'JJ/MM/AAAA HH:MM', 'pattern': PATTERN_DATE_HEURE_SAISIE, 'maxlength': '16',
                 'inputmode': 'numeric', 'autocomplete': 'off'}
         super().__init__(attrs={**base, **(attrs or {})}, format='%d/%m/%Y %H:%M')
 
 
-def lire_heure(texte):
-    """Heure saisie (HH:MM) -> time, ou None si vide ou invalide."""
+def normaliser_heure(texte):
+    """1500 ou 15:00 -> 15:00 ; renvoie le texte inchangé si la forme n'est pas reconnue."""
     texte = (texte or '').strip()
+    m = re.fullmatch(r"(\d{2}):?(\d{2})", texte)
+    return f"{m.group(1)}:{m.group(2)}" if m else texte
+
+
+def normaliser_date_heure(texte):
+    """17112000 1500, 17/11/2000 15:00 ou 17112000 -> 17/11/2000 15:00 (ou 17/11/2000 si pas d'heure)."""
+    texte = (texte or '').strip()
+    m = re.fullmatch(r"(\d{2})/?(\d{2})/?(\d{4})(?:\s+(\d{2}):?(\d{2}))?", texte)
+    if not m:
+        return texte
+    jour, mois, annee, heure, minute = m.groups()
+    base = f"{jour}/{mois}/{annee}"
+    return f"{base} {heure}:{minute}" if heure else base
+
+
+def lire_heure(texte):
+    """Heure saisie (HH:MM ou HHMM) -> time, ou None si vide ou invalide."""
+    texte = normaliser_heure(texte)
     if not re.fullmatch(PATTERN_HEURE, texte):
         return None
     return datetime.strptime(texte, '%H:%M').time()
 
 
 def lire_date_heure(texte):
-    """Date et heure saisies (JJ/MM/AAAA HH:MM, ou format ISO des anciens liens) -> datetime aware (heure de Paris)."""
-    texte = (texte or '').strip()
+    """Date et heure saisies (JJ/MM/AAAA HH:MM, JJMMAAAA HHMM, ou format ISO des anciens liens) -> datetime aware (heure de Paris)."""
+    texte = normaliser_date_heure(texte)
     for fmt in ('%d/%m/%Y %H:%M', '%Y-%m-%dT%H:%M'):
         try:
             naive = datetime.strptime(texte, fmt)
@@ -76,3 +97,21 @@ def verifier_pas_de_dix_date_heure(moment):
     if moment is not None and moment.minute % 10:
         raise ValidationError(MESSAGE_PAS_DE_DIX)
     return moment
+
+
+class HeureSaisie(forms.TimeField):
+    """Champ heure qui accepte 15:00 comme 1500."""
+
+    def to_python(self, value):
+        if isinstance(value, str):
+            value = normaliser_heure(value)
+        return super().to_python(value)
+
+
+class DateHeureSaisie(forms.DateTimeField):
+    """Champ date et heure qui accepte 17/11/2000 15:00 comme 17112000 1500."""
+
+    def to_python(self, value):
+        if isinstance(value, str):
+            value = normaliser_date_heure(value)
+        return super().to_python(value)

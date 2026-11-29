@@ -207,7 +207,9 @@
 {% endblock %}
 
 {% block extra_js %}
+<script src="{% static 'js/insee_naissance.js' %}"></script>
 <script>
+document.addEventListener('DOMContentLoaded', function() { initInseeNaissance('{{ form.lieu_naissance.id_for_label }}', '{{ form.code_insee_naissance.id_for_label }}'); });
 document.addEventListener('DOMContentLoaded', function() {
     // === 1. CHARGEMENT DYNAMIQUE RÉFÉRENTS MDS ===
     const mdsField = document.getElementById('id_mds');
