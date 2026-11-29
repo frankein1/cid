@@ -422,7 +422,7 @@
                         </td>
                         <td>
                             {% if creneau.beneficiaire and creneau.statut == 'RESERVE' %}
-                                <a href="{% url 'beneficiaire:detail' creneau.beneficiaire.pk %}" 
+                                <a href="{% url 'beneficiaire:detail_beneficiaire' code_interne=creneau.beneficiaire.code_interne %}" 
                                    class="lien-beneficiaire">
                                     {{ creneau.beneficiaire.nom }} {{ creneau.beneficiaire.prenom }}
                                     <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
