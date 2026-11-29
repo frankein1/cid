@@ -293,6 +293,32 @@ if DEBUG:
         },
     }
 
+if not DEBUG:
+    # Hors debug, Django n'écrit pas les erreurs 500 sur la sortie standard (il envoie des mails aux admins).
+    # On les envoie sur la console pour que les logs Render montrent la trace.
+    LOGGING = {
+        'version': 1,
+        'disable_existing_loggers': False,
+        'handlers': {
+            'console': {
+                'class': 'logging.StreamHandler',
+                'level': 'ERROR',
+            },
+        },
+        'loggers': {
+            'django.request': {
+                'handlers': ['console'],
+                'level': 'ERROR',
+                'propagate': False,
+            },
+            'django.security': {
+                'handlers': ['console'],
+                'level': 'ERROR',
+                'propagate': False,
+            },
+        },
+    }
+
 # ============================================================
 # DIVERS
 # ============================================================
