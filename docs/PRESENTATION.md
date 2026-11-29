@@ -8,9 +8,16 @@ La démonstration ne contient que des données fictives (voir `DONNEES_FICTIVES.
 ## Modules
 
 - **Fiche usager** : identité, foyer et liens familiaux, points d'attention, documents (GED), messages, historique.
-- **Agenda** : permanences, visites à domicile, réunions ; vue depuis la fiche usager.
-- **Aides financières (AFASE)** : demande, contrôle, inspecteur, régie.
-- **Protection de l'enfance** : informations préoccupantes et suivi ASE, avec accès réservés.
+- **Agenda** : permanences, visites à domicile, réunions, rendez-vous hors permanence. Les horaires se saisissent en 24 h, par pas de 10 minutes. Les rendez-vous à la MDS se prennent aux heures d'ouverture (9 h - 12 h, 13 h 30 - 17 h) ; hors de ces heures, le lieu est un autre lieu (domicile, tiers lieu).
+  - **Salles de réception** : une salle est réservée sur l'horaire du rendez-vous, avec une marge de 30 minutes après un rendez-vous hors permanence. Une permanence a priorité sur les rendez-vous hors permanence. La salle n'apparaît pas sur les courriers.
+  - **Lieu d'un rendez-vous** : un mémo (MDS, domicile ou autre). Le courrier de convocation reprend ce mémo.
+  - **Mon planning** : les rendez-vous de l'agent sur les 14 prochains jours, co-interventions comprises.
+  - **Permanences du jour** : vue de l'accueil (venu, absent), impression PDF et envoi par mail à la demande.
+- **Relation usager** : demandes, traitement, rendez-vous posé dans l'agenda, courrier de convocation (un courrier ne part jamais sans rendez-vous).
+- **Aides financières (AFASE)** : demande, contrôle, inspecteur, régie. Les destinataires de l'UAGAF se gèrent par fichier CSV dans l'administration.
+- **Logement** : expulsions (convocations liées à un rendez-vous, avec réservation de salle), logement indigne (visites), DALO (cerfa).
+- **Adultes vulnérables** : suivi des situations d'adultes vulnérables.
+- **Protection de l'enfance** : informations préoccupantes (auditions, convocations liées à l'agenda), avec accès réservés. Le suivi ASE et l'embryon de module IP sont archivés dans le dépôt (non chargés).
 - **RSA – Insertion** (`INSERTION.md`) : contrats, prescriptions, commission de réorientation, file active et statistiques.
 - **Modèles de courriers** (`MODELES_COURRIERS.md`).
 - **Simulation des droits** (`SIMULATION_DROITS.md`) : RSA, prime d'activité, aide au logement, prestations familiales, estimés avec OpenFisca à partir du foyer de la fiche, sans ressaisie ni envoi de données à l'extérieur.
