@@ -496,8 +496,18 @@ def alerter(aujourd_hui=None):
 
 
 # ------------------------------------------------------------------------------------------------- circuit
+MESSAGE_MINEUR = ("Le dossier d'hébergement s'ouvre au nom de l'adulte qui fait la demande. "
+                  "Ouvrez-le depuis la fiche du parent, et non depuis celle de l'enfant.")
+
+
+def est_mineur(b):
+    return bool(b.date_naissance) and _age(b.date_naissance) < 18
+
+
 def ouvrir(b, user):
-    """Un seul dossier ouvert par ménage : on reprend celui qui existe."""
+    """Un seul dossier ouvert par ménage : on reprend celui qui existe. Le demandeur est toujours un adulte."""
+    if est_mineur(b):
+        raise ValueError(MESSAGE_MINEUR)
     d = D.objects.filter(beneficiaire=b).exclude(statut=D.CLOS).first()
     if d:
         return d, False

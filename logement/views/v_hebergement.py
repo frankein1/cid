@@ -78,7 +78,11 @@ def hebergement_nouveau(request, code_interne):
     b = get_object_or_404(Beneficiaire.tous.select_related('mds'), code_interne=code_interne)
     if b.niveau_acces(request.user) != 'complet' or not user_peut_agir_sur_beneficiaire(request.user, b) or not b.mds_id:
         return HttpResponseForbidden(REFUS)
-    d, cree = H.ouvrir(b, request.user)
+    try:
+        d, cree = H.ouvrir(b, request.user)
+    except ValueError as erreur:
+        messages.error(request, str(erreur))
+        return redirect('beneficiaire:detail_beneficiaire', code_interne=code_interne)
     if cree:
         messages.success(request, "Dossier ouvert. Tracez d'abord les démarches déjà faites (115, SIAO…), puis "
                                   "préparez la fiche.")
