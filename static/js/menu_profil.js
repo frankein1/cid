@@ -8,8 +8,8 @@
 (function () {
     'use strict';
     document.querySelectorAll('[data-menu-profil]').forEach(function (bloc) {
-        var bouton = bloc.querySelector('#profil-bouton');
-        var menu = bloc.querySelector('#profil-menu');
+        var bouton = bloc.querySelector('#profil-button');
+        var menu = bloc.querySelector('#profil-dropdown');
         if (!bouton || !menu) return;
 
         function fermer() {
