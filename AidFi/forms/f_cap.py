@@ -17,8 +17,10 @@ CSS = 'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:rin
 
 
 def _multiple_de_10(valeur):
-    if valeur is None or valeur <= 0 or valeur % 10:
-        raise forms.ValidationError("Le montant doit être un multiple de 10 € (10, 20, 30, 40...).")
+    from AidFi.models.m_cap import coupure_minimale
+    pas = coupure_minimale()
+    if valeur is None or valeur <= 0 or valeur % pas:
+        raise forms.ValidationError(f"Le montant doit être un multiple de {pas} €.")
     return valeur
 
 

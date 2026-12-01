@@ -1,0 +1,10 @@
+modele;champ;valeur
+ParametresAides;cap_coupures;10
+ParametresAides;secours_age_minimum;21
+ParametresAides;secours_montant_urgence;46
+ParametresAides;masp_age_minimum;18
+ParametresAides;masp_duree_min_mois;6
+ParametresAides;masp_duree_max_mois;24
+ParametresRSA;duree_min_mois;3
+ParametresRSA;delai_contrat_emploi_mois;1
+ParametresRSA;delai_contrat_social_mois;2

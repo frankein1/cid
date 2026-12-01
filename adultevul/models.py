@@ -234,6 +234,8 @@ class MesureMASP(models.Model):
     """Suivi d'un MASP (mesure d'accompagnement social personnalisé), géré dans CID (annexe 6)."""
     situation = models.OneToOneField(SituationAdulteVulnerable, on_delete=models.CASCADE, related_name='masp')
     niveau = models.CharField("Niveau", max_length=3, choices=NIVEAUX_MASP, default='I')
+    date_naissance = models.DateField("Date de naissance de la personne", null=True, blank=True,
+                                      help_text="Contrôle de l'âge : 18 ans révolus (RDAS fiche 6-4).")
     date_demande = models.DateField("Date de la demande au SPM", null=True, blank=True)
     date_debut = models.DateField("Début de la mesure", null=True, blank=True)
     date_echeance = models.DateField("Échéance", null=True, blank=True)

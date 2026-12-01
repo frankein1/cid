@@ -131,9 +131,10 @@ class MaspForm(forms.ModelForm):
     """Suivi MASP (annexe 6) : niveau, dates et référent."""
     class Meta:
         model = MesureMASP
-        fields = ['niveau', 'date_demande', 'date_debut', 'date_echeance', 'date_reevaluation',
+        fields = ['niveau', 'date_naissance', 'date_demande', 'date_debut', 'date_echeance', 'date_reevaluation',
                   'referent_nom', 'referent_qualite', 'notes']
         widgets = {
+            'date_naissance': forms.DateInput(attrs={'type': 'date', **CHAMP}),
             'date_demande': forms.DateInput(attrs={'type': 'date', **CHAMP}),
             'date_debut': forms.DateInput(attrs={'type': 'date', **CHAMP}),
             'date_echeance': forms.DateInput(attrs={'type': 'date', **CHAMP}),
@@ -143,5 +144,29 @@ class MaspForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields['date_naissance'].required = True
         for nom, champ in self.fields.items():
             champ.widget.attrs.setdefault('class', CHAMP['class'])
+
+    def clean(self):
+        from AidFi.models.m_referentiel import ParametresAides
+        from django.utils import timezone
+        cd = super().clean()
+        params = ParametresAides.actuels()
+        debut, echeance, naissance = cd.get('date_debut'), cd.get('date_echeance'), cd.get('date_naissance')
+        if naissance:
+            reference = debut or timezone.localdate()
+            age = reference.year - naissance.year - ((reference.month, reference.day) < (naissance.month, naissance.day))
+            if age < params.masp_age_minimum:
+                self.add_error('date_naissance', f"Le MASP s'adresse aux personnes de {params.masp_age_minimum} ans révolus.")
+        if debut and echeance:
+            if echeance <= debut:
+                self.add_error('date_echeance', "L'échéance doit être postérieure au début de la mesure.")
+            else:
+                mois = (echeance.year - debut.year) * 12 + (echeance.month - debut.month)
+                if echeance.day < debut.day:
+                    mois -= 1
+                if mois < params.masp_duree_min_mois or mois > params.masp_duree_max_mois:
+                    self.add_error('date_echeance', f"La durée du contrat MASP va de {params.masp_duree_min_mois} mois "
+                                                    f"à {params.masp_duree_max_mois} mois ({mois} mois saisis).")
+        return cd

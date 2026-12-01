@@ -134,7 +134,8 @@
         {% if manques_protection %}
         <p class="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">Rappel pour le parquet, à vérifier avant l'envoi : {{ manques_protection|join:", " }}.</p>
         {% endif %}
-        {% if peut_masp %}<a href="{% url 'adultevul:masp' situation.pk %}" class="block text-sm text-blue-700 hover:underline">Suivi MASP (annexe 6)</a>{% endif %}
+        {% if peut_masp %}<a href="{% url 'adultevul:masp' situation.pk %}" class="block text-sm text-blue-700 hover:underline">Suivi MASP (annexe 6)</a>
+        <span role="link" aria-disabled="true" title="Fonction non disponible" class="block text-sm text-gray-400 cursor-not-allowed">MASP niveau III : en cours de construction</span>{% endif %}
         {% if masp %}<p class="text-sm">MASP niveau {{ masp.get_niveau_display }} · référent : {{ masp.referent_nom|default:"—" }} · échéance {{ masp.date_echeance|date:'d/m/Y'|default:"—" }}</p>{% endif %}
       </section>
       {% endif %}
