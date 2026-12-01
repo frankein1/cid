@@ -529,7 +529,7 @@ page('cap-demander', qui="Travailleur social", ou="Fiche de l'usager → Aides f
            "Cliquez sur <b>Transmettre au cadre</b> : la demande est « Déposée au cadre »."],
           [("attention", "Les CAP couvrent uniquement l'alimentation et l'hygiène (nourriture, couches, protections périodiques, savon…). Pour un autre besoin, faites une <a href=\"afase-demander.html\">AFASE</a>.")]),
      ],
-     savoir=["Les chèques existent en 10, 20 et 30 € : demandez un montant qui se compose avec ces valeurs.",
+     savoir=["Les chèques sont des coupures de 10 € : demandez un montant multiple de 10 €.",
              "Après l'accord, le cadre vous remet les chèques pour l'usager : vous signez tous les trois la feuille de remise."],
      ensuite=['cap-decider', 'regie-demander'])
 
@@ -566,7 +566,7 @@ page('cap-coffre', qui="Régisseur de la MDS (désigné par la direction)", ou="
          ("Enregistrer une réception", [fig('cap-coffre', '02', "Nouvelle réception : validité et bordereau."),
                                        fig('cap-coffre', '03', "Saisie à la douchette.")],
           ["Cliquez sur <b>Nouvelle réception</b> : date de réception, <b>date de fin de validité</b> imprimée sur les titres, n° du bordereau.",
-           "<b>Commencer la saisie à la douchette</b> : choisissez la valeur (10, 20 ou 30 €), puis scannez chaque chèque ; la liste et le total se mettent à jour.",
+           "<b>Commencer la saisie à la douchette</b> : choisissez la valeur (10 €), puis scannez chaque chèque ; la liste et le total se mettent à jour.",
            "Cliquez sur <b>Terminer la saisie</b> : plus aucun chèque ne pourra être ajouté à cette réception. Le bordereau est disponible en PDF."], []),
          ("Signaler un incident", [fig('cap-coffre', '04', "« Signaler… » sur la ligne du chèque.")],
           ["Sur la ligne du chèque, <b>Signaler…</b> : perdu, volé, ou retourné (périmé, annulé), avec un commentaire."], []),
