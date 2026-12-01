@@ -37,7 +37,7 @@
           <label><input type="radio" name="bailleur_type" value="SOCIAL" {% if dn.bailleur_type == "SOCIAL" %}checked{% endif %}> social</label>
           <label><input type="radio" name="bailleur_type" value="PRIVE" {% if dn.bailleur_type == "PRIVE" %}checked{% endif %}> privé</label></div></div>
       <label class="md:col-span-2">Adresse objet de la demande<input name="adresse_objet" value="{{ dn.adresse_objet }}" class="{{ inp }}"></label>
-      <label>Code postal et commune<input name="cp_commune" value="{{ dn.cp_commune }}" class="{{ inp }}" placeholder="13110 Port-de-Bouc"></label>
+      <label>Code postal et commune<input name="cp_commune" value="{{ dn.cp_commune }}" class="{{ inp }}" placeholder="13813 Adminville"></label>
       <label class="md:col-span-2">Nom et adresse du nouveau bailleur<textarea name="nouveau_bailleur" rows="2" class="{{ inp }}">{{ dn.nouveau_bailleur }}</textarea></label>
       <label>Téléphone / courriel du bailleur privé<input name="contact_bailleur" value="{{ dn.contact_bailleur }}" class="{{ inp }}"></label>
       {% endif %}

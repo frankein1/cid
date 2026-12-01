@@ -14,7 +14,7 @@
 from django.shortcuts import redirect
 from django.urls import reverse
 
-LIBRES = ("/logout/", "/static/", "/media/", "/aide/")
+LIBRES = ("/logout/", "/static/", "/media/", "/aide/", "/identite/")
 
 
 class ChangementMotDePasseObligatoire:

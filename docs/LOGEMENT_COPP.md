@@ -13,7 +13,7 @@ Il n'existe pas d'API ouverte aux départements pour le SNE ou MonDALO : la sais
 
 ## Commission des publics prioritaires (COPP / CTPP)
 
-C'est un dispositif métropolitain, organisé par territoire (pour Martigues et Port-de-Bouc : la commission du Pays de Martigues). Elle se réunit environ tous les trois mois. **Paramétrable** : un autre département la renomme ou ne l'utilise pas.
+C'est un dispositif souvent métropolitain, organisé par territoire (par exemple, pour Ville Centre et Adminville : la commission du Pays de Ville Centre). Elle se réunit environ tous les trois mois. **Paramétrable** : un autre département la renomme ou ne l'utilise pas.
 
 - **Séances** : *Admin → Logement → Commissions des publics prioritaires*, avec date, date limite de dépôt, lieu, horaire et MDS concernées. La prochaine séance ouverte est proposée ; une alerte apparaît 7 jours avant la date limite.
 - **Saisine** (encart Logement → *Saisine commission des publics prioritaires*). Elle est **préremplie** depuis :

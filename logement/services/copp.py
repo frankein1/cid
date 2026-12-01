@@ -12,7 +12,7 @@
 # logement/services/copp.py
 """Commission des publics prioritaires (COPP / CTPP) : fiche de saisine préremplie, rapport social, pièces de la GED.
 
-Dispositif local (Pays de Martigues pour la MDS de Fred), paramétré en administration : séances et formulaire
+Dispositif local (une commission par territoire), paramétré en administration : séances et formulaire
 officiel déposé vierge. Données préremplies depuis la fiche, le foyer, le budget et la demande de logement."""
 import io
 from decimal import Decimal

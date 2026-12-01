@@ -10,14 +10,13 @@
 # =============================================================================
 
 # core/context_processors.py
-"""Identité du Département (nom, direction, support) disponible dans tous les gabarits."""
+"""Identité du Département (Administration → Identité du Département) disponible dans tous les gabarits."""
 
-from django.conf import settings
+from django.utils.functional import SimpleLazyObject
+
+from core.identite import identite as lire_identite
 
 
 def identite(request):
-    return {
-        "CID_DEPARTEMENT_NOM": settings.CID_DEPARTEMENT_NOM,
-        "CID_DEPARTEMENT_DIRECTION": settings.CID_DEPARTEMENT_DIRECTION,
-        "CID_SUPPORT_EMAIL": settings.CID_SUPPORT_EMAIL,
-    }
+    # lue seulement si le gabarit s'en sert
+    return {"identite": SimpleLazyObject(lire_identite)}

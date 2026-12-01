@@ -26,10 +26,10 @@ MDS_LIST = [
         "code": "MDSTEST1",
         "nom": "MDS TEST 01",
         "adresse": "12 rue des Amandiers",
-        "cp": "13110",
-        "ville": "Port-de-Bouc",
+        "cp": "13813",
+        "ville": "Adminville",
         "tel": "0491450000",
-        "email": "mds.portdebouc@example.com",
+        "email": "mds.adminville@example.com",
     },
     
 ]

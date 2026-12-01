@@ -14,7 +14,7 @@ require "json"
 FactoryBot.find_definitions
 include FactoryBot::Syntax::Methods
 
-territory = create(:territory, name: "Bouches-du-Rhône (essai CID)", departement_number: "13")
+territory = create(:territory, name: "Département d'essai (CID)", departement_number: "13")
 orga = create(:organisation, territory: territory, name: "MDS TEST 01")
 service = Service.find_by(name: Service::SERVICE_SOCIAL) || create(:service, :social)
 TerritoryService.find_or_create_by!(territory: territory, service: service) if defined?(TerritoryService)

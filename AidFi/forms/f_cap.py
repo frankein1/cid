@@ -36,7 +36,7 @@ class DemandeCAPForm(forms.Form):
     motivation = forms.CharField(label="Situation et motivation", widget=forms.Textarea(
         attrs={'class': CSS, 'rows': 5}))
     remise_paierie = forms.BooleanField(
-        label="Remise exceptionnelle par la paierie départementale (Marseille)", required=False)
+        label="Remise exceptionnelle par la paierie départementale", required=False)
 
     def clean_montant(self):
         return _multiple_de_10(self.cleaned_data['montant'])

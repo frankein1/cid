@@ -58,7 +58,7 @@ with sync_playwright() as p:
     cr.fill("input[name=signalant_nom]", "Mme Exemple")
     cr.fill("input[name=signalant_qualite]", "Directrice d'école (fictif)")
     cr.fill("input[name=code_famille]", "FAM10-YAS")
-    cr.select_option("select[name=mds]", label="MDSTEST1 - MDS TEST 01 (Port-de-Bouc)")
+    cr.select_option("select[name=mds]", label="MDSTEST1 - MDS TEST 01 (Adminville)")
     shot(cr, "ip-saisir", "03", "input[name=code_famille]")
     soumettre(cr, "form:has(textarea[name=description])")
     ip = numero_ip(cr)

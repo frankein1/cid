@@ -26,7 +26,7 @@
                 
                 <div class="flex items-center flex-1 min-w-0">
                     <a href="{% url 'accueil' %}" class="flex-shrink-0 flex items-center text-white mr-4">
-                        <img src="{% static 'img/logo-cid-menu.svg' %}" alt="" class="h-10 w-10 mr-2">
+                        <span class="bg-white rounded-lg p-0.5 mr-2 flex-shrink-0"><img src="{% static 'img/logo-cid-symbole.svg' %}" alt="" class="h-10 w-10"></span>
                         <span class="flex flex-col leading-tight">
                             <span class="font-bold text-xl tracking-tight">CID</span>
                             <span class="hidden 2xl:block text-xs font-medium text-blue-200">espace social des Départements</span>
@@ -506,8 +506,11 @@
 
     <footer class="bg-white border-t border-gray-200 py-6">
         <div class="max-w-7xl mx-auto px-4 text-center">
+            {% if identite.a_un_logo %}
+            <img src="{% url 'core:logo_departement' %}" alt="" class="h-10 mx-auto mb-2">
+            {% endif %}
             <p class="text-gray-500 text-sm">
-                &copy; 2026 {{ CID_DEPARTEMENT_NOM }} - {{ CID_DEPARTEMENT_DIRECTION }}
+                &copy; 2026 {{ identite.nom }} - {{ identite.direction }}
             </p>
         </div>
     </footer>

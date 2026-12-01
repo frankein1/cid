@@ -13,7 +13,7 @@
 """Met à jour l'offre d'insertion du territoire depuis les fichiers ouverts data·inclusion (à planifier chaque mardi :
 les fichiers sont republiés le lundi).
 
-    python manage.py importer_data_inclusion              # départements de DATA_INCLUSION_DEPARTEMENTS (par défaut : CID_DEPARTEMENT_CODE)
+    python manage.py importer_data_inclusion              # départements de DATA_INCLUSION_DEPARTEMENTS (par défaut : code de l'Identité du Département)
     python manage.py importer_data_inclusion --departements 13,84
 """
 from django.core.management.base import BaseCommand, CommandError

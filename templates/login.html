@@ -7,6 +7,9 @@
 <div class="flex items-center justify-center min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
     <div class="w-full max-w-md p-8 space-y-8 bg-white shadow-lg rounded-xl">
         <div class="text-center">
+            {% if identite.a_un_logo %}
+            <img src="{% url 'core:logo_departement' %}" alt="{{ identite.nom }}" class="h-16 mx-auto mb-4">
+            {% endif %}
             <h2 class="text-3xl font-bold text-gray-900">
                 Connexion Agent Social
             </h2>
@@ -92,10 +95,10 @@
         <div class="text-center mt-6 pt-6 border-t border-gray-200">
             <p class="text-sm text-gray-500">
                 Pour toute assistance technique, contactez le support informatique de votre Département
-                {% if CID_SUPPORT_EMAIL %}
+                {% if identite.courriel_support %}
                 <br>
-                <a href="mailto:{{ CID_SUPPORT_EMAIL }}" class="font-medium text-blue-600 hover:text-blue-500">
-                    {{ CID_SUPPORT_EMAIL }}
+                <a href="mailto:{{ identite.courriel_support }}" class="font-medium text-blue-600 hover:text-blue-500">
+                    {{ identite.courriel_support }}
                 </a>
                 {% endif %}
             </p>

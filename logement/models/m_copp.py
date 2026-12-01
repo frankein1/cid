@@ -26,7 +26,7 @@ class CommissionPublicsPrioritaires(models.Model):
     """Séance de la commission (dispositif local, paramétré en administration ; un autre département peut ne pas
     l'utiliser ou lui donner un autre nom)."""
     nom = models.CharField(max_length=150, default="Commission territoriale des publics prioritaires")
-    territoire = models.CharField(max_length=150, blank=True, help_text="Ex. « Pays de Martigues »")
+    territoire = models.CharField(max_length=150, blank=True, help_text="Ex. « Pays de Ville Centre »")
     mds = models.ManyToManyField('mds.MDS', blank=True, related_name='commissions_copp',
                                  help_text="MDS qui présentent des dossiers à cette séance")
     date = models.DateField("Date de la commission")

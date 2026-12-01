@@ -67,28 +67,28 @@ ACTIONS_DEMO = [
 
 # Familles ajoutées : code, civilité, nom, prénom, âge, MDS (1 ou 2), code postal, ville, situation familiale
 FAMILLES = {
-    "FAM4": [("NOL", "M.", "VIDAL", "Nolan", 19, 1, "13110", "Port-de-Bouc", "CELIBATAIRE")],
-    "FAM5": [("SAR", "MME", "AMRANI", "Sarah", 27, 1, "13110", "Port-de-Bouc", "CONCUBINAGE")],
-    "FAM6": [("KEV", "M.", "ROUX", "Kevin", 35, 1, "84000", "Avignon", "DIVORCE"),
-             ("ROM", "M.", "ROUX", "Romain", 7, 1, "84000", "Avignon", None)],
-    "FAM7": [("NAD", "MME", "BENSALEM", "Nadia", 36, 1, "13110", "Port-de-Bouc", "DIVORCE"),
-             ("ILY", "M.", "BENSALEM", "Ilyes", 11, 1, "13110", "Port-de-Bouc", None),
-             ("KAR", "M.", "BENSALEM", "Karim", 39, 2, "13500", "Martigues", "DIVORCE"),
-             ("ANI", "MME", "BENSALEM", "Anissa", 6, 2, "13500", "Martigues", None)],
-    "FAM8": [("LAU", "MME", "PEREZ", "Laura", 33, 1, "13110", "Port-de-Bouc", "CELIBATAIRE"),
-             ("NOE", "M.", "PEREZ", "Noé", 9, 1, "13110", "Port-de-Bouc", None),
-             ("MIL", "MME", "PEREZ", "Mila", 4, 1, "13110", "Port-de-Bouc", None)],
-    "FAM9": [("CEL", "MME", "GARNIER", "Céline", 41, 1, "13110", "Port-de-Bouc", "CELIBATAIRE"),
-             ("ETH", "M.", "GARNIER", "Ethan", 13, 1, "13110", "Port-de-Bouc", None),
-             ("ROS", "MME", "GARNIER", "Rose", 10, 1, "13110", "Port-de-Bouc", None)],
-    "FAM10": [("YAS", "MME", "CHERIF", "Yasmine", 30, 1, "13110", "Port-de-Bouc", "CELIBATAIRE"),
-              ("ADA", "M.", "CHERIF", "Adam", 3, 1, "13110", "Port-de-Bouc", None)],
-    "FAM11": [("THO", "M.", "LEGRAND", "Thomas", 45, 1, "13110", "Port-de-Bouc", "VEUF"),
-              ("JUS", "MME", "LEGRAND", "Justine", 16, 1, "13110", "Port-de-Bouc", None)],
-    "FAM12": [("AUR", "MME", "AUBERT", "Aurélie", 34, 1, "13110", "Port-de-Bouc", "MARIE"),
-              ("DAV", "M.", "AUBERT", "David", 37, 1, "13110", "Port-de-Bouc", "MARIE"),
-              ("GAB", "M.", "AUBERT", "Gabriel", 8, 1, "13110", "Port-de-Bouc", None),
-              ("LIN", "MME", "AUBERT", "Lina", 5, 1, "13110", "Port-de-Bouc", None)],
+    "FAM4": [("NOL", "M.", "VIDAL", "Nolan", 19, 1, "13813", "Adminville", "CELIBATAIRE")],
+    "FAM5": [("SAR", "MME", "AMRANI", "Sarah", 27, 1, "13813", "Adminville", "CONCUBINAGE")],
+    "FAM6": [("KEV", "M.", "ROUX", "Kevin", 35, 1, "84814", "Ville-Voisine", "DIVORCE"),
+             ("ROM", "M.", "ROUX", "Romain", 7, 1, "84814", "Ville-Voisine", None)],
+    "FAM7": [("NAD", "MME", "BENSALEM", "Nadia", 36, 1, "13813", "Adminville", "DIVORCE"),
+             ("ILY", "M.", "BENSALEM", "Ilyes", 11, 1, "13813", "Adminville", None),
+             ("KAR", "M.", "BENSALEM", "Karim", 39, 2, "13814", "Ville Centre", "DIVORCE"),
+             ("ANI", "MME", "BENSALEM", "Anissa", 6, 2, "13814", "Ville Centre", None)],
+    "FAM8": [("LAU", "MME", "PEREZ", "Laura", 33, 1, "13813", "Adminville", "CELIBATAIRE"),
+             ("NOE", "M.", "PEREZ", "Noé", 9, 1, "13813", "Adminville", None),
+             ("MIL", "MME", "PEREZ", "Mila", 4, 1, "13813", "Adminville", None)],
+    "FAM9": [("CEL", "MME", "GARNIER", "Céline", 41, 1, "13813", "Adminville", "CELIBATAIRE"),
+             ("ETH", "M.", "GARNIER", "Ethan", 13, 1, "13813", "Adminville", None),
+             ("ROS", "MME", "GARNIER", "Rose", 10, 1, "13813", "Adminville", None)],
+    "FAM10": [("YAS", "MME", "CHERIF", "Yasmine", 30, 1, "13813", "Adminville", "CELIBATAIRE"),
+              ("ADA", "M.", "CHERIF", "Adam", 3, 1, "13813", "Adminville", None)],
+    "FAM11": [("THO", "M.", "LEGRAND", "Thomas", 45, 1, "13813", "Adminville", "VEUF"),
+              ("JUS", "MME", "LEGRAND", "Justine", 16, 1, "13813", "Adminville", None)],
+    "FAM12": [("AUR", "MME", "AUBERT", "Aurélie", 34, 1, "13813", "Adminville", "MARIE"),
+              ("DAV", "M.", "AUBERT", "David", 37, 1, "13813", "Adminville", "MARIE"),
+              ("GAB", "M.", "AUBERT", "Gabriel", 8, 1, "13813", "Adminville", None),
+              ("LIN", "MME", "AUBERT", "Lina", 5, 1, "13813", "Adminville", None)],
 }
 # Liens familiaux : (parent ou conjoint, autre, type, vit au foyer)
 LIENS = [
@@ -237,7 +237,7 @@ class Command(BaseCommand):
         Message.objects.create(
             expediteur=self.u("as1_mds2"), destinataire=self.cadre, beneficiaire=nolan, mds_demandeuse=self.mds2,
             objet="[démo] Demande de réaffectation : VIDAL Nolan",
-            contenu="[démo] Nolan vit désormais à Martigues, sur le secteur de la MDS TEST 02. Merci de répondre "
+            contenu="[démo] Nolan vit désormais à Ville Centre, sur le secteur de la MDS TEST 02. Merci de répondre "
                     "à la demande de réaffectation.",
             priorite="importante", motif="changement_situation", mode_contact="TELEPHONE",
             motifs_contact=["REAFFECTATION"], date_rappel=self.j + timedelta(days=3))
@@ -260,7 +260,7 @@ class Command(BaseCommand):
             ancien = maintenant - relativedelta(months=inactif_mois)
             b, _ = Beneficiaire.tous.get_or_create(code_interne=code, defaults={
                 "civilite": civ, "nom": nom, "prenom": prenom, "date_naissance": self.j - relativedelta(years=age),
-                "adresse": "5 rue des Mimosas", "code_postal": "13110", "ville": "Port-de-Bouc", "mds": self.mds1,
+                "adresse": "5 rue des Mimosas", "code_postal": "13813", "ville": "Adminville", "mds": self.mds1,
                 "statut": "ACTIF", "cree_par": self.ts})
             champs = {"date_creation": ancien, "date_modification": ancien}   # update() : sans auto_now
             if archive_mois:
@@ -355,11 +355,11 @@ class Command(BaseCommand):
         from mds.models import MDS, MDSReception, UserMDSProfile
         self.mds1 = MDS.objects.get(code_mds="MDSTEST1")
         self.mds2, _ = MDS.objects.get_or_create(code_mds="MDSTEST2", defaults={
-            "nom": "MDS TEST 02", "adresse": "5 avenue des Platanes", "code_postal": "13500", "ville": "Martigues",
+            "nom": "MDS TEST 02", "adresse": "5 avenue des Platanes", "code_postal": "13814", "ville": "Ville Centre",
             "telephone": "0442000000", "email": "mds.test2@example.com", "active": True, "date_ouverture": self.j})
         # Secteurs fictifs : le Service Logement s'en sert pour proposer la MDS d'après l'adresse
-        MDS.objects.filter(pk=self.mds1.pk, communes=[]).update(communes=["Port-de-Bouc", "Saint-Mitre-les-Remparts"])
-        MDS.objects.filter(pk=self.mds2.pk, communes=[]).update(communes=["Martigues"])
+        MDS.objects.filter(pk=self.mds1.pk, communes=[]).update(communes=["Adminville", "Saint-Exemple"])
+        MDS.objects.filter(pk=self.mds2.pk, communes=[]).update(communes=["Ville Centre"])
         MDSReception.objects.get_or_create(mds=self.mds2, nom="Bureau 1", defaults={
             "capacite": 3, "type_salle": "BUREAU", "actif": True, "horaire_debut": time(9), "horaire_fin": time(17),
             "disponible_lundi": True, "disponible_mardi": True, "disponible_mercredi": True,
@@ -406,7 +406,7 @@ class Command(BaseCommand):
                 naissance = self.j - relativedelta(years=age, days=37 * (len(prenom) + age % 7))
                 self.b[code], _ = Beneficiaire.tous.get_or_create(code_interne=code, defaults={
                     "civilite": civ, "nom": nom, "prenom": prenom, "date_naissance": naissance,
-                    "adresse": "12 rue du Rhône" if cp == "84000" else (adresse if n_mds == 1 else "11 rue des Lices"),
+                    "adresse": "12 rue du Rhône" if cp == "84814" else (adresse if n_mds == 1 else "11 rue des Lices"),
                     "code_postal": cp, "ville": ville, "mds": self.mds1 if n_mds == 1 else self.mds2,
                     "statut": "ACTIF", "marital_status": statut_marital, "cree_par": self.ts})
         # Enfants de moins de 6 ans suivis par la PMI : numéro de dossier fictif (le suivi médical reste hors de CID)
@@ -533,7 +533,7 @@ class Command(BaseCommand):
         dec.save()
         d.statut = "TRANSMISE_CONTROLE"; d.save(update_fields=["statut"])
         d = self._afase("FAM2-PAU", "DEPOSEE", il_y_a=100, lien="PERE", motif="2", montant="95")
-        dec = self._decider(d, "ACCORD", code="2", il_y_a=95, paiement="ORGANISME", organisme="Cantine scolaire de Port-de-Bouc (fictif)")
+        dec = self._decider(d, "ACCORD", code="2", il_y_a=95, paiement="ORGANISME", organisme="Cantine scolaire de Adminville (fictif)")
         dec.date_transmission_controle, dec.transmis_par = timezone.now() - timedelta(days=90), self.cadre
         dec.date_demande_paiement, dec.reference_comptable, dec.controle_par = J - timedelta(days=85), "EJ-DEMO-0001", self.uagaf
         dec.save()
@@ -690,7 +690,7 @@ class Command(BaseCommand):
         from insertion.models import ActionInsertion, PoleInsertion, TypeActionInsertion
         call_command("init_insertion", stdout=StringIO())
         pole, _ = PoleInsertion.objects.get_or_create(code="PI-DEMO", defaults={
-            "nom": "Pôle insertion de démonstration", "adresse": "1 rue de l'Exemple", "code_postal": "13000",
+            "nom": "Pôle insertion de démonstration", "adresse": "1 rue de l'Exemple", "code_postal": "13810",
             "ville": "Exemple", "telephone": "0400000000", "email": "pole.insertion@exemple.fr"})
         pole.mds.add(self.mds1, self.mds2)
         pole.membres.add(*[self.u(c) for c in ("admin_pi1", "cadre_pi1", "medecin_pi1")])
@@ -876,7 +876,7 @@ class Command(BaseCommand):
         ft = O.objects.filter(categorie=O.FRANCE_TRAVAIL).first()
         caf = O.objects.filter(categorie=O.CAF).first()
         asso, _ = O.objects.get_or_create(nom="Association d'accompagnement Exemple (fictif)",
-                                         defaults={"categorie": O.ASSOCIATION, "ville": "Martigues",
+                                         defaults={"categorie": O.ASSOCIATION, "ville": "Ville Centre",
                                                    "email": "accueil@exemple.org"})
         CommissionReorientation.objects.filter(pole=pole).delete()
 
@@ -976,7 +976,7 @@ class Command(BaseCommand):
         from logement.services import circuit, envoi, fsl
         metro, _ = GestionnaireFSL.objects.get_or_create(
             nom="FSL – gestionnaire métropolitain (démo)",
-            defaults={"adresse": "1 place de l'Exemple, 13000 Ville-Exemple (fictif)", "codes_postaux": "13110, 13500",
+            defaults={"adresse": "1 place de l'Exemple, 13810 Ville-Exemple (fictif)", "codes_postaux": "13813, 13814",
                       "transmission": "par le service du logement du Département (démo)",
                       "parametres": {"plafond_acces": 1500, "plafond_equipement_seul": 400,
                                      "plafond_equipement_famille": 700}})
@@ -994,8 +994,8 @@ class Command(BaseCommand):
             d.save()
             return d
         d = creer("FAM5-SAR", {
-            "bailleur_type": "PRIVE", "adresse_objet": "8 impasse des Tests, 1er étage", "cp_commune": "13110 Port-de-Bouc",
-            "nouveau_bailleur": "M. Bailleur EXEMPLE\n4 rue Fictive 13110 Port-de-Bouc", "contact_bailleur": "04 00 00 00 99",
+            "bailleur_type": "PRIVE", "adresse_objet": "8 impasse des Tests, 1er étage", "cp_commune": "13813 Adminville",
+            "nouveau_bailleur": "M. Bailleur EXEMPLE\n4 rue Fictive 13813 Adminville", "contact_bailleur": "04 00 00 00 99",
             "logement_anterieur": {"bailleur": "Bailleur privé (fictif)", "nature": "Logement du secteur privé",
                                    "typologie": "T1", "statut": "Locataire", "loyer": "540", "al": "290",
                                    "loyer_residuel": "250", "motif": "Trop petit", "caution_restituee": "NON"},
@@ -1012,7 +1012,7 @@ class Command(BaseCommand):
         d.save()
         circuit.demander_avis_cadre(d, self.ts)
         d = creer("FAM2-SOP", {
-            "bailleur_type": "SOCIAL", "adresse_objet": "Résidence Exemple, bâtiment B", "cp_commune": "13500 Martigues",
+            "bailleur_type": "SOCIAL", "adresse_objet": "Résidence Exemple, bâtiment B", "cp_commune": "13814 Ville Centre",
             "nouveau_bailleur": "Bailleur social EXEMPLE", "garantie": "4_12",
             "logement_nouveau": {"bailleur": "Bailleur social EXEMPLE", "typologie": "T4", "loyer": "690", "charges": "90",
                                  "al_previsionnel": "180", "loyer_residuel": "600"},
@@ -1041,7 +1041,7 @@ class Command(BaseCommand):
                            "montant_facture": "286", "surendettement": "NON"}, "EAU")
         # Maintien (concordat) : dette locative, remise du bailleur d'un tiers, CCAPEX saisie
         d = creer("FAM3-CLA", {"bailleur_type": "PRIVE", "variante": "CONCORDAT",
-                               "nom_bailleur": "SCI EXEMPLE\n7 rue Fictive 13110 Port-de-Bouc", "montant_dette": "1950",
+                               "nom_bailleur": "SCI EXEMPLE\n7 rue Fictive 13813 Adminville", "montant_dette": "1950",
                                "reprise_paiement_depuis": "mai 2026", "remise_dette": "OUI", "montant_remise": "650",
                                "saisine_ccapex": "OUI", "saisine_surendettement": "NON", "chauffage_collectif": "NON",
                                "logement": {"typologie": "T3", "surface": "64", "loyer": "640", "charges": "60",
@@ -1071,11 +1071,11 @@ class Command(BaseCommand):
         StructureHebergement.objects.filter(nom__endswith="(fictif)").delete()
         DestinataireHebergement.objects.filter(nom__endswith="(fictif)").delete()
         DestinataireHebergement.objects.create(nom="Service d'appui à l'hébergement (fictif)", email="appui.hebergement@example.com")
-        hotel = StructureHebergement.objects.create(nom="Résidence Les Tamaris (fictif)", ville="Martigues",
+        hotel = StructureHebergement.objects.create(nom="Résidence Les Tamaris (fictif)", ville="Ville Centre",
                                                     public="Femmes enceintes ou mères isolées avec un enfant de moins de 3 ans")
-        StructureHebergement.objects.create(nom="Accueil La Passerelle (fictif)", ville="Istres", duree_initiale_jours=15,
+        StructureHebergement.objects.create(nom="Accueil La Passerelle (fictif)", ville="Grand-Bourg", duree_initiale_jours=15,
                                             duree_renouvellement_jours=15, public="Femmes avec enfants, accueil court")
-        StructureHebergement.objects.create(nom="Foyer Les Calanques (fictif)", ville="Marseille", duree_initiale_jours=60,
+        StructureHebergement.objects.create(nom="Foyer Les Calanques (fictif)", ville="Grande-Cité", duree_initiale_jours=60,
                                             duree_renouvellement_jours=30, public="Femmes isolées avec enfants")
 
         def dossier(code, il_y_a, demarches):
@@ -1153,11 +1153,11 @@ class Command(BaseCommand):
         _effacer_envois(A.objects.filter(beneficiaire__code_interne__in=CODES_DEMO))
         OperateurASELL.objects.filter(nom__endswith="(fictif)").delete()
         op = OperateurASELL.objects.create(sigle="AHS (fictif)", nom="Association Habitat Solidaire (fictif)",
-                                           emails="asell@habitat-solidaire.example.com", cp_ville="13000 MARSEILLE",
+                                           emails="asell@habitat-solidaire.example.com", cp_ville="13810 GRANDE-CITÉ",
                                            thematique=OperateurASELL.GENERALISTE, territoire="Département")
         OperateurASELL.objects.create(sigle="TEL (fictif)", nom="Toit et Liens (fictif)",
-                                      emails="contact@toit-et-liens.example.com", cp_ville="13500 MARTIGUES",
-                                      thematique=OperateurASELL.RENFORCE, territoire="Martigues, Port de Bouc")
+                                      emails="contact@toit-et-liens.example.com", cp_ville="13814 VILLE CENTRE",
+                                      thematique=OperateurASELL.RENFORCE, territoire="Ville Centre, Adminville")
         # PEREZ Laura : ASELL renforcé (maintien), prérempli depuis son dossier de prévention des expulsions
         d = DossierExpulsion.objects.filter(numero="DEMO-EXP-001").first()
         a = S.creer(self.b["FAM8-LAU"], ts, A.RENFORCE, A.MAINTIEN, d)
@@ -1264,7 +1264,7 @@ class Command(BaseCommand):
 
         def creer(nom, prenom, statut, faits, **champs):
             situation = SAV.objects.create(
-                personne_nom=nom, personne_prenom=prenom, personne_adresse="Adresse fictive, Port-de-Bouc",
+                personne_nom=nom, personne_prenom=prenom, personne_adresse="Adresse fictive, Adminville",
                 personne_naissance=jour(1948, 3, 14), mds=mds1, statut=statut, faits=f"[démo] {faits}",
                 origine="FAMILLE", mode_recueil="TELEPHONE", elements=["CARENCE"], recue_par=ts, cree_par=ts,
                 date_reception=j - timedelta(days=12), **champs)
@@ -1326,7 +1326,7 @@ class Command(BaseCommand):
             "menuiseries_etancheite": "nsp", "eau_potable": "reseau", "humidite": "oui", "ventilation": "non",
             "installation_electrique": "mauvais", "chauffage": "oui", "eau_chaude": "oui", "eaux_usees": "nsp",
             "remarque_equipements": "(fictif)", "proprietaire_nom": "M. Bailleur EXEMPLE",
-            "proprietaire_adresse": "4 rue Fictive 13110 Port-de-Bouc", "proprietaire_tel": "04 00 00 00 99",
+            "proprietaire_adresse": "4 rue Fictive 13813 Adminville", "proprietaire_tel": "04 00 00 00 99",
             "rongeurs": "oui", "insectes": "non", "punaises": "nsp", "commentaires": "Visite de démonstration (fictif).",
             "info_proprietaire": "oui", "demarche_relogement": "oui", "acceptation_enquete": "oui"},
             date_saisine=j - timedelta(days=60), permis_ville=True, permis_logement=True,
@@ -1357,7 +1357,7 @@ class Command(BaseCommand):
             "ressources": {"SALAIRE|vous": "1350", "PRIME_ACTIVITE|vous": "120", "ALLOCATIONS|vous": "150"},
             "pcb": "NON", "surendettement": "NON",
             "lieux_travail": [{"activite": "salarié", "contrat": "CDI", "entreprise": "Entreprise (fictif)",
-                               "commune": "Port-de-Bouc", "transport": "bus", "temps": "30"}] + [{} for _ in range(7)],
+                               "commune": "Adminville", "transport": "bus", "temps": "30"}] + [{} for _ in range(7)],
             "assistant_nom": "Assistant social (fictif)", "assistant_organisme": "MDS de démonstration",
             "argumentaire": "Logement insalubre, pièce sans fenêtre sur l'extérieur, famille en attente depuis plus de six ans (fictif).",
             "modifie_par": ts})
@@ -1372,12 +1372,12 @@ class Command(BaseCommand):
             beneficiaire=self.b["FAM2-SOP"], nud="DEMO-NUD-0002", date_creation=self.j - timedelta(days=4 * 365 + 40),
             date_renouvellement=self.j - timedelta(days=345), dalo_depose=True, dalo_date=self.j - timedelta(days=500),
             dalo_etat="EN_COURS", alin_inscrit=True, alin_date=self.j - timedelta(days=200), alin_etat="EN_COURS",
-            communes_souhaitees=["Port-de-Bouc", "Martigues", "Fos-sur-Mer"], typologie_souhaitee="T4",
+            communes_souhaitees=["Adminville", "Ville Centre", "Bourg-Littoral"], typologie_souhaitee="T4",
             precisions="Rez-de-chaussée ou ascenseur souhaité (fictif).")
         DemandeLogementSocial.objects.create(
             beneficiaire=self.b["FAM3-CLA"], nud="DEMO-NUD-0003", date_creation=self.j - timedelta(days=2 * 365 + 90),
             dalo_depose=True, dalo_date=self.j - timedelta(days=300), dalo_etat="REFUSE",
-            communes_souhaitees=["Martigues", "Port-de-Bouc"], typologie_souhaitee="T3")
+            communes_souhaitees=["Ville Centre", "Adminville"], typologie_souhaitee="T3")
         C.objects.filter(territoire="Territoire de démonstration").delete()
         mds = list(MDS.objects.filter(code_mds__in=["MDSTEST1", "MDSTEST2"]))
         seances = []
@@ -1428,7 +1428,7 @@ class Command(BaseCommand):
         def dossier(n, nom, prenom, mds, **champs):
             d = D(numero=f"DEMO-EXP-{n:03d}", nom=nom, prenom=prenom, mds=mds, cree_par=sl,
                   date_reception=j - timedelta(days=champs.pop("recu_il_y_a", 10)), adresse=champs.pop("adresse", ""),
-                  code_postal=champs.pop("cp", "13110"), ville=champs.pop("ville", "Port-de-Bouc"),
+                  code_postal=champs.pop("cp", "13813"), ville=champs.pop("ville", "Adminville"),
                   tribunal=champs.pop("tribunal", "Tribunal judiciaire (fictif)"), **champs)
             d.tracer(sl, "Dossier ouvert", d.get_origine_display())
             if mds:
@@ -1448,7 +1448,7 @@ class Command(BaseCommand):
                "commentaire": "Fiche CAF fictive de démonstration."}
         # 1. Laura PEREZ : audience dans 20 jours, référent désigné, usager rattaché
         d = dossier(1, "PEREZ", "Laura", self.mds1, beneficiaire=self.b["FAM8-LAU"], referent=self.ts,
-                    adresse="12 rue des Mouettes", proprietaire="SCI DES PINS (fictif)\n4 avenue Fictive 13500 Martigues",
+                    adresse="12 rue des Mouettes", proprietaire="SCI DES PINS (fictif)\n4 avenue Fictive 13814 Ville Centre",
                     type_bailleur="PRIVE_MORALE", date_signature_bail=j - timedelta(days=4 * 365), loyer_total=Decimal("750"),
                     loyer=Decimal("690"), charges=Decimal("60"), dette=Decimal("3240"), dette_au=j - timedelta(days=40),
                     numero_allocataire="DEMO0001", observation_caf="FICHE_CAF", date_audience=j + timedelta(days=20),
@@ -1475,7 +1475,7 @@ class Command(BaseCommand):
         etape(d, "JUGEMENT", 60, "Clause résolutoire suspendue, 24 mois pour apurer la dette.")
         etape(d, "PLAN_APUREMENT", 40, "Reprise du loyer courant + 90 € par mois (fictif).", par=self.ts)
         # 4. MDS 2 : commandement de quitter les lieux, commission préfectorale prévue
-        d = dossier(4, "FONTAINE", "Yanis", self.mds2, referent=self.ts2, ville="Martigues", cp="13500",
+        d = dossier(4, "FONTAINE", "Yanis", self.mds2, referent=self.ts2, ville="Ville Centre", cp="13814",
                     adresse="18 boulevard des Salins", proprietaire="Bailleur social (fictif)", type_bailleur="SOCIAL",
                     loyer_total=Decimal("540"), dette=Decimal("5980"), dette_au=j - timedelta(days=200),
                     date_audience=j - timedelta(days=210), date_decision=j - timedelta(days=210), recu_il_y_a=260,
@@ -1559,7 +1559,7 @@ class Command(BaseCommand):
         from logement.services import commissions as S
         j = self.j
         K.objects.filter(nom__endswith="(fictif)").delete()
-        capex = K.objects.create(type_commission=K.LOCALE, nom="CAPEX locale Port-de-Bouc – Martigues (fictif)",
+        capex = K.objects.create(type_commission=K.LOCALE, nom="CAPEX locale Adminville – Ville Centre (fictif)",
                                  date=j - timedelta(days=35), heure="14 h", lieu="Salle de réunion de la MDS (fictif)",
                                  email="capex.locale@example.com", tenue=True, cree_par=self.cadre,
                                  compte_rendu="Séance fictive de démonstration.")
@@ -1636,7 +1636,7 @@ class Command(BaseCommand):
             date=jour, heure_debut=time(17, 30), agent=self.ts, defaults={
                 "heure_fin": time(18, 0), "duree_minutes": 30, "mds": self.mds1, "statut": "RESERVE",
                 "nature": "HORS_PERMANENCE", "type_rdv": "HORS_PERMANENCE", "domaine": "SOCIAL",
-                "lieu_precis": "Tiers lieu : Maison des associations (fictif), Port-de-Bouc",
+                "lieu_precis": "Tiers lieu : Maison des associations (fictif), Adminville",
                 "notes_internes": "[démo] rendez-vous fictif hors des heures de la MDS",
                 "cree_par": self.ts, "modalite": "AUTRE"})
         self.stdout.write(f"✅ Planning : permanences d'Agent Social 1 le {jour:%d/%m/%Y} et le {semaine:%d/%m/%Y}")

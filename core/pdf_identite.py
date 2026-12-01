@@ -13,35 +13,43 @@
 """
 Identité du Département sur les courriers PDF : nom, direction et logo.
 
-Le dépôt ne contient aucun logo de collectivité. Le logo vient du fichier désigné par la variable
-d'environnement CID_DEPARTEMENT_LOGO ; sans elle, un cadre « Espace logo » réserve sa place.
+Le dépôt ne contient aucun logo de collectivité. Le logo est déposé en administration
+(Identité du Département) ou, à défaut, désigné par la variable d'environnement CID_DEPARTEMENT_LOGO ;
+sans l'un ni l'autre, un cadre « Espace logo » réserve sa place.
 """
 
+import io
 import os
 
 from django.conf import settings
+from reportlab.lib.utils import ImageReader
+
+from core.identite import identite
 
 
 def nom_departement():
-    return settings.CID_DEPARTEMENT_NOM
+    return identite().nom
 
 
 def direction_departement():
-    return settings.CID_DEPARTEMENT_DIRECTION
+    return identite().direction
 
 
-def chemin_logo():
-    """Chemin du logo du Département, ou None s'il n'est pas configuré (ou introuvable)."""
+def image_logo():
+    """Le logo du Département pour reportlab, ou None s'il n'est pas configuré."""
+    fiche = identite()
+    if fiche.logo:
+        return ImageReader(io.BytesIO(fiche.logo))
     chemin = (settings.CID_DEPARTEMENT_LOGO or "").strip()
     return chemin if chemin and os.path.exists(chemin) else None
 
 
 def dessiner_logo(canvas, x, y, largeur, hauteur):
     """Dessine le logo dans le cadre (x, y = coin bas gauche), ou un cadre « Espace logo »."""
-    chemin = chemin_logo()
-    if chemin:
+    image = image_logo()
+    if image:
         try:
-            canvas.drawImage(chemin, x, y, width=largeur, height=hauteur,
+            canvas.drawImage(image, x, y, width=largeur, height=hauteur,
                              preserveAspectRatio=True, anchor="sw", mask="auto")
             return
         except Exception:

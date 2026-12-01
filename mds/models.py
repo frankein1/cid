@@ -85,7 +85,7 @@ class MDS(AuditedMixin):
     longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     communes = models.JSONField(
         "Secteur", default=list, blank=True,
-        help_text="Villes, arrondissements ou codes postaux couverts (ex. « Port-de-Bouc », « 13001 », « Marseille 3e ») ; "
+        help_text="Villes, arrondissements ou codes postaux couverts (ex. « Adminville », « 13813 », « Grande-Cité 3e ») ; "
                   "les codes INSEE sont aussi reconnus. Sert à proposer la MDS d'après une adresse.")
     
     services_proposes = models.JSONField(default=list, blank=True)
@@ -327,7 +327,7 @@ class UserMDSProfile(AuditedMixin):
     fonction = models.CharField("Fonction", max_length=20, choices=FONCTIONS, blank=True)
     role_specifique = models.CharField(
         "Intitulé de la fonction (sur les courriers)", max_length=150, blank=True,
-        help_text="Proposé d'après la fonction (ex. « Directrice de la MDS de territoire de Martigues ») : "
+        help_text="Proposé d'après la fonction (ex. « Directrice de la MDS de territoire de Ville Centre ») : "
                   "à corriger (féminin, précision) si besoin.")
     equipe_ip = models.BooleanField(
         "Équipe IP", default=False,
