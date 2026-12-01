@@ -1,3 +1,14 @@
+# =============================================================================
+# CID - Application web pour les Maisons Départementales de la Solidarité
+# Copyright (c) 2026 Frederic Cotta & Eric Janoyer
+# assistance technique : IA
+# SPDX-License-identifier : AGPL-3.0-or-later
+# ce programme est un logiciel libre tel que défini dans la licence AGPL et distribué dans l'espoir
+# qu'il sera utile, mais sans aucune garantie. Il vous appartient donc de souscrire, si vous le souhaitez,
+# un contrat de maintenance (auprès du prestataire de votre choix) afin d'en garantir l'installation
+# et la disponibilité.
+# =============================================================================
+
 # logement/services/expulsion_mds.py
 """Travail de la MDS sur un dossier d'expulsion : convocations au diagnostic (avec le rendez-vous dans l'agenda de
 l'agent), questionnaire au bailleur, DSF ou bordereau de carence, visa du cadre en un clic, transmission."""

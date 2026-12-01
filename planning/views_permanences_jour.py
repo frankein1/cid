@@ -1,3 +1,14 @@
+# =============================================================================
+# CID - Application web pour les Maisons Départementales de la Solidarité
+# Copyright (c) 2026 Frederic Cotta & Eric Janoyer
+# assistance technique : IA
+# SPDX-License-identifier : AGPL-3.0-or-later
+# ce programme est un logiciel libre tel que défini dans la licence AGPL et distribué dans l'espoir
+# qu'il sera utile, mais sans aucune garantie. Il vous appartient donc de souscrire, si vous le souhaitez,
+# un contrat de maintenance (auprès du prestataire de votre choix) afin d'en garantir l'installation
+# et la disponibilité.
+# =============================================================================
+
 # planning/views_permanences_jour.py
 """Permanences du jour pour l'agent d'accueil : une page à l'écran, limitée à la MDS de l'agent, classée par horaire.
 Les rendez-vous traités sont masqués (case « afficher les traités »). PDF et envoi par mail sur demande seulement."""

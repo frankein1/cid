@@ -1,3 +1,14 @@
+# =============================================================================
+# CID - Application web pour les Maisons Départementales de la Solidarité
+# Copyright (c) 2026 Frederic Cotta & Eric Janoyer
+# assistance technique : IA
+# SPDX-License-identifier : AGPL-3.0-or-later
+# ce programme est un logiciel libre tel que défini dans la licence AGPL et distribué dans l'espoir
+# qu'il sera utile, mais sans aucune garantie. Il vous appartient donc de souscrire, si vous le souhaitez,
+# un contrat de maintenance (auprès du prestataire de votre choix) afin d'en garantir l'installation
+# et la disponibilité.
+# =============================================================================
+
 # connecteurs/test_data_inclusion.py
 """data·inclusion : lecture des fichiers ouverts (au format réel : listes écrites à la Python), filtre départemental,
 mise à jour, recherche par proximité, ajout à l'annuaire, droits. Structures et services FICTIFS."""
