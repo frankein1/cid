@@ -1,9 +1,3 @@
-# =============================================================================
-# © AGPL3 - CID - Developpeur : Frederic COTTA
-# Assistance technique: l'IA
-# Interdiction de réutilisation commerciale
-# =============================================================================
-
 # AidFi/views/v_secours.py
 """
 Secours aux adultes : le TS instruit la demande (éligibilité, plafond, montant d'urgence),

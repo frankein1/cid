@@ -1,9 +1,3 @@
-# =============================================================================
-# © AGPL3 - CID - Developpeur : Frederic COTTA
-# Assistance technique: l'IA
-# Interdiction de réutilisation commerciale
-# =============================================================================
-
 # AidFi/forms/f_secours.py
 from django import forms
 

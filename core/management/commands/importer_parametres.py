@@ -1,9 +1,3 @@
-# =============================================================================
-# © AGPL3 - CID - Developpeur : Frederic COTTA
-# Assistance technique: l'IA
-# Interdiction de réutilisation commerciale
-# =============================================================================
-
 # core/management/commands/importer_parametres.py
 """
 Charge les règles départementales (plafonds, durées, montants) depuis un CSV unique :

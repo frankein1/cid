@@ -1,8 +1,3 @@
-# =============================================================================
-# © AGPL3 - CID - Developpeur : Frederic COTTA
-# Assistance technique: l'IA
-# Interdiction de réutilisation commerciale
-# =============================================================================
 # logement/migrations/0006_expulsions_dsf_convocations.py
 
 import django.db.models.deletion

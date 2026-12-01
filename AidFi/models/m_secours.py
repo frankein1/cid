@@ -1,9 +1,3 @@
-# =============================================================================
-# © AGPL3 - CID - Developpeur : Frederic COTTA
-# Assistance technique: l'IA
-# Interdiction de réutilisation commerciale
-# =============================================================================
-
 # AidFi/models/m_secours.py
 """
 Secours aux adultes (RDAS, fiche 6-5) : personnes isolées dès 21 ans, ménages sans enfant de moins de 21 ans à charge.

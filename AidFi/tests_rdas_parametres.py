@@ -1,8 +1,3 @@
-# =============================================================================
-# © AGPL3 - CID - Developpeur : Frederic COTTA
-# Assistance technique: l'IA
-# Interdiction de réutilisation commerciale
-# =============================================================================
 # AidFi/tests_rdas_parametres.py
 """Règles RDAS 2025 en paramètres : coupures CAP, composition, import CSV, durée MASP. Données fictives."""
 import os

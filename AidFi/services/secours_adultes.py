@@ -1,9 +1,3 @@
-# =============================================================================
-# © AGPL3 - CID - Developpeur : Frederic COTTA
-# Assistance technique: l'IA
-# Interdiction de réutilisation commerciale
-# =============================================================================
-
 # AidFi/services/secours_adultes.py
 """Secours aux adultes (RDAS 6-5) : éligibilité, plafond annuel et montant d'urgence."""
 from datetime import date

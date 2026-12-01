@@ -1,8 +1,3 @@
-# =============================================================================
-# © AGPL3 - CID - Developpeur : Frederic COTTA
-# Assistance technique: l'IA
-# Interdiction de réutilisation commerciale
-# =============================================================================
 # protection_enfance/migrations/0003_dangers_et_adultes_existants.py
 """
 1. Liste de départ des types de danger (modifiable ensuite dans l'administration).

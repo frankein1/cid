@@ -1,8 +1,3 @@
-# =============================================================================
-# © AGPL3 - CID - Developpeur : Frederic COTTA
-# Assistance technique: l'IA
-# Interdiction de réutilisation commerciale
-# =============================================================================
 # beneficiaire/migrations/0016_cles_ville_adresse.py
 """Clés de recherche de la ville et de l'adresse (sans accents, sans tirets ni espaces, en minuscules) : « Port-de-Bouc »,
 « port de bouc » et « portdebouc » donnent la même clé. Remplies pour les usagers existants."""
