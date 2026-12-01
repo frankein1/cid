@@ -1,8 +1,3 @@
-# =============================================================================
-# © AGPL3 - CID - Developpeur : Frederic COTTA
-# Assistance technique: l'IA
-# Interdiction de réutilisation commerciale
-# =============================================================================
 # logement/migrations/0009_hebergement_urgence.py
 
 import django.db.models.deletion

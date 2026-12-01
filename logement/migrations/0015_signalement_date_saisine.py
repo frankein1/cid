@@ -1,8 +1,3 @@
-# =============================================================================
-# © AGPL3 - CID - Developpeur : Frederic COTTA
-# Assistance technique: l'IA
-# Interdiction de réutilisation commerciale
-# =============================================================================
 # logement/migrations/0015_signalement_date_saisine.py
 
 from django.db import migrations, models

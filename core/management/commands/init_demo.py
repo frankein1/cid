@@ -1,25 +1,3 @@
-# =============================================================================
-# CID - Application web pour les Maisons départementales de la solidarité
-# Copyright (C) 2026 Frederic COTTA
-# Assistance technique : IA
-#
-# SPDX-License-Identifier: AGPL-3.0-or-later
-#
-# Ce programme est un logiciel libre : vous pouvez le redistribuer et/ou le
-# modifier selon les termes de la Licence Publique Générale Affero GNU publiée
-# par la Free Software Foundation, soit la version 3 de la licence, soit (à
-# votre gré) toute version ultérieure.
-#
-# Ce programme est distribué dans l'espoir qu'il sera utile, mais SANS AUCUNE
-# GARANTIE. Voir le fichier LICENCE.md ou <https://gnu.org> pour
-# plus de détails.
-# =============================================================================
-
-# =============================================================================
-# © AGPL3 - CID - Developpeur : Frederic COTTA
-# Assistance technique: l'IA
-# Interdiction de réutilisation commerciale
-# =============================================================================
 # core/management/commands/init_demo.py
 """
 Jeu de données FICTIVES pour tester toutes les fonctions de CID (voir docs/DONNEES_FICTIVES.md).
@@ -437,7 +415,12 @@ class Command(BaseCommand):
         self.stdout.write(f"✅ {len(FAMILLES)} familles fictives ajoutées")
 
     def parametres(self):
-        """Textes de refus d'exemple si l'administration ne les a pas encore saisis (jamais écrasés)."""
+        """Textes de refus d'exemple si l'administration ne les a pas encore saisis (jamais écrasés).
+        Règles RDAS 2025 (CSV du département) puis valeurs fictives de démonstration (plafonds non publiés)."""
+        from pathlib import Path
+        dossier = Path(__file__).resolve().parents[2] / "parametres"
+        for fichier in ("rdas_2025_bouches_du_rhone.csv", "demo_parametres_fictifs.csv"):
+            call_command("importer_parametres", str(dossier / fichier), stdout=StringIO())
         from AidFi.models.m_referentiel import MotifRefusAFASE
         exemples = {
             "1": "Votre demande ne comporte pas les justificatifs permettant d'évaluer vos ressources et vos charges.",
@@ -615,11 +598,11 @@ class Command(BaseCommand):
             mds=self.mds1, regisseur=self.mds1.regisseur, date_reception=self.j - timedelta(days=20),
             date_validite=self.j + relativedelta(years=1), reference="BORD-DEMO", saisie_terminee=True,
             commentaire="Réception fictive de démonstration (init_demo).")
-        for valeur, nombre in ((10, 10), (20, 10), (30, 6)):
+        for valeur, nombre in ((10, 48),):          # coupures de 10 € seulement (RDAS fiche 6-6)
             for i in range(1, nombre + 1):
                 TitreCAP.objects.create(numero=f"DEMO-{valeur}-{i:04d}", valeur=valeur, reception=reception,
                                         mds=self.mds1, date_validite=reception.date_validite)
-        self.stdout.write("✅ Coffre CAP : régisseur Agent Admin 1, 26 chèques fictifs (480 €)")
+        self.stdout.write("✅ Coffre CAP : régisseur Agent Admin 1, 48 chèques fictifs de 10 € (480 €)")
 
     # ------------------------------------------------------------------ référents
     def referents(self):

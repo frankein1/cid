@@ -1,8 +1,3 @@
-# =============================================================================
-# © AGPL3 - CID - Developpeur : Frederic COTTA
-# Assistance technique: l'IA
-# Interdiction de réutilisation commerciale
-# =============================================================================
 # beneficiaire/migrations/0006_renommer_prenom_demo.py
 """
 Données fictives de démonstration (init2) : l'enfant « Leo » de la famille RECOMP devient « Sacha »

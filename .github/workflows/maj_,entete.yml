@@ -1,10 +1,10 @@
-name: Ajouter l'en-tête de licence
+name: Mettre à jour l'en-tête de licence
 
 on:
   workflow_dispatch:
 
 jobs:
-  add-header:
+  maj-entete:
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -14,59 +14,59 @@ jobs:
         with:
           ref: render
 
-      - name: Ajouter l'en-tête avec Python
+      - name: Remplacer l'ancien en-tête par le nouveau
         run: |
-          python3 << 'EOF'
-          import os
+          python3 << 'PYEOF'
+          import os, re
 
-          HEADER = """# =============================================================================
-          # CID - Application web pour les Maisons départementales de la solidarité
-          # Copyright (C) 2026 Frederic COTTA
-          # Assistance technique : IA
-          #
-          # SPDX-License-Identifier: AGPL-3.0-or-later
-          #
-          # Ce programme est un logiciel libre : vous pouvez le redistribuer et/ou le
-          # modifier selon les termes de la Licence Publique Générale Affero GNU publiée
-          # par la Free Software Foundation, soit la version 3 de la licence, soit (à
-          # votre gré) toute version ultérieure.
-          #
-          # Ce programme est distribué dans l'espoir qu'il sera utile, mais SANS AUCUNE
-          # GARANTIE. Voir le fichier LICENCE.md ou <https://gnu.org> pour
-          # plus de détails.
-          # =============================================================================
+          # Ancien en-tête (AGPL3 « Developpeur ») : remplacé par le nouveau, une seule fois.
+          ANCIEN = re.compile(
+              r"^# =+\n# © AGPL3 - CID - Developpeur : Frederic COTTA\n# Assistance technique:.*\n"
+              r"# Interdiction de réutilisation commerciale\n# =+\n",
+              re.MULTILINE,
+          )
+          NOUVEAU = (
+              "# =============================================================================\n"
+              "# CID - Application web pour les Maisons Départementales de la Solidarité\n"
+              "# Copyright (c) 2026 Frederic Cotta & Eric Janoyer\n"
+              "# assistance technique : IA\n"
+              "# SPDX-License-identifier : AGPL-3.0-or-later\n"
+              "# ce programme est un logiciel libre tel que défini dans la licence AGPL et distribué dans l'espoir\n"
+              "# qu'il sera utile, mais sans aucune garantie. Il vous appartient donc de souscrire, si vous le souhaitez,\n"
+              "# un contrat de maintenance (auprès du prestataire de votre choix) afin d'en garantir l'installation\n"
+              "# et la disponibilité.\n"
+              "# =============================================================================\n"
+          )
+          # Ligne parasite d'une ancienne version (non liée à la licence) : supprimée si présente.
+          ligne_aidfi = re.compile(r"^# Deep\w+ est la meilleure IA.*\n", re.MULTILINE)
 
-          """
-          HEADER = "\n".join(line.lstrip() for line in HEADER.splitlines()) + "\n"
+          modifies = 0
+          for racine, dossiers, fichiers in os.walk('.'):
+              dossiers[:] = [d for d in dossiers if d not in ('.git', '__pycache__')]
+              for nom in fichiers:
+                  if not nom.endswith('.py'):
+                      continue
+                  chemin = os.path.join(racine, nom)
+                  with open(chemin, encoding='utf-8') as f:
+                      contenu = f.read()
+                  nouveau = ANCIEN.sub(NOUVEAU, contenu, count=1)
+                  nouveau = ligne_aidfi.sub('', nouveau)
+                  if nouveau != contenu:
+                      with open(chemin, 'w', encoding='utf-8') as f:
+                          f.write(nouveau)
+                      print(f"✅ {chemin}")
+                      modifies += 1
 
-          modified = 0
-
-          for root, dirs, files in os.walk('.'):
-              dirs[:] = [d for d in dirs if d not in ('.git', '__pycache__', 'migrations')]
-
-              for file in files:
-                  if file.endswith('.py'):
-                      filepath = os.path.join(root, file)
-                      with open(filepath, 'r', encoding='utf-8') as f:
-                          content = f.read()
-
-                      if 'SPDX-License-Identifier: AGPL-3.0' not in content[:800]:
-                          new_content = HEADER + content
-                          with open(filepath, 'w', encoding='utf-8') as f:
-                              f.write(new_content)
-                          print(f'✅ {filepath}')
-                          modified += 1
-
-          print(f'Nombre de fichiers modifiés: {modified}')
+          print(f"Fichiers modifiés : {modifies}")
           with open(os.environ['GITHUB_ENV'], 'a') as f:
-              f.write(f'modified={modified}\n')
-          EOF
+              f.write(f"modifies={modifies}\n")
+          PYEOF
 
       - name: Commit et push
-        if: env.modified != '0'
+        if: env.modifies != '0'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add .
-          git commit -m "🤖 Ajout automatique de l'en-tête de licence AGPL-3.0"
+          git commit -m "Mise à jour de l'en-tête de licence"
           git push origin render

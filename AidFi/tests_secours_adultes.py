@@ -1,8 +1,3 @@
-# =============================================================================
-# © AGPL3 - CID - Developpeur : Frederic COTTA
-# Assistance technique: l'IA
-# Interdiction de réutilisation commerciale
-# =============================================================================
 # AidFi/tests_secours_adultes.py
 """Secours aux adultes (RDAS 6-5) : âge, enfant au foyer, plafond annuel, paramètres manquants. Données fictives."""
 from datetime import date
