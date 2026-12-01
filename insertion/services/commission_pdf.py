@@ -22,7 +22,7 @@ from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.units import cm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-from AidFi.services.afase_pdf import draw_page_template, get_ditas_styles
+from AidFi.services.afase_pdf import draw_page_template, get_styles_cid
 from insertion.models import DemandeReorientation as D
 from insertion.services.contrat_pdf import BORD, GRIS, _courrier, _d, _nom, _t
 
@@ -35,7 +35,7 @@ def _doc(buffer, titre):
 
 
 def _styles():
-    st = get_ditas_styles()
+    st = get_styles_cid()
     st["Normal"].fontSize, st["Normal"].leading = 8.5, 10.5
     return st
 

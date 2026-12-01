@@ -11,7 +11,7 @@
                 Connexion Agent Social
             </h2>
             <p class="mt-2 text-sm text-gray-600">
-                Portail CID - Département des Bouches-du-Rhône
+                CID — espace social des Départements
             </p>
         </div>
 
@@ -91,11 +91,13 @@
 
         <div class="text-center mt-6 pt-6 border-t border-gray-200">
             <p class="text-sm text-gray-500">
-                Pour toute assistance technique, contactez le support DITAS
+                Pour toute assistance technique, contactez le support informatique de votre Département
+                {% if CID_SUPPORT_EMAIL %}
                 <br>
-                <a href="mailto:support@ditas-cd13.fr" class="font-medium text-blue-600 hover:text-blue-500">
-                    support@ditas-cd13.fr
+                <a href="mailto:{{ CID_SUPPORT_EMAIL }}" class="font-medium text-blue-600 hover:text-blue-500">
+                    {{ CID_SUPPORT_EMAIL }}
                 </a>
+                {% endif %}
             </p>
         </div>
     </div>

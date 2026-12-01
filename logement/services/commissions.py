@@ -237,8 +237,8 @@ def saisir_avis(p, user, avis, detail):
 
 # ------------------------------------------------------------------------------------------------- PDF
 def _st():
-    from AidFi.services.afase_pdf import get_ditas_styles
-    return get_ditas_styles()
+    from AidFi.services.afase_pdf import get_styles_cid
+    return get_styles_cid()
 
 
 def _construire(elements, titre, paysage=False):

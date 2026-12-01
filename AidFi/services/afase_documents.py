@@ -25,7 +25,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import cm
 from reportlab.platypus import KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-from AidFi.services.afase_pdf import draw_page_template, get_ditas_styles
+from AidFi.services.afase_pdf import draw_page_template, get_styles_cid
 
 COCHE, VIDE = "[X]", "[  ]"
 
@@ -91,7 +91,7 @@ def formulaire_pdf(demande):
     buffer = BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=A4, leftMargin=1.5 * cm, rightMargin=1.5 * cm, topMargin=3.5 * cm,
                             bottomMargin=2 * cm, title=f"Demande AFASE {demande.pk}", author="CID")
-    st = get_ditas_styles()
+    st = get_styles_cid()
     b = demande.beneficiaire
     dem = demande.demandeur or b
     ev = getattr(demande, 'evaluation_afase', None)
@@ -277,7 +277,7 @@ def notification_pdf(demande):
     buffer = BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm, topMargin=3.5 * cm,
                             bottomMargin=2 * cm, title=f"Notification AFASE {demande.pk}", author="CID")
-    st = get_ditas_styles()
+    st = get_styles_cid()
     el = []
     if mds:
         el += [_p(f"<b>{escape(mds.nom)}</b><br/>{_txt(mds.adresse)}<br/>{escape(mds.code_postal)} {escape(mds.ville)}", st),

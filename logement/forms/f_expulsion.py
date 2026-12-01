@@ -10,7 +10,7 @@
 # =============================================================================
 
 # logement/forms/f_expulsion.py
-"""Saisie d'un dossier de prévention des expulsions : les rubriques de la fiche de liaison CD13 – CAF, la décision du
+"""Saisie d'un dossier de prévention des expulsions : les rubriques de la fiche de liaison Département – CAF, la décision du
 tribunal et la fiche CAF « Prévention de l'expulsion domiciliaire »."""
 from django import forms
 

@@ -29,7 +29,7 @@ from reportlab.lib.units import cm
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 
 from AidFi.models.m_cap import TitreCAP, valeurs_cap, InventaireCAP
-from AidFi.services.afase_pdf import get_ditas_styles, draw_page_template
+from AidFi.services.afase_pdf import get_styles_cid, draw_page_template
 
 
 # =============================================================================
@@ -401,7 +401,7 @@ def feuille_remise_pdf(demande):
     doc = SimpleDocTemplate(buffer, pagesize=A4, topMargin=3.5 * cm, bottomMargin=2 * cm,
                             leftMargin=2 * cm, rightMargin=2 * cm,
                             title=f"Remise CAP {b.code_interne} - dossier {demande.pk}", author="CID")
-    st = get_ditas_styles()
+    st = get_styles_cid()
     el = [
         Paragraph("FEUILLE DE REMISE DE CHÈQUES SERVICE", st["TitreOfficiel"]),
         Paragraph("Chèques d'Accompagnement Personnalisé – Alimentation, hygiène", st["Normal"]),
@@ -467,7 +467,7 @@ def bordereau_reception_pdf(reception):
     doc = SimpleDocTemplate(buffer, pagesize=A4, topMargin=3.5 * cm, bottomMargin=2 * cm,
                             leftMargin=2 * cm, rightMargin=2 * cm,
                             title=f"Bordereau de réception CAP {reception.pk}", author="CID")
-    st = get_ditas_styles()
+    st = get_styles_cid()
     titres = list(reception.titres.order_by('valeur', 'numero'))
     el = [
         Paragraph("BORDEREAU DE RÉCEPTION DE CHÈQUES SERVICE", st["TitreOfficiel"]),
@@ -511,7 +511,7 @@ def proces_verbal_inventaire_pdf(inventaire):
     doc = SimpleDocTemplate(buffer, pagesize=A4, topMargin=3.5 * cm, bottomMargin=2 * cm,
                             leftMargin=2 * cm, rightMargin=2 * cm,
                             title=f"Inventaire CAP {inventaire.pk}", author="CID")
-    st = get_ditas_styles()
+    st = get_styles_cid()
     r = inventaire.resultat if inventaire.termine else comparer_inventaire(inventaire)
     el = [
         Paragraph("PROCÈS-VERBAL D'INVENTAIRE – CHÈQUES SERVICE", st["TitreOfficiel"]),

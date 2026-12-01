@@ -14,7 +14,7 @@ Encart **« Situation CAF / MSA et France Travail »** de la fiche (agents de la
 - Les API de la CAF ne donnent **pas de montant** : seulement l'existence du droit.
 - Les paiements France Travail ne sont demandés **qu'après le statut** (la documentation impose de vérifier que
   l'identifiant est bien celui de la personne).
-- Démo : **bac à sable** (données fictives). Production : habilitation API Particulier du CD13 (DataPass),
+- Démo : **bac à sable** (données fictives). Production : habilitation API Particulier du Département (DataPass),
   variables `API_PARTICULIER_URL`, `API_PARTICULIER_TOKEN`, `API_PARTICULIER_RECIPIENT`.
 
 ## 2. Écarts CAF / fiche (tracés)

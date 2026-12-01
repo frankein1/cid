@@ -12,7 +12,7 @@
 # connecteurs/data_inclusion.py
 """
 data·inclusion, étape 1 : import des FICHIERS OUVERTS (data.gouv.fr, Licence Ouverte 2.0, mis à jour chaque semaine),
-sans jeton, filtrés sur les départements choisis (DATA_INCLUSION_DEPARTEMENTS, « 13 » par défaut), puis recherche
+sans jeton, filtrés sur les départements choisis (DATA_INCLUSION_DEPARTEMENTS ; par défaut, celui de CID_DEPARTEMENT_CODE), puis recherche
 dans CID par thématique, commune, gratuité et mode d'accueil.
 
 Rien n'est envoyé à data·inclusion : CID télécharge, filtre et garde la copie locale. Les fichiers sont lus en flux
@@ -31,6 +31,7 @@ import threading
 from datetime import date, timedelta
 
 import requests
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
@@ -43,7 +44,7 @@ csv.field_size_limit(10_000_000)
 
 
 def departements():
-    return [d.strip() for d in os.environ.get("DATA_INCLUSION_DEPARTEMENTS", "13").split(",") if d.strip()]
+    return [d.strip() for d in os.environ.get("DATA_INCLUSION_DEPARTEMENTS", settings.CID_DEPARTEMENT_CODE).split(",") if d.strip()]
 
 
 def liste(valeur):

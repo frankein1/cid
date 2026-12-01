@@ -75,7 +75,7 @@ def analyse(demande):
     alertes = []
     if p.seuil_montant_controle is not None and total_demande > p.seuil_montant_controle:
         alertes.append(f"Demande de plus de {p.seuil_montant_controle:.0f} € : contrôle de conformité renforcé de l'UAGAF, "
-                       "qui peut interpeller la direction de la MDS ou de la DITAS pour révision ou confirmation du montant.")
+                       "qui peut interpeller la direction de la MDS ou la direction de l'action sociale pour révision ou confirmation du montant.")
     if p.seuil_nb_aides_12_mois is not None and hist['nombre'] >= p.seuil_nb_aides_12_mois:
         alertes.append(f"{hist['nombre']} AFASE déjà accordées sur les 12 derniers mois : contrôle de conformité renforcé "
                        "de l'UAGAF (demandes récurrentes).")

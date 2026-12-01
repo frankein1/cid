@@ -3,7 +3,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>DITAS - Fiche MDS {{ mds.code_mds }}</title>
+    <title>CID - Fiche MDS {{ mds.code_mds }}</title>
     <style>
         @page {
             size: A4;
@@ -14,7 +14,7 @@
                 color: #999;
             }
             @bottom-left {
-                content: "Document confidentiel - DITAS";
+                content: "Document confidentiel - CID";
                 font-size: 8pt;
                 color: #999;
             }
@@ -129,15 +129,15 @@
     </style>
 </head>
 <body>
-    <div class="watermark">DITAS</div>
+    <div class="watermark">CID</div>
 
     <table class="header-table">
         <tr>
             <td>
                 <div style="font-size: 14pt; font-weight: bold; color: #4a5568;">
-                    CONSEIL DÉPARTEMENTAL
+                    {{ CID_DEPARTEMENT_NOM|upper }}
                 </div>
-                <div style="font-size: 10pt; color: #718096;">Direction de l'Action Sociale</div>
+                <div style="font-size: 10pt; color: #718096;">{{ CID_DEPARTEMENT_DIRECTION }}</div>
             </td>
             <td class="header-title">
                 <h1>Fiche MDS</h1>
@@ -225,7 +225,7 @@
     </div>
 
     <div style="margin-top: 50px; font-size: 8pt; color: #a0aec0; text-align: center;">
-        Document extrait du système DITAS le {{ today|date:"d/m/Y à H:i" }}<br>
+        Document extrait de CID le {{ today|date:"d/m/Y à H:i" }}<br>
         Identifiant unique système : MDS-{{ mds.id }}-{{ mds.code_mds }}
     </div>
 </body>

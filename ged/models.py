@@ -10,7 +10,7 @@
 # =============================================================================
 
 """
-ged/models.py - CORE-DITAS
+ged/models.py - CID
 
 GED V1 CONSERVÉE + GED V2 VERSIONNÉE (EMPILÉE)
 
@@ -95,7 +95,7 @@ class DocumentGED(models.Model):
     # Sécurité
     # -------------------------------
     CONF_CHOICES = [
-        ("PUBLIC", "Public DITAS"),
+        ("PUBLIC", "Public (agents du Département)"),
         ("RESTREINT", "MDS Uniquement"),
         ("CONFIDENTIEL", "Nominatif (Agents autorisés)"),
         ("TRES_CONFIDENTIEL", "Direction / Cadres uniquement"),

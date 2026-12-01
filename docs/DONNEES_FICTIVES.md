@@ -66,7 +66,7 @@ Organisation (voir `docs/ORGANISATION_MDS.md`) : la fonction de chaque agent est
 | API-… | MARTIN, BERNANRD, LALANNE, DUPONT | Identités du bac à sable API Particulier | Seules identités qui répondent au connecteur API Particulier (init2) |
 | FAM4 | VIDAL Nolan | Jeune majeur de 19 ans, seul | AFASE « jeune majeur » ; foyer d'une personne |
 | FAM5 | AMRANI Sarah | Femme enceinte | AFASE avec **enfant à naître** |
-| FAM6 | ROUX Kevin et Romain | Père et fils, à **Avignon (84)** | Alerte « demandeur hors Bouches-du-Rhône » |
+| FAM6 | ROUX Kevin et Romain | Père et fils, à **Avignon (84)** | Alerte « demandeur hors département » |
 | FAM7 | BENSALEM Nadia / Karim | Parents séparés : Nadia et Ilyes à Port-de-Bouc (MDS 1), Karim et Anissa à Martigues (MDS 2) | Famille sur **deux MDS** ; enfants qui ne vivent pas chez les deux parents |
 | FAM8 | PEREZ Laura | Mère, Noé (hors foyer) et Mila | **Mesure ASE** (assistance éducative) : l'AFASE va à l'inspecteur ; IP en évaluation, binôme **confirmé par le cadre** alors qu'Agent Social 1 suit la famille (sous-effectif) |
 | FAM9 | GARNIER Céline | Mère, 2 enfants | Refus d'AFASE avec **recours en cours** |

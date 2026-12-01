@@ -14,6 +14,7 @@
 Points de vigilance d'une demande d'AFASE (note de service, annexe 2) : affichés au travailleur social
 et au cadre, ils n'empêchent pas la saisie ; c'est le cadre qui décide.
 """
+from django.conf import settings
 from django.utils import timezone
 
 STATUTS_IGNORES = ('REFUSEE', 'ANNULEE')
@@ -37,8 +38,8 @@ def alertes(demande):
                                     f"(n° {', '.join(str(d.pk) for d in meme_mois)}) : l'AFASE est attribuée "
                                     "une fois par mois au maximum."))
     demandeur = demande.demandeur or benef
-    if demandeur.code_postal and not demandeur.code_postal.strip().startswith('13'):
-        sortie.append(('attention', "Le demandeur ne réside pas dans les Bouches-du-Rhône : possible seulement en "
+    if demandeur.code_postal and not demandeur.code_postal.strip().startswith(settings.CID_DEPARTEMENT_CODE):
+        sortie.append(('attention', "Le demandeur ne réside pas dans le département : possible seulement en "
                                     "situation urgente et exceptionnelle relevant d'une mesure de protection de l'enfance."))
     if not demande.date_signature_demandeur:
         sortie.append(('attention', "Date de signature du demandeur non renseignée : elle est indispensable "

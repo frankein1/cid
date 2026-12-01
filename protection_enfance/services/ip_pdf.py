@@ -27,7 +27,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import cm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-from AidFi.services.afase_pdf import draw_page_template, get_ditas_styles
+from AidFi.services.afase_pdf import draw_page_template, get_styles_cid
 from protection_enfance.models.m_evaluation import ActionIP
 
 
@@ -113,7 +113,7 @@ def _convocation_audition_pdf(action):
     adultes_entete = hebergeants_meme_adresse(dest) if pour_enfants else [dest]
     buffer = BytesIO()
     doc = _doc(buffer, f"{'LRAR' if lrar else 'Convocation'} {ip.numero} – {dest.nom}")
-    st = get_ditas_styles()
+    st = get_styles_cid()
     el = _bloc_mds(ip, st)
     lignes = " et ".join(escape(a.nom_complet) for a in adultes_entete)
     lignes += f"<br/>{escape(dest.adresse)}<br/>{escape(dest.code_postal)} {escape(dest.ville)}"
@@ -161,7 +161,7 @@ def _courrier_ancien_pdf(action: ActionIP):
     buffer = BytesIO()
     lrar = action.type_action == 'LRAR'
     doc = _doc(buffer, f"{'LRAR' if lrar else 'Convocation'} {ip.numero}")
-    st = get_ditas_styles()
+    st = get_styles_cid()
     el = _bloc_mds(ip, st) + _destinataire(ip, st)
     lieu_date = f"{ip.mds.ville if ip.mds else ''}, le {_date(action.date)}"
     el.append(Paragraph(lieu_date, st["Normal"]))
@@ -218,7 +218,7 @@ def rapport_pdf(ip):
     rapport = rapport_de(ip)
     buffer = BytesIO()
     doc = _doc(buffer, f"Rapport d'évaluation {ip.numero}")
-    st = get_ditas_styles()
+    st = get_styles_cid()
     el = [
         Paragraph("RAPPORT D'ÉVALUATION D'INFORMATION PRÉOCCUPANTE", st["TitreOfficiel"]),
         Paragraph(f"<b>Référence :</b> {ip.numero} &nbsp;&nbsp; <b>MDS :</b> {escape(str(ip.mds or '-'))}", st["Normal"]),
@@ -307,7 +307,7 @@ def saisine_pdf(s):
     ip = s.ip
     buffer = BytesIO()
     doc = _doc(buffer, f"Saisine du procureur {ip.numero}")
-    st = get_ditas_styles()
+    st = get_styles_cid()
     el = _bloc_mds(ip, st) + [
         Paragraph("Monsieur ou Madame le Procureur de la République", st["Normal"]),
         Spacer(1, 0.5 * cm),

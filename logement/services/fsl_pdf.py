@@ -127,8 +127,8 @@ def _grille(lignes, largeurs, entete=True, fusion=()):
 
 
 def trame_generique(demande):
-    from AidFi.services.afase_pdf import draw_page_template, get_ditas_styles
-    st = get_ditas_styles()
+    from AidFi.services.afase_pdf import draw_page_template, get_styles_cid
+    st = get_styles_cid()
     dn = demande.donnees or {}
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=1.5 * cm, rightMargin=1.5 * cm, topMargin=3.5 * cm,

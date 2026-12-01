@@ -12,9 +12,7 @@
 # AidFi/services/afase_pdf.py
 
 from io import BytesIO
-import os
 
-from django.conf import settings
 from django.utils import timezone
 
 from reportlab.platypus import (
@@ -27,12 +25,12 @@ from reportlab.lib import colors
 from reportlab.lib.units import cm
 
 from AidFi.models.m_afase import DemandeAFASE
+from core.pdf_identite import dessiner_logo
 from core.signature import libelle_signature
 
-LOGO_PATH = os.path.join(settings.BASE_DIR, "static/img/logoCD13.png")
 
 
-def get_ditas_styles():
+def get_styles_cid():
     styles = getSampleStyleSheet()
     styles.add(ParagraphStyle(
         name="TitreOfficiel",
@@ -72,25 +70,15 @@ def draw_page_template(canvas, doc):
     canvas.saveState()
     
     if doc.page == 1:
-        if os.path.exists(LOGO_PATH):
-            try:
-                canvas.drawImage(
-                    LOGO_PATH,
-                    x=1.5 * cm,
-                    y=A4[1] - 3 * cm,
-                    width=5 * cm,
-                    preserveAspectRatio=True,
-                    mask="auto",
-                )
-            except Exception:
-                pass
+        # Logo du Département (variable CID_DEPARTEMENT_LOGO) ou cadre « Espace logo »
+        dessiner_logo(canvas, 1.5 * cm, A4[1] - 3 * cm, 5 * cm, 1.6 * cm)
         
         canvas.setLineWidth(0.5)
         canvas.line(1.5 * cm, A4[1] - 3.2 * cm, A4[0] - 1.5 * cm, A4[1] - 3.2 * cm)
         
         canvas.setFont("Helvetica", 8)
         date_gen = timezone.localtime(timezone.now()).strftime("%d/%m/%Y à %H:%M")
-        canvas.drawString(1.5 * cm, 1 * cm, f"SI DITAS - Document Officiel - Généré le {date_gen}")
+        canvas.drawString(1.5 * cm, 1 * cm, f"CID - Document généré le {date_gen}")
         canvas.drawRightString(A4[0] - 1.5 * cm, 1 * cm, f"Page {doc.page}")
     
     canvas.restoreState()
@@ -138,7 +126,7 @@ def generer_pdf_afase_v1(demande: DemandeAFASE):
         bottomMargin=2 * cm,
     )
     elements = []
-    styles = get_ditas_styles()
+    styles = get_styles_cid()
 
     benef = demande.beneficiaire
     evaluation = getattr(demande, "evaluation_afase", None)

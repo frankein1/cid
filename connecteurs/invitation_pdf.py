@@ -22,7 +22,7 @@ from reportlab.graphics.shapes import Drawing
 from reportlab.lib.units import cm
 from reportlab.platypus import Paragraph, Spacer, Table
 
-from AidFi.services.afase_pdf import draw_page_template, get_ditas_styles
+from AidFi.services.afase_pdf import draw_page_template, get_styles_cid
 from insertion.services.contrat_pdf import _bloc_mds, _d, _doc, _valeurs_communes
 
 from .models import MotifRDVSP
@@ -47,7 +47,7 @@ def courrier_invitation_pdf(inv):
                "date_fin": _d(c.date_fin) if c else "", "lien": inv.lien or "(lien délivré à l'envoi)",
                "delai_min": str(motif.delai_min_heures if motif else 48),
                "delai_max": str(motif.delai_max_jours if motif else 15)}
-    st = get_ditas_styles()
+    st = get_styles_cid()
     m = modele_texte("RSA_INVITATION_RDV")
     buffer = BytesIO()
     doc = _doc(buffer, "Invitation à prendre rendez-vous")

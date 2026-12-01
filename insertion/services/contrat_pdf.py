@@ -26,7 +26,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import cm
 from reportlab.platypus import KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-from AidFi.services.afase_pdf import draw_page_template, get_ditas_styles
+from AidFi.services.afase_pdf import draw_page_template, get_styles_cid
 from insertion.models import ContratInsertion, ParametresRSA
 
 GRIS = colors.HexColor("#f1f5f9")
@@ -60,7 +60,7 @@ def _doc(buffer, titre):
 
 
 def _styles():
-    st = get_ditas_styles()
+    st = get_styles_cid()
     st["Normal"].fontSize, st["Normal"].leading = 9.5, 12
     return st
 
@@ -210,7 +210,7 @@ def _courrier(c, code, valeurs, conditions, expediteur_lignes, destinataire_lign
     from core.courriers import modele_texte, rendu
     buffer = BytesIO()
     doc = _doc(buffer, titre)
-    st = get_ditas_styles()
+    st = get_styles_cid()
     m = modele_texte(code)   # textes modifiables en administration (Modèles de courriers)
     el = [Paragraph(expediteur_lignes, st["Normal"]), Spacer(1, 0.5 * cm)]
     if destinataire_lignes:

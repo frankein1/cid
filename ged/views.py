@@ -17,7 +17,7 @@
 # =============================================================================
 
 """
-ged/views.py - VERSION CONVERTIE CORE-DITAS 2026
+ged/views.py - VERSION CONVERTIE CID 2026
 Gestion Electronique des Documents avec stockage SeaweedFS
 """
 

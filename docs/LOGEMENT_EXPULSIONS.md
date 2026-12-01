@@ -4,7 +4,7 @@
 
 ## Qui fait quoi
 
-Aujourd'hui, le **Service Logement (SL)** du Département importe la liste des assignations dans le logiciel actuel, puis envoie à la MDS un PDF par mail (fiche de liaison CD 13 – CAF 13). La MDS va ensuite chercher le dossier dans le module « expulsions » pour le suivre. Dans CID, le SL garde sa partie : centralisation, statistiques, appui aux MDS, relations avec certains bailleurs, suivi avec la préfecture jusqu'au concours de la force publique.
+Aujourd'hui, le **Service Logement (SL)** du Département importe la liste des assignations dans le logiciel actuel, puis envoie à la MDS un PDF par mail (fiche de liaison Département – CAF). La MDS va ensuite chercher le dossier dans le module « expulsions » pour le suivre. Dans CID, le SL garde sa partie : centralisation, statistiques, appui aux MDS, relations avec certains bailleurs, suivi avec la préfecture jusqu'au concours de la force publique.
 
 Trois profils pour le SL, attribués dans *Comptes & droits* :
 
@@ -80,7 +80,7 @@ Chaque étape a une date, une échéance éventuelle et un commentaire.
 ## PDF
 
 **Fiche de liaison PDF** (`logement/services/expulsion_pdf.py`) : la page 1 reprend la fiche de liaison, la page 2 la fiche CAF.
-- Les fiches de liaison et CAF sont des documents locaux (CD 13 / CAF 13). CID produit une trame avec les mêmes rubriques ; aucune fiche réelle n'est publiée.
+- Les fiches de liaison et CAF sont des documents locaux (Département / CAF). CID produit une trame avec les mêmes rubriques ; aucune fiche réelle n'est publiée.
 - Les coordonnées du SL imprimées sur la fiche viennent du paramètre `SERVICE_LOGEMENT_COORDONNEES` (*Admin → Configuration*), jamais du code.
 
 ## Formulaires et courriers (règle retenue)

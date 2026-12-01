@@ -20,6 +20,8 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import cm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
+from core.pdf_identite import direction_departement, nom_departement
+
 PHRASE_ORIGINE = {
     'VAD': "la famille {nom} a contacté nos services afin de faire une visite à domicile concernant une suspicion "
            "d'habitat dégradé",
@@ -60,9 +62,8 @@ def note_pdf(s, agent):
     mds = s.mds
     profils = ", ".join(p.nom for p in agent.profils.all()) if agent else ""
     elements = [
-        Paragraph("Département des Bouches-du-Rhône", entete),
-        Paragraph("Direction Adjointe à la Solidarité", entete),
-        Paragraph("Direction des Territoires et de l'Action Sociale", entete),
+        Paragraph(escape(nom_departement()), entete),
+        Paragraph(escape(direction_departement()), entete),
         Spacer(1, 8),
         Paragraph(f"Maison départementale de la solidarité : {_t(mds.nom)}", entete),
         Paragraph(f"{_t(mds.adresse)}<br/>{_t(mds.code_postal)} {_t(mds.ville)}", entete),

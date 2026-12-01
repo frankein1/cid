@@ -48,8 +48,8 @@ def _doc(buf, titre):
 
 
 def _styles():
-    from AidFi.services.afase_pdf import get_ditas_styles
-    return get_ditas_styles()
+    from AidFi.services.afase_pdf import get_styles_cid
+    return get_styles_cid()
 
 
 def _construire(buf, elements):

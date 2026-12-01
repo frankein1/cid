@@ -108,4 +108,4 @@ Le code est dans `connecteurs/rdvsp_invitations.py`.
 - Délivrance des identifiants OAuth pour une collectivité (procédure, convention).
 - Accès à l'environnement de démonstration.
 - Webhooks : format et signature.
-- Organisation du CD13 dans RDV-SP : une organisation par MDS ?
+- Organisation du Département dans RDV-SP : une organisation par MDS ?

@@ -63,7 +63,7 @@ urlpatterns = [
          name='validate_document'),
              
     # ==========================================================================
-    # CONFIGURATION / TYPES DE DOCUMENTS (Accès réservé MDS_Cadres / DITAS)
+    # CONFIGURATION / TYPES DE DOCUMENTS (Accès réservé MDS_Cadres / direction)
     # ==========================================================================
     
     path('document-types/', 

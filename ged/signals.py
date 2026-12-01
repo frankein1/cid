@@ -10,7 +10,7 @@
 # =============================================================================
 
 """
-ged/signals.py — GED V2 CORE-DITAS
+ged/signals.py — GED V2 CID
 Traçabilité automatique & nettoyage SeaweedFS
 """
 

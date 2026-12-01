@@ -37,7 +37,7 @@ def trigger_test_user(request):
 
     user = User.objects.create_user(
         username='debug_test',
-        email='debug_test@cd13.fr',
+        email='debug_test@exemple.fr',
         password='test123',
         matricule='123456',
         service_principal=service,

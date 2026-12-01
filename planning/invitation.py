@@ -50,18 +50,18 @@ def objet_invitation(rdv):
 
 def fichier_ics(rdv, partenaire, avec_lieu=True):
     """Invitation au format iCalendar (méthode REQUEST : le partenaire peut accepter)."""
-    return fichier_ics_groupe(rdv, [partenaire], avec_lieu, uid=f"rdv-{rdv.pk}-partenaire-{partenaire.pk}@cid-cd13")
+    return fichier_ics_groupe(rdv, [partenaire], avec_lieu, uid=f"rdv-{rdv.pk}-partenaire-{partenaire.pk}@cid")
 
 
 def fichier_ics_groupe(rdv, partenaires, avec_lieu=True, uid=None):
     """Une seule invitation pour tous les partenaires du rendez-vous."""
     from icalendar import Calendar, Event, vCalAddress, vText
     cal = Calendar()
-    cal.add('prodid', '-//CID CD13//Agenda MDS//FR')
+    cal.add('prodid', '-//CID//Agenda MDS//FR')
     cal.add('version', '2.0')
     cal.add('method', 'REQUEST')
     ev = Event()
-    ev.add('uid', uid or f"rdv-{rdv.pk}@cid-cd13")
+    ev.add('uid', uid or f"rdv-{rdv.pk}@cid")
     ev.add('dtstamp', timezone.now())
     # Heures converties en temps universel : tous les agendas les remettent à l'heure locale,
     # sans avoir besoin de la description du fuseau (VTIMEZONE)

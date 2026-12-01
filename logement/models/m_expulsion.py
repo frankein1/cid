@@ -10,7 +10,7 @@
 # =============================================================================
 
 # logement/models/m_expulsion.py
-"""Prévention des expulsions locatives : dossier ouvert par le Service Logement (fiche de liaison CD13 – CAF,
+"""Prévention des expulsions locatives : dossier ouvert par le Service Logement (fiche de liaison Département – CAF,
 assignation aux fins de résiliation de bail) puis suivi avec la MDS, jusqu'au concours de la force publique."""
 from datetime import date, timedelta
 
@@ -69,7 +69,7 @@ CHAMPS_CAF = [
 class DossierExpulsion(models.Model):
     """Un ménage menacé d'expulsion. Le Service Logement l'ouvre et l'affecte à une MDS ; la MDS le suit."""
     SL_CAF, PREFECTURE, BAILLEUR, MDS_ORIGINE, AUTRE = 'SL_CAF', 'PREFECTURE', 'BAILLEUR', 'MDS', 'AUTRE'
-    ORIGINES = [(SL_CAF, "Assignation – fiche de liaison CD13 / CAF"), (PREFECTURE, "Préfecture (CCAPEX, CFP)"),
+    ORIGINES = [(SL_CAF, "Assignation – fiche de liaison Département / CAF"), (PREFECTURE, "Préfecture (CCAPEX, CFP)"),
                 (BAILLEUR, "Bailleur"), (MDS_ORIGINE, "Repéré par la MDS"), (AUTRE, "Autre")]
     OBSERVATIONS_CAF = [('FICHE_CAF', "Fiche CAF"), ('SERVICE_SOCIAL_CAF', "Service social CAF"),
                         ('NON_IDENTIFIE', "Non identifié CAF")]

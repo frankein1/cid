@@ -131,7 +131,7 @@ class Configuration(models.Model):
 CONFIGURATIONS_PREDEFINIS = [
     {
         'cle': 'SYSTEME_NOM',
-        'valeur': 'SI DITAS',
+        'valeur': 'CID',
         'type_valeur': 'STRING',
         'categorie': 'SYSTEME',
         'description': 'System name',

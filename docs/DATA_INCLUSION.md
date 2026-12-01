@@ -34,5 +34,5 @@ API avec jeton (formulaire data·inclusion) : recherche en direct, coordonnées 
 « ProConnect et data·inclusion » du projet.
 
 ## Démo
-Sur Render, un administrateur clique « Mettre à jour maintenant » : les vraies données publiques des
-Bouches-du-Rhône sont importées. La remise à zéro de la démo les conserve.
+Sur Render, un administrateur clique « Mettre à jour maintenant » : les vraies données publiques du
+département de CID_DEPARTEMENT_CODE sont importées. La remise à zéro de la démo les conserve.

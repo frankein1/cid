@@ -3,7 +3,7 @@
 
 **Qui :** Service Logement du Département, agents et cadres de MDS · **Fiche illustrée :** [expulsions.html](../expulsions.html)
 
-1. Service Logement : menu **Expulsions** → **Nouveau dossier** : rubriques de la fiche de liaison CD 13 – CAF 13, fiche CAF à déplier, MDS.
+1. Service Logement : menu **Expulsions** → **Nouveau dossier** : rubriques de la fiche de liaison Département – CAF, fiche CAF à déplier, MDS.
 2. À l'enregistrement, le responsable de la MDS reçoit un message dans CID (plus de PDF par mail).
 3. MDS : le cadre désigne le **référent** (ou « Je suis le référent ») ; la MDS **rattache l'usager**.
 4. **Étapes** de la procédure avec leur date ; échéance proposée (commandement de payer 6 semaines, commandement de quitter 2 mois), signalée 15 jours avant.

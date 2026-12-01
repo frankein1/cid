@@ -50,8 +50,8 @@ def coordonnees_sl():
 
 
 def fiche(d):
-    from AidFi.services.afase_pdf import draw_page_template, get_ditas_styles
-    st = get_ditas_styles()
+    from AidFi.services.afase_pdf import draw_page_template, get_styles_cid
+    st = get_styles_cid()
     P = lambda t, s="Normal": Paragraph(t, st[s])  # noqa: E731
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=1.5 * cm, rightMargin=1.5 * cm, topMargin=3.5 * cm,
@@ -66,7 +66,7 @@ def fiche(d):
 
     # ---------------------------------------------------------------- page 1 : fiche de liaison
     el = [P("PRÉVENTION DE L'EXPULSION LOCATIVE<br/>ASSIGNATIONS AUX FINS DE RÉSILIATION DE BAIL<br/>"
-            "FICHE DE LIAISON CD 13 – CAF 13", "TitreOfficiel"),
+            "FICHE DE LIAISON DÉPARTEMENT – CAF", "TitreOfficiel"),
           P(f"<b>Dossier n° :</b> {_t(d.numero)} – <b>Date :</b> {_d(d.date_reception)} – "
             f"<b>MDS :</b> {_t(d.mds or 'à affecter')}")]
     if coordonnees_sl():

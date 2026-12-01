@@ -389,7 +389,7 @@ page('afase-demander', qui="Travailleur social", ou="Fiche de l'usager → Aides
            "La demande passe au statut <b>Déposée au cadre</b> ; le cadre (ou l'inspecteur, en cas de mesure ASE) reçoit un message CID."], []),
      ],
      savoir=[DELAIS,
-             "Les encadrés bleus et orange de la fiche sont des <b>points de vigilance</b> (autre AFASE ce mois-ci, demandeur hors Bouches-du-Rhône, renouvellement…) : ils n'empêchent rien, le cadre décide.",
+             "Les encadrés bleus et orange de la fiche sont des <b>points de vigilance</b> (autre AFASE ce mois-ci, demandeur hors département, renouvellement…) : ils n'empêchent rien, le cadre décide.",
              "La demande est nominative : le RIB doit être au nom du demandeur, sauf versement à un tiers avec son autorisation signée."],
      ensuite=['afase-ajournement', 'afase-decider'])
 
@@ -793,7 +793,7 @@ page('ged-deposer', qui="Agents de la MDS", ou="Fiche usager → bouton « Docum
                                  fig('ged-deposer', '03', "Document archivé.")],
           ["Sur la fiche de l'usager, cliquez sur <span class=\"clic\">Document</span>.",
            "Choisissez le <b>fichier</b>, donnez un <b>titre</b> et le <b>type de document</b> (une date d'expiration si besoin).",
-           "<b>Confidentialité</b> : Public DITAS, MDS uniquement, ou Nominatif (agents autorisés).",
+           "<b>Confidentialité</b> : Public (agents du Département), MDS uniquement, ou Nominatif (agents autorisés).",
            "Cliquez sur <span class=\"clic\">Archiver</span>."],
           [("attention", "Un document médical ne s'enregistre pas dans CID : il se transmet sous pli scellé au médecin du service.")]),
          ("Consulter les documents", [fig('ged-deposer', '04', "Les derniers documents sur la fiche, « Voir tout »."),
@@ -1532,7 +1532,7 @@ page('copp', qui="Agents de la MDS de l'usager (saisie : agents avec le droit de
 
 page('expulsions', qui="Service Logement du Département (agents administratifs, cadres, secrétariat) et agents de la MDS",
      ou="Menu « Expulsions » (Service Logement) ou Accompagnement → Prévention des expulsions (MDS)", duree="10 minutes",
-     intro="Le Service Logement cherche l'usager dans l'annuaire, saisit le dossier à partir de la fiche de liaison CD 13 – CAF 13 (assignation aux fins de résiliation de bail) avec le code usager CID ou le n° CAF : le dossier est rattaché à l'usager et part à sa MDS. La MDS est prévenue dans CID, désigne le référent social et suit la procédure étape par étape, jusqu'au concours de la force publique.",
+     intro="Le Service Logement cherche l'usager dans l'annuaire, saisit le dossier à partir de la fiche de liaison Département – CAF (assignation aux fins de résiliation de bail) avec le code usager CID ou le n° CAF : le dossier est rattaché à l'usager et part à sa MDS. La MDS est prévenue dans CID, désigne le référent social et suit la procédure étape par étape, jusqu'au concours de la force publique.",
      etapes=[
          ("La liste des dossiers", [fig('expulsions', '01', "Les dossiers en cours et ce qu'il reste à faire.")],
           ["Le Service Logement voit les dossiers de tous les territoires ; une MDS ne voit que les siens.",

@@ -272,8 +272,8 @@ def _t(v):
 
 
 def _page_cid(saisine, avec_fiche):
-    from AidFi.services.afase_pdf import draw_page_template, get_ditas_styles
-    st = get_ditas_styles()
+    from AidFi.services.afase_pdf import draw_page_template, get_styles_cid
+    st = get_styles_cid()
     P = lambda t, s="Normal": Paragraph(t, st[s])  # noqa: E731
     dn = saisine.donnees or {}
     buf = io.BytesIO()

@@ -12,7 +12,7 @@
 # core/authentication/backends.py - COMPLÉTÉ
 
 """
-Backend d'authentification local pour le Conseil Départemental 13
+Backend d'authentification local de CID
 CORRIGÉ COMPLET : Import différé pour éviter circularité
 """
 
@@ -23,9 +23,9 @@ import logging
 logger = logging.getLogger(__name__)
 
 
-class CD13LocalBackend(ModelBackend):
+class CIDLocalBackend(ModelBackend):
     """
-    Backend d'authentification local pour le Conseil Départemental 13
+    Backend d'authentification local de CID
     CORRIGÉ : Import différé d'AuditLog pour éviter circularité
     """
     

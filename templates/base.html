@@ -6,7 +6,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}CID - Portail Agent Social CD13{% endblock %}</title>
+    <title>{% block title %}CID — espace social des Départements{% endblock %}</title>
     
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
@@ -26,8 +26,11 @@
                 
                 <div class="flex items-center flex-1 min-w-0">
                     <a href="{% url 'accueil' %}" class="flex-shrink-0 flex items-center text-white mr-4">
-                        <i class="fas fa-shield-halved mr-2 text-2xl"></i>
-                        <span class="font-bold text-xl tracking-tight">CID CD13</span>
+                        <img src="{% static 'img/logo-cid-menu.svg' %}" alt="" class="h-10 w-10 mr-2">
+                        <span class="flex flex-col leading-tight">
+                            <span class="font-bold text-xl tracking-tight">CID</span>
+                            <span class="hidden 2xl:block text-xs font-medium text-blue-200">espace social des Départements</span>
+                        </span>
                     </a>
 
                     {% if user.is_authenticated %}
@@ -504,7 +507,7 @@
     <footer class="bg-white border-t border-gray-200 py-6">
         <div class="max-w-7xl mx-auto px-4 text-center">
             <p class="text-gray-500 text-sm">
-                &copy; 2026 Département des Bouches-du-Rhône - Direction de l'Action Sociale
+                &copy; 2026 {{ CID_DEPARTEMENT_NOM }} - {{ CID_DEPARTEMENT_DIRECTION }}
             </p>
         </div>
     </footer>
