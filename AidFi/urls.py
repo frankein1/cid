@@ -28,6 +28,7 @@ from AidFi.views import v_stats
 from AidFi.views import (
     v_afase,
     v_regie,
+    v_secours,
     v_cap,
     v_cadre,
     v_generique,
@@ -78,6 +79,9 @@ path("afase/<int:demande_id>/ajouter-document/", v_afase.ajouter_document_afase,
     path("beneficiaire/<int:beneficiaire_id>/regie/nouvelle/", v_regie.regie_urgence_create, name="regie_urgence_create",),
 
     path("regie/<int:demande_id>/", v_regie.regie_detail, name="regie_detail",),
+    path("beneficiaire/<int:beneficiaire_id>/secours/nouveau/", v_secours.secours_create, name="secours_create",),
+    path("secours/<int:demande_id>/", v_secours.secours_detail, name="secours_detail",),
+    path("secours/<int:demande_id>/decision/", v_secours.secours_decision, name="secours_decision",),
     path("regie/<int:demande_id>/decision/", v_regie.regie_decision, name="regie_decision",),
     path("regie/<int:demande_id>/versement/", v_regie.regie_versement, name="regie_versement",),
 

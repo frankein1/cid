@@ -31,6 +31,8 @@ catégorie « Alimentation, hygiène » uniquement ; les autres besoins passent 
 - DemandeCAP   : demande de l'AS → décision du cadre → remise → clôture (feuille signée)
 - InventaireCAP: contrôle du coffre par le régisseur (scan de tout le stock physique)
 """
+import re
+
 from django.db import models
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -39,8 +41,15 @@ from django.utils import timezone
 from core.mixins import AuditedMixin
 from .m_generique import DemandeAide
 
-VALEURS_CAP = (10, 20, 30)
-VALEURS_CAP_CHOICES = [(v, f"{v} €") for v in VALEURS_CAP]
+def valeurs_cap():
+    """Coupures des chèques service, du plus grand au plus petit (paramètre administrable, défaut : 10 €)."""
+    from AidFi.models.m_referentiel import ParametresAides
+    texte = ParametresAides.actuels().cap_coupures or "10"
+    return sorted({int(v) for v in re.findall(r"\d+", texte) if int(v) > 0}, reverse=True)
+
+
+def coupure_minimale():
+    return valeurs_cap()[-1] if valeurs_cap() else 10
 
 
 def est_regisseur(user, mds):
@@ -84,7 +93,7 @@ class TitreCAP(models.Model):
         ('RETOURNE', 'Retourné au régisseur (périmé / annulé)'),
     ]
     numero = models.CharField(max_length=60, unique=True)
-    valeur = models.PositiveSmallIntegerField(choices=VALEURS_CAP_CHOICES)
+    valeur = models.PositiveSmallIntegerField("Valeur (€)")
     reception = models.ForeignKey(ReceptionCAP, on_delete=models.PROTECT, related_name='titres')
     mds = models.ForeignKey('mds.MDS', on_delete=models.PROTECT, related_name='titres_cap')
     date_validite = models.DateField()
@@ -158,8 +167,8 @@ class DemandeCAP(DemandeAide):
         return f"CAP-{self.pk} – {self.beneficiaire}"
 
     def clean(self):
-        if self.montant_sollicite and int(self.montant_sollicite) % 10:
-            raise ValidationError({'montant_sollicite': "Le montant doit être un multiple de 10 €."})
+        if self.montant_sollicite and int(self.montant_sollicite) % coupure_minimale():
+            raise ValidationError({'montant_sollicite': f"Le montant doit être un multiple de {coupure_minimale()} €."})
 
     @property
     def total_remis(self):

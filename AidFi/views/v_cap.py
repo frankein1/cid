@@ -48,7 +48,7 @@ from AidFi.forms.f_cap import (
     DemandeCAPForm, DecisionCAPForm, ReceptionCAPForm, ClotureCAPForm,
 )
 from AidFi.models.m_generique import TypeAide
-from AidFi.models.m_cap import DemandeCAP, ReceptionCAP, TitreCAP, InventaireCAP, VALEURS_CAP, est_regisseur
+from AidFi.models.m_cap import DemandeCAP, ReceptionCAP, TitreCAP, InventaireCAP, valeurs_cap, est_regisseur
 from AidFi.services import cap as svc
 
 logger = logging.getLogger(__name__)
@@ -183,6 +183,12 @@ def cap_decision(request, demande_id):
     form = DecisionCAPForm(request.POST)
     if not form.is_valid():
         return _render_detail(request, demande, decision_form=form)
+    if form.cleaned_data['decision'] == 'ACCORD':
+        erreurs = svc.controle_accord(demande, form.cleaned_data['montant_accorde'])
+        if erreurs:
+            for e in erreurs:
+                messages.error(request, e)
+            return redirect("AidFi:cap_detail", demande_id=demande.pk)
 
     demande.decide_par = request.user
     demande.date_decision = timezone.now()
@@ -380,9 +386,10 @@ def cap_reception(request, reception_id):
     if not (regisseur or _peut_voir_coffre(request.user, mds)):
         return HttpResponseForbidden("Accès refusé")
 
-    valeur = int(request.POST.get("valeur") or request.GET.get("valeur") or 10)
-    if valeur not in VALEURS_CAP:
-        valeur = 10
+    valeurs = valeurs_cap()
+    valeur = int(request.POST.get("valeur") or request.GET.get("valeur") or valeurs[-1])
+    if valeur not in valeurs:
+        valeur = valeurs[-1]
 
     if request.method == "POST":
         if not regisseur or reception.saisie_terminee:
@@ -408,10 +415,10 @@ def cap_reception(request, reception_id):
         return redirect(f"{request.path}?valeur={valeur}")
 
     titres = reception.titres.order_by('-id')
-    resume = [{'valeur': v, 'nombre': titres.filter(valeur=v).count()} for v in VALEURS_CAP]
+    resume = [{'valeur': v, 'nombre': titres.filter(valeur=v).count()} for v in valeurs]
     return render(request, "AidFi/cap_reception.html", {
         "reception": reception, "mds": mds, "titres": titres, "valeur": valeur,
-        "valeurs": VALEURS_CAP, "resume": resume, "total": sum(r['valeur'] * r['nombre'] for r in resume),
+        "valeurs": valeurs, "resume": resume, "total": sum(r['valeur'] * r['nombre'] for r in resume),
         "nombre": sum(r['nombre'] for r in resume), "regisseur": regisseur,
     })
 

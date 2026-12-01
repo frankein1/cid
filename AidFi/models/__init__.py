@@ -31,6 +31,7 @@ from .m_generique import (
     TypeAide, MotifDemande, DemandeAide, SuiviDemande, PieceJustificative
 )
 from .m_regie import DemandeRegie
+from .m_secours import DemandeSecoursAdulte
 from .m_referentiel import (
     ParametresAides, ReferentielMotifAFASE, MontantIndicatifAFASE, MotifRefusAFASE, DestinataireUAGAF
 )
@@ -41,5 +42,5 @@ from .m_afase import (
 )
 
 __all__ = [
-    'TypeAide', 'DemandeAide', 'DemandeRegie', 'DemandeAFASE', 'DemandeCAP', 'RecoursAFASE'
+    'TypeAide', 'DemandeAide', 'DemandeRegie', 'DemandeSecoursAdulte', 'DemandeAFASE', 'DemandeCAP', 'RecoursAFASE'
 ]

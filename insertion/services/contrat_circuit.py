@@ -222,8 +222,8 @@ def decider(contrat, user, *, decision, date_decision, date_debut=None, duree_mo
     if decision in (C.VALIDE, C.VALIDE_SAUF_ACTION):
         if not date_debut:
             raise ErreurCircuit("Indiquez la date de début du contrat.")
-        if not duree_mois or duree_mois < 1 or duree_mois > p.duree_max_mois:
-            raise ErreurCircuit(f"La durée validée va de 1 à {p.duree_max_mois} mois.")
+        if not duree_mois or duree_mois < p.duree_min_mois or duree_mois > p.duree_max_mois:
+            raise ErreurCircuit(f"La durée validée va de {p.duree_min_mois} à {p.duree_max_mois} mois.")
         contrat.date_debut, contrat.duree_validee_mois = date_debut, duree_mois
         contrat.date_fin = contrat.date_fin_pour(date_debut, duree_mois)
     else:

@@ -39,7 +39,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import cm
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 
-from AidFi.models.m_cap import TitreCAP, VALEURS_CAP, InventaireCAP
+from AidFi.models.m_cap import TitreCAP, valeurs_cap, InventaireCAP
 from AidFi.services.afase_pdf import get_ditas_styles, draw_page_template
 
 
@@ -61,7 +61,7 @@ def etat_stock(mds):
     """Résumé du coffre par valeur : disponibles et périmés encore au coffre."""
     aujourd_hui = timezone.localdate()
     lignes = []
-    for v in VALEURS_CAP:
+    for v in valeurs_cap():
         qs = TitreCAP.objects.filter(mds=mds, statut='EN_STOCK', valeur=v)
         dispo = qs.filter(date_validite__gte=aujourd_hui).count()
         perimes = qs.filter(date_validite__lt=aujourd_hui).count()
@@ -77,20 +77,48 @@ def etat_stock(mds):
 def proposer_composition(mds, montant):
     """
     Propose des titres précis pour atteindre 'montant' avec le moins de titres possible,
-    en tenant compte du stock réel. Retourne une liste de TitreCAP, ou None si impossible.
+    en tenant compte du stock réel (coupures lues dans les paramètres). None si impossible.
     """
     montant = int(montant or 0)
-    if montant <= 0 or montant % 10:
+    valeurs = valeurs_cap()
+    if montant <= 0 or not valeurs or montant % valeurs[-1]:
         return None
-    dispo = {v: list(titres_disponibles(mds).filter(valeur=v)) for v in VALEURS_CAP}
-    c10, c20, c30 = len(dispo[10]), len(dispo[20]), len(dispo[30])
-    for n30 in range(min(c30, montant // 30), -1, -1):
-        reste30 = montant - 30 * n30
-        for n20 in range(min(c20, reste30 // 20), -1, -1):
-            reste = reste30 - 20 * n20
-            if reste % 10 == 0 and reste // 10 <= c10:
-                return dispo[30][:n30] + dispo[20][:n20] + dispo[10][:reste // 10]
-    return None
+    dispo = {v: list(titres_disponibles(mds).filter(valeur=v)) for v in valeurs}
+
+    def combiner(reste_valeurs, reste_montant):
+        if not reste_valeurs:
+            return [] if reste_montant == 0 else None
+        v, suite = reste_valeurs[0], reste_valeurs[1:]
+        for n in range(min(len(dispo[v]), reste_montant // v), -1, -1):
+            solution = combiner(suite, reste_montant - n * v)
+            if solution is not None:
+                return dispo[v][:n] + solution
+        return None
+
+    return combiner(valeurs, montant)
+
+
+def controle_accord(demande, montant):
+    """Points bloquants pour accorder 'montant' : plafond par fois et plafond annuel (RDAS fiche 6-6)."""
+    from AidFi.models.m_afase import nb_personnes_au_foyer
+    from AidFi.models.m_cap import DemandeCAP
+    from AidFi.models.m_referentiel import ParametresAides
+    from django.db.models import Sum
+    params = ParametresAides.actuels()
+    rang = min(nb_personnes_au_foyer(demande.beneficiaire), 3)
+    plafond_fois = getattr(params, f"cap_plafond_fois_{rang}")
+    plafond_annee = getattr(params, f"cap_plafond_annee_{rang}")
+    erreurs = []
+    if plafond_fois is None or plafond_annee is None:
+        return ["Plafonds CAP non paramétrés : à saisir dans l'administration (Paramètres des aides financières)."]
+    if montant > plafond_fois:
+        erreurs.append(f"Au-delà du plafond par fois ({plafond_fois} €) pour ce foyer.")
+    annee = timezone.localdate().year
+    deja = DemandeCAP.objects.filter(beneficiaire=demande.beneficiaire, statut__in=['ACCORDEE', 'TRANSMISE_PAIERIE', 'REMISE', 'CLOTUREE'],
+                                     date_decision__year=annee).exclude(pk=demande.pk).aggregate(t=Sum('montant_accorde'))['t'] or 0
+    if deja + montant > plafond_annee:
+        erreurs.append(f"Plafond annuel dépassé : {deja} € déjà accordés cette année, plafond {plafond_annee} € pour ce foyer.")
+    return erreurs
 
 
 def lire_numeros(texte):
@@ -282,7 +310,7 @@ def bilan_comptable(mds):
     Pour chaque valeur : reçus - remis - perdus/volés - retournés = stock théorique au coffre.
     """
     lignes = []
-    for v in VALEURS_CAP:
+    for v in valeurs_cap():
         qs = TitreCAP.objects.filter(mds=mds, valeur=v)
         recus = qs.count()
         remis = qs.filter(statut='REMIS').count()
@@ -337,7 +365,7 @@ def comparer_inventaire(inventaire):
         return sum(i['valeur'] or 0 for i in liste)
 
     par_valeur = []
-    for v in VALEURS_CAP:
+    for v in valeurs_cap():
         theorique = sum(1 for t in attendus.values() if t.valeur == v)
         compte = sum(1 for i in presents if i['valeur'] == v)
         par_valeur.append({'valeur': v, 'theorique': theorique, 'compte': compte,
@@ -462,7 +490,7 @@ def bordereau_reception_pdf(reception):
         Spacer(1, 0.4 * cm),
     ]
     resume = [["Valeur", "Nombre", "Montant"]]
-    for v in VALEURS_CAP:
+    for v in valeurs_cap():
         n = sum(1 for t in titres if t.valeur == v)
         if n:
             resume.append([f"{v} €", str(n), f"{n * v} €"])
