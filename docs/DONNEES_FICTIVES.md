@@ -111,7 +111,7 @@ Les textes de refus des codes 1 à 3 sont remplis avec des **textes d'exemple**,
 | GARNIER Céline | Régie (**paiement à un tiers** : pharmacie) | Accordée, transmise à la paierie | `regie_r1` (verser) |
 | CHERIF Yasmine | Régie (espèces) | Versée, clôturée | `regie_r1`, statistiques |
 
-**Coffre CAP de la MDS TEST 01** : régisseur **Agent Admin 1** (`aa1_mds1`), 26 chèques fictifs au coffre (10 de 10 €, 10 de 20 €, 6 de 30 € : 480 €), numérotés `DEMO-10-0001`, `DEMO-20-0001`… Ils sont recréés à chaque réinitialisation.
+**Coffre CAP de la MDS TEST 01** : régisseur **Agent Admin 1** (`aa1_mds1`), 48 chèques fictifs de 10 € au coffre (480 €), numérotés `DEMO-10-0001`… Ils sont recréés à chaque réinitialisation. Les règles (coupure de 10 €, plafonds CAP du RDAS, plafond fictif du secours aux adultes de 300 €) sont chargées depuis `core/parametres/` ; le plafond du secours est fictif.
 
 ## Informations préoccupantes (IP)
 
