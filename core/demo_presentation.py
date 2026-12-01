@@ -30,8 +30,8 @@ PRENOMS_M = ["Karim", "Mehdi", "Julien", "Sébastien", "Nicolas", "David", "Rach
              "Mohamed", "Christophe", "Yannick", "Bruno", "Farid", "Olivier"]
 PRENOMS_ENFANTS = ["Lina", "Adam", "Inaya", "Noah", "Jade", "Rayan", "Lou", "Ibrahim", "Mila", "Nolan", "Ambre",
                    "Ilyes", "Zoé", "Gabin", "Sofia", "Yanis", "Lya", "Sacha", "Maël", "Romane"]
-COMMUNES = {1: [("13110", "Port-de-Bouc")] * 3 + [("13270", "Fos-sur-Mer"), ("13920", "Saint-Mitre-les-Remparts")],
-            2: [("13500", "Martigues")] * 3 + [("13117", "Lavéra"), ("13730", "Saint-Victoret")]}
+COMMUNES = {1: [("13813", "Adminville")] * 3 + [("13815", "Bourg-Littoral"), ("13816", "Saint-Exemple")],
+            2: [("13814", "Ville Centre")] * 3 + [("13817", "Port-Village"), ("13818", "Val-Paisible")]}
 RUES = ["rue des Lilas", "avenue de la Mer", "chemin des Vignes", "rue du Stade", "impasse des Mouettes",
         "boulevard des Salins", "allée des Platanes", "rue de la Gare"]
 PARTENAIRES = [("Point conseil budget (fictif)", "BUDGET"), ("Épicerie solidaire (fictif)", "AUTRE"),

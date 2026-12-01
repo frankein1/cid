@@ -33,7 +33,7 @@ THEMATIQUES = [
 
 
 class Partenaire(models.Model):
-    organisme = models.CharField(max_length=150, help_text="Ex. : CMP de Martigues, 13 Habitat, CCAS de Port-de-Bouc")
+    organisme = models.CharField(max_length=150, help_text="Ex. : CMP de Ville Centre, 13 Habitat, CCAS de Adminville")
     service = models.CharField(max_length=150, blank=True)
     thematique = models.CharField(max_length=20, choices=THEMATIQUES, default='AUTRE')
     civilite = models.CharField(max_length=5, choices=[('M.', 'M.'), ('MME', 'Mme')], blank=True)

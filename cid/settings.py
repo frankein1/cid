@@ -33,7 +33,7 @@ def create_schema_if_needed(sender, connection, **kwargs):
     Une seule fois par processus (et non à chaque connexion) : deux connexions simultanées
     (workers gunicorn, requêtes parallèles) faisaient échouer GRANT / ALTER avec
     « tuple concurrently updated », d'où des erreurs 500 aléatoires. Une erreur ici ne bloque plus rien.
-    L'utilisateur et la base sont ceux de la configuration (ils étaient écrits en dur : cid, cid_cd13).
+    L'utilisateur et la base sont ceux de la configuration (ils étaient écrits en dur auparavant).
     """
     global _schema_verifie
     if _schema_verifie:
@@ -41,7 +41,7 @@ def create_schema_if_needed(sender, connection, **kwargs):
     _schema_verifie = True
     from psycopg import sql
     utilisateur = connection.settings_dict.get("USER") or "cid"
-    base = connection.settings_dict.get("NAME") or "cid_cd13"
+    base = connection.settings_dict.get("NAME") or "cid"
     for requete in (sql.SQL("CREATE SCHEMA IF NOT EXISTS public"),
                     sql.SQL("GRANT ALL ON SCHEMA public TO {}").format(sql.Identifier(utilisateur)),
                     sql.SQL("ALTER USER {} SET search_path TO public").format(sql.Identifier(utilisateur)),
@@ -107,6 +107,21 @@ else:
     print(f"✅ Base de données locale configurée: {DATABASES['default']['ENGINE']}")
 
 # ============================================================
+# IDENTITÉ DU DÉPARTEMENT
+# ============================================================
+# CID ne porte le nom ni le logo d'aucun Département : chacun saisit les siens dans
+# les variables d'environnement de son serveur (rien n'est publié dans le dépôt).
+CID_DEPARTEMENT_NOM = get_env('CID_DEPARTEMENT_NOM', 'Département d…')
+CID_DEPARTEMENT_DIRECTION = get_env('CID_DEPARTEMENT_DIRECTION', "Direction de l'action sociale")
+# Chemin d'une image (PNG ou JPEG) ; vide : un cadre « Espace logo » est réservé sur les courriers.
+CID_DEPARTEMENT_LOGO = get_env('CID_DEPARTEMENT_LOGO', '')
+# Code du département (alerte « demandeur hors département », import data·inclusion).
+# 13 : département des données fictives de démonstration.
+CID_DEPARTEMENT_CODE = get_env('CID_DEPARTEMENT_CODE', '13')
+# Adresse du support informatique, affichée sur la page de connexion (rien si vide).
+CID_SUPPORT_EMAIL = get_env('CID_SUPPORT_EMAIL', '')
+
+# ============================================================
 # APPLICATIONS
 # ============================================================
 INSTALLED_APPS = [
@@ -160,7 +175,7 @@ LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
 
 AUTHENTICATION_BACKENDS = [
-    'core.authentication.backends.CD13LocalBackend',
+    'core.authentication.backends.CIDLocalBackend',
     'django.contrib.auth.backends.ModelBackend',
 ]
 
@@ -183,6 +198,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'django.template.context_processors.media',
                 'django.template.context_processors.static',
+                'core.context_processors.identite',
             ],
             'libraries': {
                 'ged_tags': 'ged.ged_tags',

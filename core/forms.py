@@ -9,7 +9,7 @@
 # et la disponibilité.
 # =============================================================================
 
-# /srv/django/si-ditas/core/forms.py - VERSION CORRIGÉE COMPLÈTE ET SÉCURISÉE
+# core/forms.py - VERSION CORRIGÉE COMPLÈTE ET SÉCURISÉE
 
 from django import forms
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm

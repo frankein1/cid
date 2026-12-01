@@ -20,7 +20,7 @@ datagouv/apistration (dossier mocks/payloads). Aucune donnée réelle ne circule
 Variables d'environnement (facultatives) :
   API_PARTICULIER_URL        adresse de l'API (défaut : bac à sable)
   API_PARTICULIER_TOKEN      jeton ; obligatoire hors bac à sable (habilitation DataPass)
-  API_PARTICULIER_RECIPIENT  SIRET de l'organisme demandeur (en production : celui du CD13)
+  API_PARTICULIER_RECIPIENT  SIRET de l'organisme demandeur (en production : celui du Département)
 """
 import logging
 import os

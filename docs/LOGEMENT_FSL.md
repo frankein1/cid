@@ -89,7 +89,7 @@ CID écrit alors les données **sur le formulaire lui-même**, page par page. Ch
 - nom et adresse ;
 - **codes postaux couverts** ;
 - un gestionnaire **par défaut** pour les autres communes ;
-- **transmission** : par où passe le dossier. Par exemple, dans les Bouches-du-Rhône, le service du logement du Département trie et transmet à la Métropole ou au Département ;
+- **transmission** : par où passe le dossier. Par exemple, là où une Métropole gère le FSL sur une partie du territoire, le service du logement du Département trie et transmet à la Métropole ou au Département ;
 - plafonds facultatifs.
 
 Le gestionnaire est choisi d'après le code postal de l'usager. Il reste modifiable sur la demande.

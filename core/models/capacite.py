@@ -18,7 +18,7 @@ class Capacite(models.Model):
     """
     Capacité métier atomique.
     Une capacité représente une action fonctionnelle possible,
-    indépendante du périmètre (MDS, DITAS, global).
+    indépendante du périmètre (MDS, direction, global).
     """
 
     code = models.CharField(

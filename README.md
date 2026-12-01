@@ -1,5 +1,7 @@
 <!-- README.md -->
-# CID
+<p align="center"><img src="static/img/logo-cid.svg" alt="CID — espace social des Départements" width="420"></p>
+
+# CID — espace social des Départements
 
 CID est une application web Django pour les agents des Maisons départementales de la solidarité (MDS) : dossier de l'usager, rendez-vous, documents, circuits propres au Département.
 
@@ -23,6 +25,8 @@ python manage.py runserver
 ```
 
 Variables utiles : `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, base PostgreSQL : 'NAME','USER','PASSWORD','HOST' ou `DATABASE_URL` (hébergement type Render). Les valeurs par défaut ne servent qu'au développement.
+
+Identité du Département (aucun nom ni logo de collectivité n'est publié dans le dépôt) : **Administration → Identité du Département** (nom, direction, logo, code du département, courriel du support). Sans logo, les courriers réservent un cadre « Espace logo ». Valeurs par défaut, si la fiche est vide : variables `CID_DEPARTEMENT_NOM` (« Département d… »), `CID_DEPARTEMENT_DIRECTION`, `CID_DEPARTEMENT_LOGO` (chemin d'une image), `CID_DEPARTEMENT_CODE` (13, département des données fictives), `CID_SUPPORT_EMAIL`.
 
 ## Architecture
 

@@ -132,7 +132,7 @@ def main():
     @etape("3. Créer le lieu (MDS) avec la référence CID")
     def e3():
         c, d = appel("POST", "/lieux", json={
-            "organisation_id": ORG, "name": "MDS TEST 01 – Accueil", "address": "1 rue des Essais, 13110 Port-de-Bouc",
+            "organisation_id": ORG, "name": "MDS TEST 01 – Accueil", "address": "1 rue des Essais, 13813 Adminville",
             "latitude": 43.405, "longitude": 4.987, "availability": "enabled",
             "external_reference": {"external_id": "cid-mds-1"}})
         ctx["lieu_id"] = (d.get("lieu") or d).get("id")

@@ -20,6 +20,8 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
+from core.pdf_identite import direction_departement, nom_departement
+
 from .models import ELEMENTS, PROPOSITIONS
 
 BLEU = colors.HexColor("#1476a8")
@@ -90,7 +92,8 @@ def _tableau(lignes, largeurs):
 def _entete(situation, st):
     mds = situation.mds
     return [
-        _p("Direction Générale Adjointe de la Solidarité", st["entete"]),
+        _p(nom_departement(), st["entete"]),
+        _p(direction_departement(), st["entete"]),
         _p(f"Maison départementale de la solidarité : {mds.nom if mds else '—'}", st["entete"]),
         _p(f"Date : {timezone.localdate():%d/%m/%Y}", st["entete"]), Spacer(1, 6),
     ]

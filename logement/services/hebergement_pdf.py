@@ -45,10 +45,10 @@ def fiche_pdf(f):
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.units import cm
     from reportlab.platypus import CondPageBreak, Image, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
-    from AidFi.services.afase_pdf import draw_page_template, get_ditas_styles
+    from AidFi.services.afase_pdf import draw_page_template, get_styles_cid
     from beneficiaire.transfert import responsable_mds
     from .placements_fsl import visa
-    st, v, d = get_ditas_styles(), f.donnees or {}, f.dossier
+    st, v, d = get_styles_cid(), f.donnees or {}, f.dossier
     mds = d.mds
     P = lambda x: Paragraph(x, st["Normal"])          # noqa: E731
     gris = colors.HexColor('#e5e7eb')

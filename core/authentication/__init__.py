@@ -13,7 +13,7 @@
 # Centralisation des exports pour le module authentication
 
 from .middleware import AuditMiddleware, ServiceSelectorMiddleware
-from .backends import CD13LocalBackend
+from .backends import CIDLocalBackend
 from .decorators import (
     # Décorateurs de base
     capacite_requise,
@@ -32,7 +32,7 @@ __all__ = [
     'ServiceSelectorMiddleware',
     
     # Backends
-    'CD13LocalBackend',
+    'CIDLocalBackend',
     
     # Décorateurs (Intelligence Métier CID basés sur les capacités)
     'capacite_requise',

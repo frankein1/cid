@@ -12,7 +12,7 @@
 # logement/services/copp.py
 """Commission des publics prioritaires (COPP / CTPP) : fiche de saisine préremplie, rapport social, pièces de la GED.
 
-Dispositif local (Pays de Martigues pour la MDS de Fred), paramétré en administration : séances et formulaire
+Dispositif local (une commission par territoire), paramétré en administration : séances et formulaire
 officiel déposé vierge. Données préremplies depuis la fiche, le foyer, le budget et la demande de logement."""
 import io
 from decimal import Decimal
@@ -272,8 +272,8 @@ def _t(v):
 
 
 def _page_cid(saisine, avec_fiche):
-    from AidFi.services.afase_pdf import draw_page_template, get_ditas_styles
-    st = get_ditas_styles()
+    from AidFi.services.afase_pdf import draw_page_template, get_styles_cid
+    st = get_styles_cid()
     P = lambda t, s="Normal": Paragraph(t, st[s])  # noqa: E731
     dn = saisine.donnees or {}
     buf = io.BytesIO()

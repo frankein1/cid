@@ -19,14 +19,14 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import cm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-from AidFi.services.afase_pdf import draw_page_template, get_ditas_styles
+from AidFi.services.afase_pdf import draw_page_template, get_styles_cid
 
 
 def emargement_pdf(s, inscrits):
     buffer = BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=A4, leftMargin=1.6 * cm, rightMargin=1.6 * cm, topMargin=3 * cm,
                             bottomMargin=2 * cm, title="Feuille d'émargement")
-    st = get_ditas_styles()
+    st = get_styles_cid()
     infos = (f"{s.date:%d/%m/%Y}, de {s.heure_debut:%H:%M} à {s.heure_fin:%H:%M} — {escape(s.lieu or s.mds.nom)}"
              + (f" — animé par {escape(s.animateur)}" if s.animateur else ""))
     el = [Paragraph(f"<b>Feuille d'émargement — {escape(s.titre)}</b>", st["Normal"]), Spacer(1, 0.2 * cm),

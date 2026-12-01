@@ -10,7 +10,7 @@
 # =============================================================================
 
 """
-ged/utils.py - VERSION CONVERTIE CORE-DITAS 2026
+ged/utils.py - VERSION CONVERTIE CID 2026
 Moteur de filtrage et de validation des droits GED
 """
 

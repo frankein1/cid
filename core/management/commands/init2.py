@@ -36,8 +36,8 @@ class Command(BaseCommand):
             defaults={
                 "nom": "MDS TEST 01",
                 "adresse": "12 rue des Amandiers",
-                "code_postal": "13110",
-                "ville": "Port-de-Bouc",
+                "code_postal": "13813",
+                "ville": "Adminville",
                 "telephone": "0491450000",
                 "email": "mds.test@example.com",
                 "active": True,
@@ -55,7 +55,7 @@ class Command(BaseCommand):
             {"nom": "Salle Permanence C", "capacite": 3, "type": "BUREAU"},
             {"nom": "Salle Permanence D (grande)", "capacite": 6, "type": "BUREAU"},
             {"nom": "Salle Réunion", "capacite": 19, "type": "REUNION"},
-            {"nom": "CCAS de Saint-Mitre", "capacite": 2, "type": "EXTERNE", "est_externe": True},
+            {"nom": "CCAS de Saint-Exemple", "capacite": 2, "type": "EXTERNE", "est_externe": True},
             {"nom": "École Jean Jaurès", "capacite": 4, "type": "EXTERNE", "est_externe": True},
         ]
 
@@ -161,8 +161,8 @@ class Command(BaseCommand):
                     "civilite": "M." if role == "pere" else "MME",
                     "date_naissance": date_naiss,
                     "adresse": "1 rue de la MDS",
-                    "code_postal": "13110",
-                    "ville": "Port-de-Bouc",
+                    "code_postal": "13813",
+                    "ville": "Adminville",
                     "mds": mds,
                     "statut": "ACTIF",
                     "marital_status": marital_status,
@@ -244,7 +244,7 @@ class Command(BaseCommand):
                     "civilite": civ, "nom": nom, "nom_naissance": nom_naiss, "prenom": prenom,
                     "date_naissance": naissance, "code_insee_naissance": insee, "code_pays_naissance": "99100",
                     "numero_france_travail": ft or None,
-                    "adresse": "1 rue de la MDS", "code_postal": "13110", "ville": "Port-de-Bouc",
+                    "adresse": "1 rue de la MDS", "code_postal": "13813", "ville": "Adminville",
                     "mds": mds, "statut": "ACTIF",
                 },
             )
@@ -260,11 +260,11 @@ class Command(BaseCommand):
         from partenaires.models import Partenaire
         for organisme, thematique, prenom, nom, fonction, email, ville in [
             ("Bailleur social Les Pins (fictif)", "LOGEMENT", "Claire", "Durand", "Chargée de gestion locative",
-             "c.durand@exemple.fr", "Port-de-Bouc"),
+             "c.durand@exemple.fr", "Adminville"),
             ("Centre médico-psychologique (fictif)", "SANTE", "Marc", "Lefort", "Infirmier coordinateur",
-             "m.lefort@exemple.fr", "Martigues"),
+             "m.lefort@exemple.fr", "Ville Centre"),
             ("Collège Jean Moulin (fictif)", "SCOLARITE", "Inès", "Benali", "Conseillère principale d'éducation",
-             "cpe.college@exemple.fr", "Port-de-Bouc"),
+             "cpe.college@exemple.fr", "Adminville"),
         ]:
             Partenaire.objects.get_or_create(organisme=organisme, defaults={
                 "thematique": thematique, "prenom_contact": prenom, "nom_contact": nom, "fonction": fonction,

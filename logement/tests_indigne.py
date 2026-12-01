@@ -254,7 +254,7 @@ class LogementIndigneTests(TestCase):
         texte = PdfReader(io.BytesIO(r.content)).pages[0].extract_text()
         self.assertIn("Visite à Domicile, lutte contre le mal logement", texte)
         self.assertIn("Humidité dans la chambre", texte)
-        self.assertIn("Direction des Territoires et de l'Action Sociale", texte)
+        self.assertIn("Direction de l'action sociale", texte)
         self.assertEqual(self.client_de(self.hors).get(f"/logement/indigne/{s.pk}/note-vad.pdf").status_code, 403)
 
     def test_rdv_vad_depuis_le_signalement(self):

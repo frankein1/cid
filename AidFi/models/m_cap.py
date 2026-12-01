@@ -121,7 +121,7 @@ class DemandeCAP(DemandeAide):
     """Demande de chèques service (urgence, alimentation / hygiène)."""
     motivation = models.TextField(help_text="Situation et motivation de l'assistant(e) social(e)")
     remise_paierie = models.BooleanField(
-        default=False, help_text="Remise exceptionnelle par la paierie départementale (Marseille)")
+        default=False, help_text="Remise exceptionnelle par la paierie départementale")
 
     # Décision
     montant_accorde = models.PositiveIntegerField(null=True, blank=True)

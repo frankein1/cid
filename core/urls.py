@@ -20,6 +20,7 @@ from core import views  # Django chargera automatiquement via core/views/__init_
 from core.views.ajax import ajax_ville_par_cp
 from core.views import trigger_test_user 
 from core.views import accompagnement
+from core.views.identite import logo_departement
 
 
 app_name = 'core'
@@ -31,6 +32,7 @@ urlpatterns = [
     # VUES PRINCIPALES (main.py)
     # ============================================================================
     path('', views.dashboard, name='dashboard'),
+    path('identite/logo/', logo_departement, name='logo_departement'),
     path('parametres/', views.parametres, name='parametres'),
     
     # ============================================================================

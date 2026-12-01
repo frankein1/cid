@@ -16,7 +16,7 @@ from core.models import User
 
 
 class Command(BaseCommand):
-    help = "Installation complète SI-DITAS (migrations, profils, MDS, planning, documents)"
+    help = "Installation complète de CID (migrations, profils, MDS, planning, documents)"
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -33,7 +33,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         no_input = options.get('no_input', False)
 
-        self.stdout.write("\n🚀 INSTALLATION SI-DITAS")
+        self.stdout.write("\n🚀 INSTALLATION DE CID")
         self.stdout.write("=" * 40)
 
         # 1. Migrations

@@ -17,7 +17,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import cm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table
 
-from AidFi.services.afase_pdf import draw_page_template, get_ditas_styles
+from AidFi.services.afase_pdf import draw_page_template, get_styles_cid
 from core.courriers import rendu
 from core.courriers.registre import COURRIERS, exemple
 
@@ -28,7 +28,7 @@ def apercu_pdf(code, textes):
     buffer = BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm, topMargin=3.5 * cm,
                             bottomMargin=2 * cm, title=f"Aperçu – {d['libelle']}", author="CID")
-    st = get_ditas_styles()
+    st = get_styles_cid()
     n = st["Normal"]
     el = [Paragraph("<font color='#b91c1c'><b>APERÇU – données d'exemple, toutes les conditions vraies</b></font>", n),
           Spacer(1, 0.3 * cm),

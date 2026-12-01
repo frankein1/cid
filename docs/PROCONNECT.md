@@ -5,7 +5,7 @@ Dans CID, le code est **prêt mais désactivé** : le bouton « S'identifier ave
 connexion que lorsque la DSI a renseigné les variables ci-dessous. Sans elles, rien ne change.
 
 ## Pour la DSI
-1. Démarches (au nom du CD13, avec les coordonnées du responsable de traitement et du DPO) :
+1. Démarches (au nom du Département, avec les coordonnées du responsable de traitement et du DPO) :
    formulaire « demande de création de fournisseur de service » (identifiants d'**intégration** sous 2 jours ouvrés),
    puis **DataPass** avec la DINUM, puis identifiants de **production**. Documentation :
    https://partenaires.proconnect.gouv.fr/

@@ -44,7 +44,7 @@ class MDSForm(forms.ModelForm):
         self.fields['secteur'] = forms.CharField(
             label="Secteur (villes, arrondissements)", required=False,
             initial=", ".join(self.instance.communes or []),
-            widget=forms.Textarea(attrs={'rows': 2, 'placeholder': "ex. Port-de-Bouc, Saint-Mitre-les-Remparts – ou 13001, 13002"}),
+            widget=forms.Textarea(attrs={'rows': 2, 'placeholder': "ex. Adminville, Saint-Exemple – ou 13813, 13814"}),
             help_text="Séparés par des virgules. Le Service Logement s'en sert pour proposer la MDS d'après l'adresse.")
     
         common_class = 'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500'

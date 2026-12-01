@@ -56,6 +56,6 @@ def chiffres(telephone):
 
 def norme(texte):
     """Forme comparable d'un texte libre (ville, adresse) : sans accents, en minuscules, sans tirets, espaces ni
-    ponctuation. « Port-de-Bouc », « port de bouc » et « portdebouc » donnent « portdebouc »."""
+    ponctuation. « Saint-Exemple », « saint exemple » et « saintexemple » donnent « saintexemple »."""
     t = unicodedata.normalize("NFKD", texte or "").encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]", "", t.lower())

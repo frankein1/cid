@@ -170,7 +170,7 @@ class ParametresRDVSP(models.Model):
                                                 help_text="Identifiant du service « social » côté RDV-Solidarités")
     semaines_publication = models.PositiveSmallIntegerField(default=8, help_text="Durée de chaque publication")
     derniere_synchro = models.DateTimeField(null=True, blank=True)
-    # Étape 2 : invitations mensuelles (« 1er lundi du mois » est un repère, à fixer par la DITAS / la DSI)
+    # Étape 2 : invitations mensuelles (« 1er lundi du mois » est un repère, à fixer par la direction / la DSI)
     JOURS = [(0, "lundi"), (1, "mardi"), (2, "mercredi"), (3, "jeudi"), (4, "vendredi")]
     jour_preparation = models.PositiveSmallIntegerField(
         choices=JOURS, default=0, help_text="Les listes sont préparées le 1er de ces jours du mois")

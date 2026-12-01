@@ -259,10 +259,10 @@ def fiche_pdf(a):
     from reportlab.lib.styles import ParagraphStyle
     from reportlab.lib.units import cm
     from reportlab.platypus import KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
-    from AidFi.services.afase_pdf import draw_page_template, get_ditas_styles
+    from AidFi.services.afase_pdf import draw_page_template, get_styles_cid
     from mds.fonctions import fonction_de
     from .fsl import coordonnees_ts
-    st, v, mds = get_ditas_styles(), a.donnees or {}, a.mds
+    st, v, mds = get_styles_cid(), a.donnees or {}, a.mds
     normal = ParagraphStyle("asell", parent=st["Normal"], fontSize=9, leading=12)
     P = lambda x: Paragraph(x, normal)                 # noqa: E731
     gras = lambda x: f"<b>{_t(x)}</b>"                 # noqa: E731

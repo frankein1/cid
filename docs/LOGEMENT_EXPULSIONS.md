@@ -4,7 +4,7 @@
 
 ## Qui fait quoi
 
-Aujourd'hui, le **Service Logement (SL)** du Département importe la liste des assignations dans le logiciel actuel, puis envoie à la MDS un PDF par mail (fiche de liaison CD 13 – CAF 13). La MDS va ensuite chercher le dossier dans le module « expulsions » pour le suivre. Dans CID, le SL garde sa partie : centralisation, statistiques, appui aux MDS, relations avec certains bailleurs, suivi avec la préfecture jusqu'au concours de la force publique.
+Aujourd'hui, le **Service Logement (SL)** du Département importe la liste des assignations dans le logiciel actuel, puis envoie à la MDS un PDF par mail (fiche de liaison Département – CAF). La MDS va ensuite chercher le dossier dans le module « expulsions » pour le suivre. Dans CID, le SL garde sa partie : centralisation, statistiques, appui aux MDS, relations avec certains bailleurs, suivi avec la préfecture jusqu'au concours de la force publique.
 
 Trois profils pour le SL, attribués dans *Comptes & droits* :
 
@@ -34,7 +34,7 @@ Trois profils pour le SL, attribués dans *Comptes & droits* :
 - Le dossier est alors rattaché à l'usager et part à **sa MDS** : nom et prénom se remplissent seuls.
 - Depuis le dossier, le SL peut aussi chercher l'usager (code, n° CAF, ou deux éléments parmi nom, prénom, date de naissance). CID propose d'office les correspondances sur le n° allocataire ou sur nom + prénom.
 - **Le SL ouvre et affecte les dossiers** : par arrondissement à Marseille, par ville ailleurs. Une MDS n'ouvre pas de dossier et ne change pas l'affectation.
-- **Secteur des MDS** : chaque MDS indique les villes, arrondissements ou codes postaux qu'elle couvre (fiche de la MDS → *Secteur*, par ex. « Port-de-Bouc, Saint-Mitre-les-Remparts », ou « 13001, 13002 » à Marseille ; « Marseille 3e » et les codes INSEE sont aussi reconnus). Pour un usager inconnu, CID **propose** la MDS du secteur d'après l'adresse de la fiche, dans le formulaire comme sur le dossier. Le SL confirme ou choisit une autre MDS : il garde le dernier mot.
+- **Secteur des MDS** : chaque MDS indique les villes, arrondissements ou codes postaux qu'elle couvre (fiche de la MDS → *Secteur*, par ex. « Adminville, Saint-Exemple », ou « 13001, 13002 » à Marseille ; « Marseille 3e » et les codes INSEE sont aussi reconnus). Pour un usager inconnu, CID **propose** la MDS du secteur d'après l'adresse de la fiche, dans le formulaire comme sur le dossier. Le SL confirme ou choisit une autre MDS : il garde le dernier mot.
 - **Usager inconnu de CID** : la MDS reçoit les informations minimales de la fiche du SL et fait la **mise à disposition** prévue par la procédure. Si le ménage est ensuite suivi et créé dans CID, la MDS peut rattacher le dossier à cet usager de sa MDS ; l'affectation, elle, reste au SL.
 
 Côté MDS :
@@ -80,7 +80,7 @@ Chaque étape a une date, une échéance éventuelle et un commentaire.
 ## PDF
 
 **Fiche de liaison PDF** (`logement/services/expulsion_pdf.py`) : la page 1 reprend la fiche de liaison, la page 2 la fiche CAF.
-- Les fiches de liaison et CAF sont des documents locaux (CD 13 / CAF 13). CID produit une trame avec les mêmes rubriques ; aucune fiche réelle n'est publiée.
+- Les fiches de liaison et CAF sont des documents locaux (Département / CAF). CID produit une trame avec les mêmes rubriques ; aucune fiche réelle n'est publiée.
 - Les coordonnées du SL imprimées sur la fiche viennent du paramètre `SERVICE_LOGEMENT_COORDONNEES` (*Admin → Configuration*), jamais du code.
 
 ## Formulaires et courriers (règle retenue)

@@ -10,7 +10,7 @@
 # =============================================================================
 
 """
-ged/forms.py - VERSION POLIE CORE-DITAS 2026
+ged/forms.py - VERSION POLIE CID 2026
 Maintien de toute la logique métier originale avec compatibilité Capacités.
 """
 

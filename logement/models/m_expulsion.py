@@ -10,7 +10,7 @@
 # =============================================================================
 
 # logement/models/m_expulsion.py
-"""Prévention des expulsions locatives : dossier ouvert par le Service Logement (fiche de liaison CD13 – CAF,
+"""Prévention des expulsions locatives : dossier ouvert par le Service Logement (fiche de liaison Département – CAF,
 assignation aux fins de résiliation de bail) puis suivi avec la MDS, jusqu'au concours de la force publique."""
 from datetime import date, timedelta
 
@@ -69,7 +69,7 @@ CHAMPS_CAF = [
 class DossierExpulsion(models.Model):
     """Un ménage menacé d'expulsion. Le Service Logement l'ouvre et l'affecte à une MDS ; la MDS le suit."""
     SL_CAF, PREFECTURE, BAILLEUR, MDS_ORIGINE, AUTRE = 'SL_CAF', 'PREFECTURE', 'BAILLEUR', 'MDS', 'AUTRE'
-    ORIGINES = [(SL_CAF, "Assignation – fiche de liaison CD13 / CAF"), (PREFECTURE, "Préfecture (CCAPEX, CFP)"),
+    ORIGINES = [(SL_CAF, "Assignation – fiche de liaison Département / CAF"), (PREFECTURE, "Préfecture (CCAPEX, CFP)"),
                 (BAILLEUR, "Bailleur"), (MDS_ORIGINE, "Repéré par la MDS"), (AUTRE, "Autre")]
     OBSERVATIONS_CAF = [('FICHE_CAF', "Fiche CAF"), ('SERVICE_SOCIAL_CAF', "Service social CAF"),
                         ('NON_IDENTIFIE', "Non identifié CAF")]
@@ -119,7 +119,7 @@ class DossierExpulsion(models.Model):
     ccas = models.BooleanField("CCAS", default=False)
     caf = models.JSONField("Fiche CAF", default=dict, blank=True)
     # Audience et décision
-    tribunal = models.CharField(max_length=150, blank=True, help_text="Ex. « Tribunal judiciaire de Martigues »")
+    tribunal = models.CharField(max_length=150, blank=True, help_text="Ex. « Tribunal judiciaire de Ville Centre »")
     date_audience = models.DateField("Date de l'audience", null=True, blank=True)
     heure_audience = models.CharField("Heure", max_length=10, blank=True)
     date_decision = models.DateField("Décision du", null=True, blank=True)
@@ -401,12 +401,12 @@ class DestinataireExpulsion(models.Model):
 
 # ---------------------------------------------------------------------------------------------------- commissions
 class CommissionExpulsion(models.Model):
-    """Séance d'une instance qui examine les dossiers : CAPEX locale (Martigues / Port-de-Bouc), commission
+    """Séance d'une instance qui examine les dossiers : CAPEX locale (Ville Centre / Adminville), commission
     préfectorale (environ tous les 6 mois après le jugement, avant le concours de la force publique), CCAPEX."""
     LOCALE, PREFECTORALE, CCAPEX = 'LOCALE', 'PREFECTORALE', 'CCAPEX'
     TYPES = [(LOCALE, "CAPEX locale"), (PREFECTORALE, "Commission préfectorale"), (CCAPEX, "CCAPEX")]
     type_commission = models.CharField("Instance", max_length=12, choices=TYPES, default=LOCALE)
-    nom = models.CharField(max_length=150, help_text="Ex. « CAPEX locale Martigues – Port-de-Bouc »")
+    nom = models.CharField(max_length=150, help_text="Ex. « CAPEX locale Ville Centre – Adminville »")
     date = models.DateField()
     heure = models.CharField(max_length=10, blank=True)
     lieu = models.CharField(max_length=255, blank=True)

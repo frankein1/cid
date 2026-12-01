@@ -12,6 +12,7 @@
 # ru/pdf.py
 """Génération des supports PDF du circuit Relation Usager (TERU)."""
 from django.utils import timezone
+from core.pdf_identite import direction_departement, nom_departement
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
@@ -73,8 +74,8 @@ def rendre_formulaire(demande, destination):
     rdv1 = " — ".join(x for x in [demande.date_premier_rendez_vous.strftime("%d/%m/%Y") if demande.date_premier_rendez_vous else "—", demande.heure_premier_rendez_vous.strftime("%H:%M") if demande.heure_premier_rendez_vous else "heure à préciser"])
     rdv2 = " — ".join(x for x in [demande.date_second_rendez_vous.strftime("%d/%m/%Y") if demande.date_second_rendez_vous else "—", demande.heure_second_rendez_vous.strftime("%H:%M") if demande.heure_second_rendez_vous else "heure à préciser"])
     contenu = [
-        _table([[p("DÉPARTEMENT DES BOUCHES-DU-RHÔNE", petit), p("Numéro de dossier : " + demande.reference, petit)],
-                [p("DGAS / DITAS / DAAS<br/>Service action sociale", petit), p("N° SAP : " + (demande.reference_sap or "—"), petit)],
+        _table([[p(nom_departement().upper(), petit), p("Numéro de dossier : " + demande.reference, petit)],
+                [p(direction_departement(), petit), p("N° SAP : " + (demande.reference_sap or "—"), petit)],
                 [p("", petit), p("Date de transmission : " + date_transmission, petit)]], [largeur*0.53, largeur*0.47]),
         Spacer(1, 7*mm),
         Paragraph("MAISON DÉPARTEMENTALE DE LA SOLIDARITÉ DE : " + _texte(demande.mds.nom if demande.mds else "—"), styles["titre"]),
@@ -184,8 +185,8 @@ def rendre_courrier_rdv(demande, rang, destination):
     lieu = (rdv.lieu_precis if rdv and rdv.lieu_precis else
             f"{demande.mds.nom}\n{demande.mds.adresse}\n{demande.mds.code_postal} {demande.mds.ville}")
     contenu = [
-        Paragraph("DÉPARTEMENT DES BOUCHES-DU-RHÔNE", styles["titre"]),
-        Paragraph("DGAS / DITAS / DAAS · Service action sociale", styles["petit"]),
+        Paragraph(_texte(nom_departement().upper()), styles["titre"]),
+        Paragraph(_texte(direction_departement()), styles["petit"]),
         Spacer(1, 8*mm),
         _p(f"Dossier : {demande.reference}", styles["cellule"]),
         _p(f"{demande.prenom_usager} {demande.nom_usager}", styles["texte"]),

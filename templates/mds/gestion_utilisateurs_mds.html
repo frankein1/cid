@@ -3,7 +3,7 @@
 <!-- ================================================================ -->
 {% extends 'base.html' %}
 
-{% block title %}Équipe {{ mds.code_mds }} - DITAS{% endblock %}
+{% block title %}Équipe {{ mds.code_mds }} - CID{% endblock %}
 
 {% block content %}
 <div class="max-w-7xl mx-auto px-4">
@@ -146,7 +146,7 @@
                                 <i class="fas fa-user-edit text-xs"></i>
                             </a>
                             <a href="{% url 'mds:supprimer_utilisateur_mds' mds.id profile.user.id %}" 
-                               onclick="return confirm('Retirer cet agent de la MDS ? (Cela ne supprime pas son compte DITAS)')"
+                               onclick="return confirm('Retirer cet agent de la MDS ? (Cela ne supprime pas son compte CID)')"
                                class="inline-flex items-center justify-center h-8 w-8 rounded-lg text-red-600 bg-red-50 hover:bg-red-600 hover:text-white transition shadow-sm"
                                title="Retirer l'affectation">
                                 <i class="fas fa-user-minus text-xs"></i>
