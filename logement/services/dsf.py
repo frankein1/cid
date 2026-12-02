@@ -367,6 +367,9 @@ def remplir_cerfa(donnees, visa=("", None)):
     if len(w.pages) >= 10:                                  # la notice (5 pages) n'est pas transmise
         for _ in range(5):
             w.remove_page(0)
+    # Un groupe de cases radio ne porte qu'un choix : la meilleure option est cherchée parmi TOUTES les cases
+    # du groupe, pas case par case (sinon « Oui partiellement » coche aussi « Oui totalement »).
+    widgets = []
     for page in w.pages:
         for annot in page.get('/Annots') or []:
             a = annot.get_object()
@@ -378,29 +381,38 @@ def remplir_cerfa(donnees, visa=("", None)):
             type_ = a.get('/FT') or (parent.get('/FT') if parent else None)
             if nom is None or nom not in v:
                 continue
-            valeur = v[nom]
-            if type_ == '/Btn':
-                etats = [k for k in (a.get('/AP') or {}).get('/N', {}).keys() if k != '/Off']
-                if isinstance(valeur, bool):
-                    choisi = etats[0] if (valeur and etats) else None
-                else:
-                    choisi = _etat(etats, valeur)
-                if choisi:
-                    a[NameObject('/AS')] = NameObject(choisi)
-                    cible[NameObject('/V')] = NameObject(choisi)
-                else:
-                    a[NameObject('/AS')] = NameObject('/Off')
-            elif valeur not in (None, "") and not isinstance(valeur, bool):
-                ff = int(cible.get('/Ff', 0) or 0)
-                maxlen = int(cible.get('/MaxLen', 0) or (parent.get('/MaxLen', 0) if parent else 0) or 0)
-                if ff & (1 << 24) and maxlen:              # cases « en peigne » (dates, heure) : chiffres seuls
-                    chiffres = re.sub(r"\D", "", str(valeur))
-                    if len(chiffres) < maxlen:      # heure « 930 » → 0930 ; date « 042021 » → __042021
-                        chiffres = chiffres.zfill(maxlen) if maxlen <= 4 else chiffres.rjust(maxlen)
-                    valeur = chiffres[:maxlen]
-                cible[NameObject('/V')] = TextStringObject(str(valeur))
-                if '/AP' in a:
-                    del a['/AP']                    # le lecteur redessine le champ avec sa valeur
+            widgets.append((a, parent, nom, cible, type_))
+    etats_groupe = {}
+    for a, _parent, nom, _cible, type_ in widgets:
+        if type_ == '/Btn' and not isinstance(v[nom], bool):
+            etats_groupe.setdefault(nom, []).extend(
+                k for k in (a.get('/AP') or {}).get('/N', {}).keys() if k != '/Off')
+    choix_groupe = {nom: _etat(etats, v[nom]) for nom, etats in etats_groupe.items()}
+    for a, parent, nom, cible, type_ in widgets:
+        valeur = v[nom]
+        if type_ == '/Btn':
+            etats = [k for k in (a.get('/AP') or {}).get('/N', {}).keys() if k != '/Off']
+            if isinstance(valeur, bool):
+                choisi = etats[0] if (valeur and etats) else None
+            else:
+                retenu = choix_groupe.get(nom)
+                choisi = retenu if retenu in etats else None
+            if choisi:
+                a[NameObject('/AS')] = NameObject(choisi)
+                cible[NameObject('/V')] = NameObject(choisi)
+            else:
+                a[NameObject('/AS')] = NameObject('/Off')
+        elif valeur not in (None, "") and not isinstance(valeur, bool):
+            ff = int(cible.get('/Ff', 0) or 0)
+            maxlen = int(cible.get('/MaxLen', 0) or (parent.get('/MaxLen', 0) if parent else 0) or 0)
+            if ff & (1 << 24) and maxlen:              # cases « en peigne » (dates, heure) : chiffres seuls
+                chiffres = re.sub(r"\D", "", str(valeur))
+                if len(chiffres) < maxlen:      # heure « 930 » → 0930 ; date « 042021 » → __042021
+                    chiffres = chiffres.zfill(maxlen) if maxlen <= 4 else chiffres.rjust(maxlen)
+                valeur = chiffres[:maxlen]
+            cible[NameObject('/V')] = TextStringObject(str(valeur))
+            if '/AP' in a:
+                del a['/AP']                    # le lecteur redessine le champ avec sa valeur
     if '/AcroForm' in w._root_object:
         w._root_object['/AcroForm'][NameObject('/NeedAppearances')] = BooleanObject(True)
     texte, image = visa
