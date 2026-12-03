@@ -69,7 +69,10 @@
                 <!-- Bénéficiaire avec autocomplétion -->
                 <div class="mb-4">
                     <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.beneficiaire_recherche.label }} *</label>
-                    {{ form.beneficiaire_recherche }}
+                    <div class="relative">
+                        {{ form.beneficiaire_recherche }}
+                        <div id="resultats-recherche" class="hidden absolute z-10 left-0 right-0 mt-1 bg-white border rounded-md shadow max-h-60 overflow-auto"></div>
+                    </div>
                     {{ form.beneficiaire_id }}
                     {% if form.beneficiaire_recherche.help_text %}
                         <p class="text-xs text-gray-500 mt-1">{{ form.beneficiaire_recherche.help_text }}</p>
@@ -136,64 +139,62 @@
     </div>
 </div>
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
-<link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
-
 <script>
-$(document).ready(function() {
-    // Select2 pour le bénéficiaire
-    $('#id_beneficiaire_recherche').select2({
-        ajax: {
-            url: "{% url 'planning:api_recherche_beneficiaire' %}",
-            dataType: 'json',
-            delay: 300,
-            data: function(params) {
-                return { q: params.term };
-            },
-            processResults: function(data) {
-                return { results: data.results };
-            },
-            cache: true
-        },
-        minimumInputLength: 3,
-        placeholder: 'Rechercher un bénéficiaire...',
-        allowClear: true,
-        language: {
-            inputTooShort: function() { return 'Tapez au moins 3 caractères'; },
-            noResults: function() { return 'Aucun bénéficiaire trouvé'; }
-        }
-    });
-    
-    // Quand un bénéficiaire est sélectionné, on charge sa famille
-    $('#id_beneficiaire_recherche').on('select2:select', function(e) {
-        $('#id_beneficiaire_id').val(e.params.data.id);
-        
-        var benefId = e.params.data.id;
+(function () {
+    const champ = document.getElementById('id_beneficiaire_recherche');
+    const liste = document.getElementById('resultats-recherche');
+    const cache = document.getElementById('id_beneficiaire_id');
+    const accompagnant = document.getElementById('id_accompagnant');
+    let minuteur;
+
+    function videAccompagnant() {
+        accompagnant.innerHTML = '<option value="">---------</option>';
+    }
+
+    function choisir(item) {
+        champ.value = item.text;
+        cache.value = item.id;
+        liste.classList.add('hidden');
         // 1er rendez-vous : CID propose, l'agent corrige
-        $.getJSON("{% url 'planning:api_premiere_fois' %}", {beneficiaire_id: benefId}, function(r) {
-            $('#id_premiere_fois').prop('checked', r.premiere_fois);
-        });
-        if (benefId) {
-            $.ajax({
-                url: "{% url 'planning:api_famille_beneficiaire' 0 %}".replace('0', benefId),
-                dataType: 'json',
-                success: function(data) {
-                    var select = $('#id_accompagnant');
-                    select.empty();
-                    select.append('<option value="">---------</option>');
-                    $.each(data.results, function(i, item) {
-                        select.append('<option value="' + item.id + '">' + item.text + '</option>');
-                    });
-                }
+        fetch("{% url 'planning:api_premiere_fois' %}?beneficiaire_id=" + item.id)
+            .then(r => r.json()).then(r => {
+                document.getElementById('id_premiere_fois').checked = r.premiere_fois;
             });
-        }
+        // Accompagnants : membres de la famille du bénéficiaire
+        fetch("{% url 'planning:api_famille_beneficiaire' 0 %}".replace('0', item.id))
+            .then(r => r.json()).then(data => {
+                videAccompagnant();
+                (data.results || []).forEach(p => {
+                    const o = document.createElement('option');
+                    o.value = p.id;
+                    o.textContent = p.text;
+                    accompagnant.appendChild(o);
+                });
+            });
+    }
+
+    champ.addEventListener('input', () => {
+        clearTimeout(minuteur);
+        cache.value = '';
+        videAccompagnant();
+        const q = champ.value.trim();
+        if (q.length < 3) { liste.classList.add('hidden'); return; }
+        minuteur = setTimeout(() => {
+            fetch("{% url 'planning:api_recherche_beneficiaire' %}?q=" + encodeURIComponent(q))
+                .then(r => r.json()).then(data => {
+                    liste.innerHTML = '';
+                    (data.results || []).forEach(item => {
+                        const b = document.createElement('button');
+                        b.type = 'button';
+                        b.className = 'block w-full text-left px-3 py-2 text-sm hover:bg-blue-50';
+                        b.textContent = item.text;
+                        b.addEventListener('click', () => choisir(item));
+                        liste.appendChild(b);
+                    });
+                    liste.classList.toggle('hidden', !(data.results || []).length);
+                });
+        }, 300);
     });
-    
-    $('#id_beneficiaire_recherche').on('select2:clear', function() {
-        $('#id_beneficiaire_id').val('');
-        $('#id_accompagnant').empty().append('<option value="">---------</option>');
-    });
-});
+})();
 </script>
 {% endblock %}

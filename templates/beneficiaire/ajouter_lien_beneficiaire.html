@@ -24,7 +24,10 @@
         
         <div>
             <label class="block font-semibold mb-1">{{ form.beneficiaire_cible_recherche.label }}</label>
-            {{ form.beneficiaire_cible_recherche }}
+            <div class="relative">
+                {{ form.beneficiaire_cible_recherche }}
+                <div id="resultats-cible" class="hidden absolute z-10 left-0 right-0 mt-1 bg-white border rounded-md shadow max-h-60 overflow-auto"></div>
+            </div>
             {{ form.beneficiaire_cible_id }}
             <p class="text-xs text-gray-500 mt-1">Recherchez un bénéficiaire existant (3 caractères minimum)</p>
         </div>
@@ -72,28 +75,37 @@
     </form>
 </div>
 
-<link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
 <script>
-$(document).ready(function() {
-    $('#id_beneficiaire_cible_recherche').select2({
-        ajax: {
-            url: "{% url 'planning:api_recherche_beneficiaire' %}",
-            dataType: 'json',
-            delay: 300,
-            data: function(params) { return { q: params.term }; },
-            processResults: function(data) { return { results: data.results }; },
-            cache: true
-        },
-        minimumInputLength: 3,
-        placeholder: 'Rechercher un bénéficiaire...',
-        allowClear: true
+(function () {
+    const champ = document.getElementById('id_beneficiaire_cible_recherche');
+    const liste = document.getElementById('resultats-cible');
+    const cache = document.getElementById('id_beneficiaire_cible_id');
+    let minuteur;
+    champ.addEventListener('input', () => {
+        clearTimeout(minuteur);
+        cache.value = '';
+        const q = champ.value.trim();
+        if (q.length < 3) { liste.classList.add('hidden'); return; }
+        minuteur = setTimeout(() => {
+            fetch("{% url 'planning:api_recherche_beneficiaire' %}?q=" + encodeURIComponent(q))
+                .then(r => r.json()).then(data => {
+                    liste.innerHTML = '';
+                    (data.results || []).forEach(item => {
+                        const b = document.createElement('button');
+                        b.type = 'button';
+                        b.className = 'block w-full text-left px-3 py-2 text-sm hover:bg-blue-50';
+                        b.textContent = item.text;
+                        b.addEventListener('click', () => {
+                            champ.value = item.text;
+                            cache.value = item.id;
+                            liste.classList.add('hidden');
+                        });
+                        liste.appendChild(b);
+                    });
+                    liste.classList.toggle('hidden', !(data.results || []).length);
+                });
+        }, 300);
     });
-    
-    $('#id_beneficiaire_cible_recherche').on('select2:select', function(e) {
-        $('#id_beneficiaire_cible_id').val(e.params.data.id);
-    });
-});
+})();
 </script>
 {% endblock %}
