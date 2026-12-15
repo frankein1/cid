@@ -124,6 +124,12 @@
                     {{ form.email }}
                 </div>
             </div>
+            {% with c=form.accepte_rappels_courriel %}
+            <div class="mt-3">
+                <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="{{ c.html_name }}" id="{{ c.id_for_label }}" {% if c.value %}checked{% endif %} class="h-4 w-4"> {{ c.label }}</label>
+                <p class="text-xs text-gray-500 ml-6">{{ c.help_text }} Le courriel indique seulement le jour, l'heure et le lieu, jamais le motif.</p>
+            </div>
+            {% endwith %}
         </section>
 
         <section id="points-attention" class="bg-amber-50 border border-amber-200 rounded-lg p-4">

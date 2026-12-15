@@ -186,6 +186,8 @@ class CreneauRdv(models.Model):
     cree_par = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='creneaux_crees')
     date_reservation = models.DateTimeField(null=True, blank=True)
     reserve_par = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='creneaux_reserves')
+    # Date d'envoi du rappel à l'usager (planning/rappels.py) : un seul rappel par rendez-vous
+    rappel_envoye_le = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ['date', 'heure_debut']
