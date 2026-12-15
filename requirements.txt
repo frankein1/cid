@@ -15,7 +15,6 @@ openpyxl==3.1.5
 packaging==25.0
 pillow==12.3.0
 psycopg==3.3.6
-python-decouple==3.8
 python-docx==1.2.0
 python-dotenv==1.2.1
 requests==2.34.2
@@ -26,7 +25,8 @@ typing_extensions==4.15.0
 urllib3==2.8.0
 
 # Export iCalendar (.ics) pour Outlook
-icalendar==5.0.13
+icalendar==7.3.3
+tzdata==2026.6
 
 # Chiffrement des fichiers de la GED (AES-256-GCM, ged/chiffrement.py)
 cryptography==50.0.2
@@ -48,5 +48,4 @@ pypdfium2==5.13.0
 
 # Utilitaires supplémentaires
 python-dateutil==2.8.2
-pytz==2024.1
 whitenoise==6.12.0
