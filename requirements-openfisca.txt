@@ -4,4 +4,4 @@
 #   python -m venv .venv-openfisca && .venv-openfisca/bin/pip install -r requirements-openfisca.txt
 # Mise à jour : remplacer la version par la dernière publiée sur pypi.org/project/openfisca-france
 # (la législation évolue ; publication plusieurs fois par mois).
-openfisca-france==176.1.10
+openfisca-france==177.1.9
