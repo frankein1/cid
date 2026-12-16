@@ -204,11 +204,11 @@ page('connexion', qui="Tous les agents", ou="Page d'accueil de CID", duree="1 mi
              "Pensez à vous déconnecter (bouton <b>Déconnexion</b>, en haut à droite) si vous quittez un poste partagé."],
      ensuite=['beneficiaire-chercher', 'beneficiaire-creer'])
 
-page('beneficiaire-chercher', qui="Tous les agents", ou="Menu « Rechercher / créer un usager »", duree="1 minute",
+page('beneficiaire-chercher', qui="Tous les agents", ou="Menu « Bénéficiaires »", duree="1 minute",
      intro="Tout passe par l'annuaire : on y retrouve l'usager avant toute démarche, et c'est là qu'on le crée si besoin. Cela évite les doublons.",
      etapes=[
          ("Ouvrir l'annuaire", [],
-          ["Dans le menu, cliquez sur <span class=\"clic\">Rechercher / créer un usager</span>."], []),
+          ["Dans le menu, cliquez sur <span class=\"clic\">Bénéficiaires</span>."], []),
          ("Saisir ce que l'on sait", [],
           ["Renseignez <b>un seul</b> de ces trois éléments : code usager CID, n° CAF ou téléphone.",
            "Sinon, renseignez <b>deux</b> éléments au choix : nom (d'usage ou de naissance), prénom, date de naissance, adresse, même incomplète. Une faute de frappe (moop pour Monop) est tolérée, une date à un chiffre près aussi, et la ville s'écrit comme on veut (Saint-Exemple, saint exemple, saintexemple).",
@@ -231,8 +231,8 @@ page('beneficiaire-creer', qui="Tous les agents de la MDS", ou="Menu « Bénéfi
      intro="Créez la fiche d'une personne que CID ne connaît pas encore.",
      avant=["<a href=\"beneficiaire-chercher.html\">Cherchez la personne</a> : si elle existe déjà, ne la recréez pas."],
      etapes=[
-         ("Ouvrir le formulaire", [fig('creer', '01', "Menu « Rechercher / créer un usager ».")],
-          ["La création se fait <b>uniquement depuis l'annuaire</b> : menu <span class=\"clic\">Rechercher / créer un usager</span>.",
+         ("Ouvrir le formulaire", [fig('creer', '01', "Menu « Bénéficiaires ».")],
+          ["La création se fait <b>uniquement depuis l'annuaire</b> : menu <span class=\"clic\">Bénéficiaires</span>.",
            "Si la recherche ne trouve personne, cliquez sur <span class=\"clic\">Créer cet usager</span> : le formulaire est prérempli avec ce que vous avez cherché.",
            "Une recherche ne permet qu'une création : pour un autre usager, recherchez-le à nouveau."], []),
          ("Remplir l'identité et l'adresse", [fig('creer', '02', "L'identité."), fig('creer', '03', "L'adresse et la MDS de rattachement.")],
@@ -767,7 +767,7 @@ page('messagerie-prise-message', qui="Tous les agents connectés", ou="Annuaire 
      intro="Un appel arrive pour une personne que vous ne suivez pas ? Laissez-lui un message : il est transmis à la MDS qui la suit, qui peut le traiter et renseigner la réponse.",
      etapes=[
          ("Trouver l'usager", [],
-          ["Cherchez l'usager dans l'annuaire (<span class=\"clic\">Rechercher / créer un usager</span>).",
+          ["Cherchez l'usager dans l'annuaire (<span class=\"clic\">Bénéficiaires</span>).",
            "Sur sa ligne, cliquez sur <span class=\"clic\">Prendre un message</span>."], []),
          ("Écrire le message", [],
           ["<b>Mode de contact demandé</b> (facultatif) : courrier, accueil physique, téléphone ou courriel.",

@@ -16,7 +16,7 @@ Trois profils pour le SL, attribués dans *Comptes & droits* :
 
 ## Annuaire des usagers : éviter les doubles saisies
 
-**Tout agent de CID** (Service Logement, pôles insertion, services centraux…) peut chercher un usager dans l'**annuaire** (`/beneficiaire/annuaire/`, menu « Annuaire des usagers », ou *Bénéficiaires → Annuaire (toutes MDS)* pour les MDS). Il apprend ainsi si l'usager existe déjà et à quelle MDS il est rattaché.
+**Tout agent de CID** (Service Logement, pôles insertion, services centraux…) peut chercher un usager dans l'**annuaire** (`/beneficiaire/annuaire/`, menu « Annuaire des usagers », ou *Bénéficiaires* pour les MDS). Il apprend ainsi si l'usager existe déjà et à quelle MDS il est rattaché.
 
 - **Ce qui s'affiche :** l'identité de base, c'est-à-dire nom, prénom, nom de naissance, date et lieu de naissance, code usager CID et MDS de rattachement. Rien d'autre : ni adresse, ni dossier.
 - **Comment chercher :**
