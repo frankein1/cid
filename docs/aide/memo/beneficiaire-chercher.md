@@ -1,9 +1,9 @@
 <!-- docs/aide/memo/beneficiaire-chercher.md -->
 # Chercher un usager — aide-mémoire
 
-**Qui :** tous les agents · **Où :** menu *Rechercher / créer un usager* (annuaire) · **Fiche illustrée :** [beneficiaire-chercher.html](../beneficiaire-chercher.html)
+**Qui :** tous les agents · **Où :** menu *Bénéficiaires* (annuaire) · **Fiche illustrée :** [beneficiaire-chercher.html](../beneficiaire-chercher.html)
 
-1. Ouvrir **Rechercher / créer un usager**.
+1. Ouvrir le menu **Bénéficiaires**.
 2. Renseigner **un** élément (code usager, n° CAF ou téléphone), ou **deux** au choix (nom, prénom, date de naissance, adresse) → **Chercher**. Une faute de frappe (moop pour Monop) est tolérée, une date à un chiffre près aussi, et la ville s'écrit comme on veut (Saint-Exemple, saint exemple, saintexemple).
 3. Sur la ligne de l'usager :
    - **Prendre un message** : ouvert à tous les agents, quelle que soit la MDS.

@@ -72,7 +72,7 @@ with sync_playwright() as p:
     pv.wait_for_load_state(); shot(pv,'connexion','04','input[name=old_password]')
     # ---------------- chercher
     pg=cam.page('as1_mds1')
-    prep(pg); pg.click('#ben-button'); pg.wait_for_timeout(200); shot(pg,'chercher','01','#ben-menu a[href$="/beneficiaire/"]')
+    prep(pg); shot(pg,'chercher','01','#menu-beneficiaires')
     pg.goto(B+'/beneficiaire/'); pg.fill('input[name=nom]','GARNIER'); shot(pg,'chercher','02','input[name=nom]')
     pg.press('input[name=nom]','Enter'); pg.wait_for_load_state(); shot(pg,'chercher','03','tr.cursor-pointer')
     pg.goto(B+'/beneficiaire/FAM9-CEL/'); shot(pg,'chercher','04', None, top=True)
