@@ -11,7 +11,7 @@
         <nav class="flex mb-4" aria-label="Breadcrumb">
             <ol class="inline-flex items-center space-x-1 md:space-x-3 text-sm">
                 <li class="inline-flex items-center">
-                    <a href="{% url 'mds:liste_mds' %}" class="text-gray-500 hover:text-blue-600">MDS</a>
+                    <a href="{% url 'mds:liste_mds' %}" class="text-gray-500 hover:text-blue-600">{{ vocab.structure }}</a>
                 </li>
                 <li>
                     <div class="flex items-center">
@@ -149,7 +149,7 @@
                 <div class="mt-4">
                     <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.role_specifique.label }}</label>
                     {{ form.role_specifique }}
-                    <p class="mt-1 text-xs text-gray-500 italic">Laissez vide : il est proposé d'après la fonction (ex. « Adjoint enfance de la MDS de territoire … »), corrigeable ensuite. Pour « Autre » : Référent RSA, secrétariat de direction…</p>
+                    <p class="mt-1 text-xs text-gray-500 italic">Laissez vide : il est proposé d'après la fonction (ex. « Adjoint enfance {{ vocab.structure.du }} de territoire … »), corrigeable ensuite. Pour « Autre » : Référent RSA, secrétariat de direction…</p>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
@@ -166,7 +166,7 @@
                 <div class="mt-6 flex items-center p-3 bg-white rounded border border-gray-200">
                     {{ form.principale }}
                     <label for="{{ form.principale.id_for_label }}" class="ml-3 block text-sm font-medium text-gray-800 cursor-pointer">
-                        Définir comme MDS principale <span class="text-gray-500 font-normal">(pour l'accueil par défaut)</span>
+                        Définir comme {{ vocab.structure }} {{ vocab.structure|genre:"principale,principal" }} <span class="text-gray-500 font-normal">(pour l'accueil par défaut)</span>
                     </label>
                 </div>
                 <div class="mt-6 flex items-center p-3 bg-white rounded border border-gray-200">
@@ -178,7 +178,7 @@
                 <div class="mt-6 flex items-center p-3 bg-white rounded border border-gray-200">
     {{ form.actif }}
     <label for="{{ form.actif.id_for_label }}" class="ml-3 block text-sm font-medium text-gray-800 cursor-pointer">
-        Agent actif dans cette MDS
+        Agent actif dans {{ vocab.structure.ce }}
         <span class="text-gray-500 font-normal">(désactiver pour mettre en pause l'affectation)</span>
     </label>
 </div>

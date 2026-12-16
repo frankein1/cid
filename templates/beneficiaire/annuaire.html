@@ -4,7 +4,7 @@
 {% block content %}
 <div class="max-w-5xl mx-auto px-4 py-8 space-y-5" id="annuaire">
   <h1 class="text-2xl font-bold text-gray-900"><i class="fas fa-address-book text-blue-600 mr-2"></i>Annuaire des usagers</h1>
-  <p class="text-sm text-gray-600">Vérifiez si un usager est déjà connu de CID. Pour chaque personne, vous voyez son nom, son prénom, sa date de naissance, sa ville de résidence, son code usager et sa MDS de rattachement. Vous pouvez lui <b>prendre un message</b> ; seuls les agents de sa MDS peuvent ouvrir sa fiche. Chaque recherche est inscrite au journal d'activité.</p>
+  <p class="text-sm text-gray-600">Vérifiez si un usager est déjà connu de CID. Pour chaque personne, vous voyez son nom, son prénom, sa date de naissance, sa ville de résidence, son code usager et {{ vocab.structure|genre:"sa,son" }} {{ vocab.structure }} de rattachement. Vous pouvez lui <b>prendre un message</b> ; seuls les agents de {{ vocab.structure|genre:"sa,son" }} {{ vocab.structure }} peuvent ouvrir sa fiche. Chaque recherche est inscrite au journal d'activité.</p>
   <form method="get" class="bg-white rounded-xl border p-4 grid md:grid-cols-6 gap-3 items-end text-sm" id="annuaire-form">
     <label class="flex flex-col">Code usager CID<input name="code" value="{{ c.code }}" class="border rounded px-2 py-1"></label>
     <label class="flex flex-col">N° CAF<input name="caf" value="{{ c.caf }}" class="border rounded px-2 py-1"></label>
@@ -33,7 +33,7 @@
     <table class="min-w-full text-sm">
       <thead class="bg-gray-50 text-left text-gray-600"><tr>
         <th class="px-3 py-2">Nom</th><th class="px-3 py-2">Prénom</th><th class="px-3 py-2">Date de naissance</th>
-        <th class="px-3 py-2">Ville de résidence</th><th class="px-3 py-2">Code usager</th><th class="px-3 py-2">MDS</th><th class="px-3 py-2"></th></tr></thead>
+        <th class="px-3 py-2">Ville de résidence</th><th class="px-3 py-2">Code usager</th><th class="px-3 py-2">{{ vocab.structure }}</th><th class="px-3 py-2"></th></tr></thead>
       <tbody class="divide-y">
       {% for l in lignes %}{% with b=l.b %}
         <tr>

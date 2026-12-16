@@ -6,7 +6,7 @@
 <div class="max-w-4xl mx-auto px-4 py-8">
   <a href="{% url 'logement:indigne_detail' s.pk %}" class="text-sm text-gray-500 hover:underline"><i class="fas fa-arrow-left mr-1"></i>Retour au signalement</a>
   <h1 class="text-2xl font-bold text-gray-900 mt-2">Fiche de signalement au PDLHI</h1>
-  <p class="text-sm text-gray-600">Saisie par un agent MDS, jamais par le locataire ou le bailleur. La parole du TS prime sur les déclarations.</p>
+  <p class="text-sm text-gray-600">Saisie par un agent {{ vocab.structure }}, jamais par le locataire ou le bailleur. La parole du TS prime sur les déclarations.</p>
 
   <form method="post" class="space-y-6 mt-6">{% csrf_token %}
     <section class="bg-white border rounded-lg p-4 space-y-3">
@@ -56,7 +56,7 @@
 
     <section class="bg-white border rounded-lg p-4 space-y-3">
       <h2 class="font-semibold">Note de visite à domicile – lutte contre le mal logement</h2>
-      <label class="block text-sm">Date de saisine de la MDS (obligatoire avant signature)
+      <label class="block text-sm">Date de saisine {{ vocab.structure.du }} (obligatoire avant signature)
         <input type="date" name="date_saisine" value="{{ s.date_saisine|date:'Y-m-d' }}" class="{{ inp }} max-w-xs">
       </label>
       <p class="text-xs text-gray-500">Le texte d'introduction est proposé : modifiez-le librement. Sautez des lignes pour séparer les paragraphes ; commencez chaque point de la visite par « &gt; ». Signé par le TS ; toute modification retire la signature.</p>

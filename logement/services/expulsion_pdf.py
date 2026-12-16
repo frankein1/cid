@@ -23,6 +23,7 @@ from reportlab.lib.units import cm
 from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from logement.models.m_expulsion import CHAMPS_CAF, DECISION_CASES, DUREES_DELAI
+from core.vocabulaire import vocab
 
 
 def _t(v):
@@ -68,7 +69,7 @@ def fiche(d):
     el = [P("PRÉVENTION DE L'EXPULSION LOCATIVE<br/>ASSIGNATIONS AUX FINS DE RÉSILIATION DE BAIL<br/>"
             "FICHE DE LIAISON DÉPARTEMENT – CAF", "TitreOfficiel"),
           P(f"<b>Dossier n° :</b> {_t(d.numero)} – <b>Date :</b> {_d(d.date_reception)} – "
-            f"<b>MDS :</b> {_t(d.mds or 'à affecter')}")]
+            f"<b>{vocab().structure} :</b> {_t(d.mds or 'à affecter')}")]
     if coordonnees_sl():
         el.append(P(f"<i>{_t(coordonnees_sl())}</i>"))
     el += [Spacer(1, 6), tableau([
@@ -103,7 +104,7 @@ def fiche(d):
         lignes.append([texte])
     el += [Spacer(1, 4), tableau(lignes, [18 * cm])]
     if d.observations:
-        el += [Spacer(1, 4), P(f"<b>Observations du Service Logement :</b> {_t(d.observations)}")]
+        el += [Spacer(1, 4), P(f"<b>Observations {vocab().service_logement.du} :</b> {_t(d.observations)}")]
 
     # ---------------------------------------------------------------- page 2 : fiche CAF
     caf = d.caf or {}

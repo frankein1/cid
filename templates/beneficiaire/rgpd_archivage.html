@@ -8,7 +8,7 @@
         <div class="flex gap-2 items-center">
             <form method="get" class="flex gap-2 items-center">
                 <select name="mds" class="px-3 py-2 border border-gray-300 rounded-lg text-sm" onchange="this.form.submit()">
-                    <option value="">{% if tout %}Toutes les MDS{% else %}Mes MDS{% endif %}</option>
+                    <option value="">{% if tout %}{{ vocab.structure|genre:"Toutes,Tous" }} les {{ vocab.structure }}{% else %}Mes {{ vocab.structure }}{% endif %}</option>
                     {% for m in mds_liste %}<option value="{{ m.pk }}" {% if mds_choisie == m.pk|stringformat:'s' %}selected{% endif %}>{{ m.nom }}</option>{% endfor %}
                 </select>
             </form>
@@ -35,7 +35,7 @@
         <table class="w-full text-sm">
             <thead class="text-left text-gray-500 border-b">
                 <tr><th class="py-2 pr-2"><input type="checkbox" onclick="document.querySelectorAll('.case-rgpd').forEach(c => c.checked = this.checked)" title="Tout cocher"></th>
-                    <th class="py-2 pr-4">Usager</th><th class="py-2 pr-4">MDS</th><th class="py-2 pr-4">Référent</th><th class="py-2 pr-4">Statut</th><th class="py-2">Dernière activité</th></tr>
+                    <th class="py-2 pr-4">Usager</th><th class="py-2 pr-4">{{ vocab.structure }}</th><th class="py-2 pr-4">Référent</th><th class="py-2 pr-4">Statut</th><th class="py-2">Dernière activité</th></tr>
             </thead>
             <tbody>
             {% for b, activite in candidats %}

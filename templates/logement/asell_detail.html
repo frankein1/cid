@@ -21,7 +21,7 @@
           </select></label>
           <label class="block">Autre opérateur<input name="operateur_libre" value="{{ a.operateur_libre }}" class="w-full border rounded px-2 py-1"></label>
         </div>
-        <p class="text-xs text-gray-500 mt-2">Prescripteur : {{ a.mds.nom }}, {{ a.cree_par.get_full_name }} (coordonnées de la MDS portées sur le PDF).</p></section>
+        <p class="text-xs text-gray-500 mt-2">Prescripteur : {{ a.mds.nom }}, {{ a.cree_par.get_full_name }} (coordonnées {{ vocab.structure.du }} portées sur le PDF).</p></section>
       {% for titre, champs in sections %}
       <section class="bg-white rounded-xl border p-5"><h2 class="font-bold text-gray-800 mb-3">{{ titre }}</h2>
         <div class="grid md:grid-cols-3 gap-3 items-end">{% for c in champs %}

@@ -23,6 +23,7 @@ from reportlab.platypus import KeepTogether, Paragraph, Spacer, Table, TableStyl
 
 from AidFi.services.afase_pdf import draw_page_template
 from insertion.services.contrat_pdf import BORD, _case, _d, _doc, _enfants, _nom, _oui, _rubrique, _styles, _t
+from core.vocabulaire import vocab
 
 
 def _reponse(q, valeur):
@@ -45,7 +46,7 @@ def fiche_pdf(p, restreintes=True):
                     st["Normal"]), Spacer(1, 0.4 * cm)]
     el += _rubrique("L'action", [("Porteur", a.porteur or "—"), ("Type", a.type_action.libelle),
                                  ("Adresser à", ", ".join(a.liste_destinataires) or "—")], st)
-    el += _rubrique("Le prescripteur", [("Nom", _nom(p.prescripteur)), ("MDS", p.mds.nom if p.mds else "—"),
+    el += _rubrique("Le prescripteur", [("Nom", _nom(p.prescripteur)), (vocab().structure.mot, p.mds.nom if p.mds else "—"),
                                         ("Pôle insertion", p.pole.nom if p.pole else "—")], st)
     el += _rubrique("Le bénéficiaire", [
         ("Nom, prénom", f"{b.get_civilite_display()} {b.nom.upper()} {b.prenom}"

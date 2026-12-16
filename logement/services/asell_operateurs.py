@@ -25,6 +25,8 @@ import re
 
 from django.db import transaction
 
+from core.utils.arrondissements import arrondissement, ville_a_arrondissements
+
 from logement.models import OperateurASELL as O
 
 COLONNES = [('sigle', "Sigle opérateurs"), ('nom', "Nom opérateurs"), ('adresse', "Adresse"),
@@ -53,14 +55,16 @@ def _communes(territoire):
 
 
 def _arrondissements(territoire):
-    """« 1er, 2ème, 3ème et 15ème arrondissements de Marseille » → {1, 2, 3, 15} (normé : 1ER, 2EME…)."""
+    """« 1er, 2ème, 3ème et 15ème arrondissements de Marseille » → {1, 2, 3, 15} (normé : 1ER, 2EME…).
+    Vaut aussi pour Paris et Lyon."""
     t = norme(territoire)
     return {int(n) for n in re.findall(r"\b(\d{1,2})(?:ER|EME|E)\b", t)} if "ARRONDISSEMENT" in t else set()
 
 
 def couvre(op, code_postal, ville):
     """La ligne de la liste couvre-t-elle cette adresse ?
-    « Département » : partout ; Marseille : par arrondissement quand la liste les précise, sinon toute la ville ;
+    « Département » : partout ; Paris, Lyon, Marseille : par arrondissement quand la liste les précise, sinon toute la
+    ville ;
     ailleurs : par commune. Une résidence sociale (public d'un lieu) ne se rattache à aucune commune : elle reste dans
     « autres opérateurs »."""
     t = norme(op.territoire)
@@ -69,12 +73,13 @@ def couvre(op, code_postal, ville):
     if "DEPARTEMENT" in t:
         return True
     cp, v = (code_postal or "").strip(), norme(ville)
-    marseille_cp = re.fullmatch(r"130(0[1-9]|1[0-6])", cp)
-    if marseille_cp or v == "MARSEILLE":
-        if "MARSEILLE" not in t:
+    arr_cp = arrondissement(cp)
+    grande_ville = arr_cp.ville if arr_cp else ville_a_arrondissements(v)
+    if grande_ville:
+        if grande_ville not in t:
             return False
         arr = _arrondissements(op.territoire)
-        return not arr or not marseille_cp or int(cp[-2:]) in arr
+        return not arr or not arr_cp or arr_cp.numero in arr
     return bool(v) and v in _communes(op.territoire)
 
 

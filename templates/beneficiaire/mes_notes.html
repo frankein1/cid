@@ -16,7 +16,7 @@
       </div>
       <p class="mt-2 whitespace-pre-line text-gray-900">{{ n.contenu }}</p>
       <div class="flex flex-wrap gap-3 items-center mt-3 text-xs">
-        {% if n.transmise_a_mds %}<span class="px-2 py-0.5 rounded bg-green-100 text-green-800">Transmise à {{ n.transmise_a_mds.nom }}</span>{% elif n.a_transmettre %}<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800">Suivra le dossier</span>{% else %}<span class="px-2 py-0.5 rounded bg-gray-100 text-gray-700">Reste à votre MDS</span>{% endif %}
+        {% if n.transmise_a_mds %}<span class="px-2 py-0.5 rounded bg-green-100 text-green-800">Transmise à {{ n.transmise_a_mds.nom }}</span>{% elif n.a_transmettre %}<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800">Suivra le dossier</span>{% else %}<span class="px-2 py-0.5 rounded bg-gray-100 text-gray-700">Reste à votre {{ vocab.structure }}</span>{% endif %}
         <form method="post" action="{% url 'beneficiaire:note_transmission' n.pk %}">
           {% csrf_token %}
           <input type="hidden" name="retour" value="{{ request.path }}">

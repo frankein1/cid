@@ -18,14 +18,14 @@
     <form method="get" class="flex flex-wrap gap-2 items-end">
         <input type="hidden" name="vue" value="{{ vue }}">
         <input type="text" name="q" value="{{ q }}" placeholder="Nom, prénom ou code" class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
-        {% if mds_liste|length > 1 %}<select name="mds" class="px-3 py-2 border border-gray-300 rounded-lg text-sm"><option value="">Toutes les MDS</option>{% for m in mds_liste %}<option value="{{ m.code_mds }}"{% if m.code_mds == mds_choisie %} selected{% endif %}>{{ m.nom }}</option>{% endfor %}</select>{% endif %}
+        {% if mds_liste|length > 1 %}<select name="mds" class="px-3 py-2 border border-gray-300 rounded-lg text-sm"><option value="">{{ vocab.structure|genre:"Toutes,Tous" }} les {{ vocab.structure }}</option>{% for m in mds_liste %}<option value="{{ m.code_mds }}"{% if m.code_mds == mds_choisie %} selected{% endif %}>{{ m.nom }}</option>{% endfor %}</select>{% endif %}
         <button class="px-4 py-2 rounded-lg border border-gray-300 text-sm hover:bg-gray-50"><i class="fas fa-magnifying-glass mr-1"></i>Filtrer</button>
     </form>
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-x-auto">
         <table class="min-w-full text-sm">
             <thead class="bg-gray-50 text-xs uppercase text-gray-500"><tr>
                 <th class="px-4 py-2 text-left">Contrat</th><th class="px-4 py-2 text-left">Bénéficiaire</th><th class="px-4 py-2 text-left">Type · nature</th>
-                <th class="px-4 py-2 text-left">MDS · référent</th><th class="px-4 py-2 text-left">Échéance</th><th class="px-4 py-2 text-left">Statut</th></tr></thead>
+                <th class="px-4 py-2 text-left">{{ vocab.structure }} · référent</th><th class="px-4 py-2 text-left">Échéance</th><th class="px-4 py-2 text-left">Statut</th></tr></thead>
             <tbody class="divide-y divide-gray-100">
             {% for c in page_obj %}
             <tr class="hover:bg-gray-50">

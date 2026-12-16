@@ -289,7 +289,7 @@ def expulsion_action(request, pk):
 
 @login_required
 def expulsion_secteur(request):
-    """MDS dont le secteur couvre l'adresse (arrondissement à Marseille, ville ailleurs) : une proposition au SL."""
+    """MDS dont le secteur couvre l'adresse (arrondissement à Paris, Lyon, Marseille, ville ailleurs) : une proposition au SL."""
     if not X.peut_affecter(request.user):
         return HttpResponseForbidden(REFUS)
     from django.http import JsonResponse

@@ -119,6 +119,7 @@ class ProfilAdmin(admin.ModelAdmin):
 from core import admin_courriers  # noqa: E402,F401  (modèles de courriers)
 from core import admin_conservation  # noqa: E402,F401  (durées de conservation RGPD)
 from core import admin_identite  # noqa: E402,F401  (identité du Département : nom, logo…)
+from core import admin_vocabulaire  # noqa: E402,F401  (vocabulaire : MDS ou CMS, UAGAF…)
 
 
 from .models import IdentiteProConnect  # noqa: E402

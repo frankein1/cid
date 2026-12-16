@@ -87,13 +87,13 @@
               <button name="action" value="inscrire_usager" class="px-3 py-1 bg-orange-600 text-white rounded text-xs">{% if alerte %}Inscrire quand même{% else %}Inscrire{% endif %}</button>
             </form>
           </li>
-        {% empty %}<li class="py-2 text-gray-500">Aucun usager de la MDS ne correspond (ou il est déjà inscrit).</li>{% endfor %}
+        {% empty %}<li class="py-2 text-gray-500">Aucun usager {{ vocab.structure.du }} ne correspond (ou il est déjà inscrit).</li>{% endfor %}
       </ul>
       {% endif %}
     </div>
     <div class="bg-white rounded-lg shadow p-4">
       <h2 class="font-semibold text-gray-800 mb-1"><i class="fas fa-user-plus mr-1 text-orange-600"></i>Inscrire une personne extérieure</h2>
-      <p class="text-xs text-gray-500 mb-3">Personne non suivie par la MDS, ou accompagnant d'un usager. Ne saisissez que le nécessaire pour la prévenir.</p>
+      <p class="text-xs text-gray-500 mb-3">Personne non suivie par {{ vocab.structure.le }}, ou accompagnant d'un usager. Ne saisissez que le nécessaire pour la prévenir.</p>
       <form method="post" action="{% url 'planning:seance_atelier_action' s.pk %}" class="grid grid-cols-2 gap-2 text-sm">{% csrf_token %}
         <input name="prenom" placeholder="Prénom" class="px-3 py-2 border border-gray-300 rounded-lg">
         <input name="nom" placeholder="Nom *" required class="px-3 py-2 border border-gray-300 rounded-lg">

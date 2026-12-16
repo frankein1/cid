@@ -9,7 +9,7 @@
         <p><span class="text-gray-500">Identifiant</span><br><b>{{ utilisateur.username }}</b></p>
         <p><span class="text-gray-500">Matricule</span><br><b>{{ utilisateur.matricule }}</b></p>
         <p><span class="text-gray-500">Profil(s)</span><br><b>{% for p in utilisateur.profils.all %}{{ p.nom }}{% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</b></p>
-        <p><span class="text-gray-500">MDS</span><br><b>{% for m in utilisateur.profils_mds.all %}{% if m.actif %}{{ m.mds.nom }}{% if not forloop.last %}, {% endif %}{% endif %}{% empty %}–{% endfor %}</b></p>
+        <p><span class="text-gray-500">{{ vocab.structure }}</span><br><b>{% for m in utilisateur.profils_mds.all %}{% if m.actif %}{{ m.mds.nom }}{% if not forloop.last %}, {% endif %}{% endif %}{% empty %}–{% endfor %}</b></p>
     </div>
 
     <form method="post" class="bg-white rounded-xl shadow p-6 space-y-4">

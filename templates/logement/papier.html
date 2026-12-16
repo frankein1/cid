@@ -18,7 +18,7 @@
   {% if stats.par_nature %}<div class="bg-white border rounded-xl p-4 text-sm"><h2 class="font-bold mb-2">Par type de dossier</h2>
     <table class="w-full"><tr class="text-xs text-gray-500 text-left"><th>Dossier</th><th>Envoi</th><th class="text-right">Dossiers</th><th class="text-right">Pages</th></tr>
     {% for l in stats.par_nature %}<tr class="border-t"><td>{{ l.nature }}</td><td>{% if l.mode == 'MAIL' %}par mail{% else %}imprimé{% endif %}</td><td class="text-right">{{ l.n }}</td><td class="text-right">{{ l.pages }}</td></tr>{% endfor %}</table></div>{% endif %}
-  {% if not mds_choisie and stats.par_mds %}<div class="bg-white border rounded-xl p-4 text-sm"><h2 class="font-bold mb-2">Par MDS (pages économisées)</h2>
+  {% if not mds_choisie and stats.par_mds %}<div class="bg-white border rounded-xl p-4 text-sm"><h2 class="font-bold mb-2">Par {{ vocab.structure }} (pages économisées)</h2>
     <table class="w-full">{% for l in stats.par_mds %}<tr class="border-t"><td>{{ l.mds__nom|default:"—" }}</td><td class="text-right">{{ l.pages }}</td></tr>{% endfor %}</table></div>{% endif %}
   <p class="text-xs text-gray-500">Chaque dossier envoyé par mail depuis CID compte ses pages (un A3 vaut deux A4) et celles des pièces jointes. Statistique collective : elle n'est jamais calculée par agent.</p>
 </div>

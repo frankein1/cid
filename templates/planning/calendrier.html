@@ -8,7 +8,7 @@
 <div class="container mx-auto px-4 py-8">
     <div class="mb-6">
         <h1 class="text-3xl font-bold text-gray-900 mb-2">Planning des rendez-vous</h1>
-        <p class="text-gray-600">Gérez les créneaux des MDS (9h-12h / 13h30-16h30)</p>
+        <p class="text-gray-600">Gérez les créneaux des {{ vocab.structure }} (9h-12h / 13h30-16h30)</p>
     </div>
 
     {% if messages %}
@@ -133,7 +133,7 @@
             <span class="flex items-center"><span class="w-4 h-4 rounded mr-2" style="background:{{ legende.gris }}"></span>Occupé (détail réservé)</span>
             <span class="flex items-center"><span class="w-4 h-4 rounded mr-2 opacity-50 bg-gray-400"></span><s>Annulé, reporté, absent</s></span>
             <span class="flex items-center"><span class="w-4 h-4 rounded mr-2" style="background:{{ legende.noir }}"></span>Indisponible</span>
-            <span class="flex items-center"><span class="w-4 h-4 rounded mr-2 bg-[#991B1B]"></span>Fermeture MDS</span>
+            <span class="flex items-center"><span class="w-4 h-4 rounded mr-2 bg-[#991B1B]"></span>Fermeture {{ vocab.structure }}</span>
             <span class="flex items-center"><span class="w-4 h-4 rounded mr-2 bg-[#FEE2E2] border border-red-200"></span>Jour férié</span>
         </div>
     </div>

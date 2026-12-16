@@ -11,7 +11,7 @@
     <div class="flex flex-wrap justify-between items-start gap-3">
         <div>
             <h1 class="text-2xl font-bold text-gray-800"><i class="fas fa-shoe-prints text-blue-700 mr-2"></i>Journal d'activité</h1>
-            <p class="text-sm text-gray-500">{% if beneficiaire %}Dossier de <b>{{ beneficiaire.prenom }} {{ beneficiaire.nom|upper }}</b> ({{ beneficiaire.code_interne }}) : qui l'a consulté, modifié ou exporté.{% else %}Consultations, modifications, exports et connexions{% if not tout %} pour les dossiers de vos MDS{% endif %}.{% endif %}
+            <p class="text-sm text-gray-500">{% if beneficiaire %}Dossier de <b>{{ beneficiaire.prenom }} {{ beneficiaire.nom|upper }}</b> ({{ beneficiaire.code_interne }}) : qui l'a consulté, modifié ou exporté.{% else %}Consultations, modifications, exports et connexions{% if not tout %} pour les dossiers de vos {{ vocab.structure }}{% endif %}.{% endif %}
                 Conservé 12 mois, puis effacé automatiquement.</p>
         </div>
         <a href="?{{ requete }}{% if requete %}&{% endif %}export=csv" id="export-csv" class="px-3 py-2 rounded-lg border border-gray-300 text-sm hover:bg-gray-50"><i class="fas fa-file-csv mr-1 text-green-700"></i>Exporter (CSV)</a>

@@ -7,7 +7,7 @@
     <div class="flex flex-wrap justify-between items-start gap-3">
         <div>
             <h1 class="text-2xl font-bold text-gray-800"><i class="fas fa-file-contract text-blue-700 mr-2"></i>Parcours RSA – {{ beneficiaire.prenom }} {{ beneficiaire.nom|upper }}</h1>
-            <p class="text-sm text-gray-500">{{ beneficiaire.mds.nom }}{% if pole %} · {{ pole.nom }}{% else %} · <span class="text-orange-700">aucun pôle insertion ne couvre cette MDS (à rattacher en administration)</span>{% endif %}</p>
+            <p class="text-sm text-gray-500">{{ beneficiaire.mds.nom }}{% if pole %} · {{ pole.nom }}{% else %} · <span class="text-orange-700">aucun pôle insertion ne couvre {{ vocab.structure.ce }} (à rattacher en administration)</span>{% endif %}</p>
         </div>
         {% if peut_rediger %}
         <div class="flex flex-wrap gap-2">
@@ -30,7 +30,7 @@
 
     {% if reorientee %}
     <div class="p-4 rounded-xl bg-amber-50 border border-amber-300 text-sm text-amber-900" id="bandeau-reorientee">
-        <i class="fas fa-right-left mr-1"></i><b>Réorientée vers {{ reorientee.organisme_retenu }}</b> depuis le {{ reorientee.date_effet|date:"d/m/Y" }} (commission du {{ reorientee.date_decision|date:"d/m/Y" }}) : cet organisme est son référent RSA ; la personne n'est plus dans la file active de la MDS.
+        <i class="fas fa-right-left mr-1"></i><b>Réorientée vers {{ reorientee.organisme_retenu }}</b> depuis le {{ reorientee.date_effet|date:"d/m/Y" }} (commission du {{ reorientee.date_decision|date:"d/m/Y" }}) : cet organisme est son référent RSA ; la personne n'est plus dans la file active {{ vocab.structure.du }}.
     </div>
     {% endif %}
     <h2 class="text-lg font-semibold text-gray-800">Contrats</h2>

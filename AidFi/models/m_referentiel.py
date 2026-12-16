@@ -52,13 +52,13 @@ class ParametresAides(models.Model):
         help_text="Facultatif. Vide : seul le rappel « se conformer au maximum prévu par la note » s'affiche.")
     secours_age_minimum = models.PositiveSmallIntegerField(
         "Secours aux adultes : âge minimum (ans)", default=21,
-        help_text="RDAS fiche 6-5 : personnes isolées dès 21 ans ; ménages sans enfant de moins de 21 ans à charge.")
+        help_text="Selon votre règlement d'aide sociale (ex. : personnes isolées dès 21 ans ; ménages sans enfant de moins de 21 ans à charge).")
     secours_montant_urgence = models.DecimalField(
         "Secours aux adultes : montant d'urgence (€)", max_digits=8, decimal_places=2, null=True, blank=True,
-        help_text="Montant fixé par délibération (RDAS : 46 € en espèces par la régie). Obligatoire pour instruire.")
+        help_text="Montant fixé par votre règlement ou par délibération (ex. : 46 € en espèces par la régie). Obligatoire pour instruire.")
     cap_coupures = models.CharField(
         "CAP : coupures des chèques service (€)", max_length=60, default="10",
-        help_text="Valeurs séparées par des points-virgules. RDAS fiche 6-6 : coupures de 10 €.")
+        help_text="Valeurs séparées par des points-virgules (ex. : coupures de 10 €), selon votre règlement.")
     cap_plafond_fois_1 = models.DecimalField(
         "CAP : plafond par fois, 1 personne (€)",
         max_digits=8, decimal_places=2, null=True, blank=True)
@@ -78,11 +78,11 @@ class ParametresAides(models.Model):
         "CAP : plafond par année civile, 3 personnes et plus (€)",
         max_digits=8, decimal_places=2, null=True, blank=True)
     masp_age_minimum = models.PositiveSmallIntegerField(
-        "MASP : âge minimum (ans révolus)", default=18, help_text="RDAS fiche 6-4.")
+        "MASP : âge minimum (ans révolus)", default=18, help_text="Selon votre règlement d'aide sociale (MASP : 18 ans révolus).")
     masp_duree_min_mois = models.PositiveSmallIntegerField(
-        "MASP : durée minimale du contrat (mois)", default=6, help_text="RDAS fiche 6-4 : 6 mois à 2 ans.")
+        "MASP : durée minimale du contrat (mois)", default=6, help_text="Selon votre règlement d'aide sociale (ex. : 6 mois à 2 ans).")
     masp_duree_max_mois = models.PositiveSmallIntegerField(
-        "MASP : durée maximale du contrat (mois)", default=24, help_text="RDAS fiche 6-4 : 2 ans.")
+        "MASP : durée maximale du contrat (mois)", default=24, help_text="Selon votre règlement d'aide sociale (ex. : 2 ans).")
     secours_plafond_annuel = models.DecimalField(
         "Secours aux adultes : plafond annuel par personne (€)", max_digits=8, decimal_places=2, null=True, blank=True,
         help_text="Fixé par délibération de la Commission permanente. Obligatoire pour instruire.")

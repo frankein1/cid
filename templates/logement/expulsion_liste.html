@@ -15,14 +15,14 @@
   <form method="get" class="bg-white rounded-xl border p-4 flex flex-wrap gap-3 items-end text-sm">
     <label class="flex flex-col">Recherche<input name="q" value="{{ q }}" placeholder="Nom, n° de dossier, n° allocataire, ville" class="border rounded px-2 py-1 w-72"></label>
     <label class="flex flex-col">Statut<select name="statut" class="border rounded px-2 py-1">{% for c, l in statuts %}<option value="{{ c }}" {% if c == statut %}selected{% endif %}>{{ l }}</option>{% endfor %}<option value="tous" {% if statut == 'tous' %}selected{% endif %}>Tous</option></select></label>
-    {% if mds_liste|length > 1 %}<label class="flex flex-col">MDS<select name="mds" class="border rounded px-2 py-1"><option value="">Toutes</option>{% if est_sl %}<option value="aucune" {% if mds_filtre == 'aucune' %}selected{% endif %}>À affecter</option>{% endif %}{% for m in mds_liste %}<option value="{{ m.pk }}" {% if mds_filtre == m.pk|stringformat:'s' %}selected{% endif %}>{{ m.nom }}</option>{% endfor %}</select></label>{% endif %}
+    {% if mds_liste|length > 1 %}<label class="flex flex-col">{{ vocab.structure }}<select name="mds" class="border rounded px-2 py-1"><option value="">Toutes</option>{% if est_sl %}<option value="aucune" {% if mds_filtre == 'aucune' %}selected{% endif %}>À affecter</option>{% endif %}{% for m in mds_liste %}<option value="{{ m.pk }}" {% if mds_filtre == m.pk|stringformat:'s' %}selected{% endif %}>{{ m.nom }}</option>{% endfor %}</select></label>{% endif %}
     <label class="flex flex-col">Vue<select name="vue" class="border rounded px-2 py-1"><option value="">Tous les dossiers</option><option value="mes" {% if vue == 'mes' %}selected{% endif %}>Mes dossiers (référent)</option><option value="audiences" {% if vue == 'audiences' %}selected{% endif %}>Audiences à venir</option></select></label>
     <button class="px-3 py-1.5 bg-gray-800 text-white rounded">Filtrer</button>
   </form>
   <div class="bg-white rounded-xl border overflow-x-auto">
     <table class="min-w-full text-sm">
       <thead class="bg-gray-50 text-left text-gray-600"><tr>
-        <th class="px-3 py-2">Dossier</th><th class="px-3 py-2">Ménage</th><th class="px-3 py-2">MDS / référent</th>
+        <th class="px-3 py-2">Dossier</th><th class="px-3 py-2">Ménage</th><th class="px-3 py-2">{{ vocab.structure }} / référent</th>
         <th class="px-3 py-2">Audience</th><th class="px-3 py-2">Dette</th><th class="px-3 py-2">À faire</th></tr></thead>
       <tbody class="divide-y">
       {% for d in page %}

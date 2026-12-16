@@ -1,22 +1,22 @@
 <!-- /templates/AidFi/afase_controle.html -->
 {% extends "base.html" %}
 
-{% block title %}UAGAF – AFASE transmises{% endblock %}
+{% block title %}{{ vocab.controle }} – AFASE transmises{% endblock %}
 
 {% block content %}
 <div class="max-w-7xl mx-auto px-4 py-8">
-    <h1 class="text-2xl font-bold text-gray-900 mb-1"><i class="fas fa-clipboard-check text-indigo-600 mr-2"></i>UAGAF – AFASE transmises</h1>
+    <h1 class="text-2xl font-bold text-gray-900 mb-1"><i class="fas fa-clipboard-check text-indigo-600 mr-2"></i>{{ vocab.controle }} – AFASE transmises</h1>
     <p class="text-sm text-gray-500 mb-6">
-        Dossiers transmis par les MDS, complets. Une demande non conforme est renvoyée au service instructeur.
+        Dossiers transmis par les {{ vocab.structure }}, complets. Une demande non conforme est renvoyée au service instructeur.
         Après contrôle de conformité, saisissez la demande de paiement dans le logiciel comptable
-        (nom, RIB, somme), puis enregistrez le paiement : la MDS est prévenue.
+        (nom, RIB, somme), puis enregistrez le paiement : {{ vocab.structure.le }} est {{ vocab.structure|genre:"prévenue,prévenu" }}.
     </p>
     <div class="bg-white rounded-lg shadow-sm border overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200 text-sm">
             <thead class="bg-gray-50 text-xs text-gray-500 uppercase">
                 <tr>
                     <th class="px-4 py-3 text-left">Transmis le</th>
-                    <th class="px-4 py-3 text-left">MDS</th>
+                    <th class="px-4 py-3 text-left">{{ vocab.structure }}</th>
                     <th class="px-4 py-3 text-left">Dossier</th>
                     <th class="px-4 py-3 text-right">Accordé</th>
                     <th class="px-4 py-3 text-left">Paiement à</th>

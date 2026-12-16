@@ -10,13 +10,19 @@
 # =============================================================================
 
 # core/context_processors.py
-"""Identité du Département (Administration → Identité du Département) disponible dans tous les gabarits."""
+"""Identité et vocabulaire du Département (Administration) disponibles dans tous les gabarits."""
 
 from django.utils.functional import SimpleLazyObject
 
 from core.identite import identite as lire_identite
+from core.vocabulaire import vocab as lire_vocabulaire
 
 
 def identite(request):
     # lue seulement si le gabarit s'en sert
     return {"identite": SimpleLazyObject(lire_identite)}
+
+
+def vocabulaire(request):
+    # {{ vocab.structure }}, {{ vocab.structure.le }}… (voir core/vocabulaire.py)
+    return {"vocab": SimpleLazyObject(lire_vocabulaire)}
