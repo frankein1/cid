@@ -43,7 +43,7 @@ class TermeTests(SimpleTestCase):
 
     def test_gabarit(self):
         gabarit = Template('{{ vocab.structure }}|{{ vocab.structure.du }}|{{ vocab.structure|genre:"choisie,choisi" }}')
-        rendu = lambda v: gabarit.render(Context({"vocab": v}))  # noqa: E731
+        rendu = lambda v: gabarit.render(Context({"vocab": v}))
         self.assertEqual(rendu(DEFAUT), "MDS|de la MDS|choisie")
         cms = DEFAUT.__class__(**{**DEFAUT.__dict__, "structure": Terme("CMS", False)})
         self.assertEqual(rendu(cms), "CMS|du CMS|choisi")
@@ -100,6 +100,7 @@ class ArrondissementsTests(SimpleTestCase):
 
     def test_operateur_asell_par_arrondissement(self):
         from types import SimpleNamespace
+
         from logement.services.asell_operateurs import couvre
         op = SimpleNamespace(territoire="3ème et 7ème arrondissements de Lyon")
         self.assertTrue(couvre(op, "69007", "Lyon"))

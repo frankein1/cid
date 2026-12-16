@@ -26,7 +26,6 @@ import re
 from django.db import transaction
 
 from core.utils.arrondissements import arrondissement, ville_a_arrondissements
-
 from logement.models import OperateurASELL as O
 
 COLONNES = [('sigle', "Sigle opérateurs"), ('nom', "Nom opérateurs"), ('adresse', "Adresse"),
