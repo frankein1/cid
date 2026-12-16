@@ -23,6 +23,7 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 from core.pdf_identite import direction_departement, nom_departement
 
 from .models import ELEMENTS, PROPOSITIONS
+from core.vocabulaire import vocab
 
 BLEU = colors.HexColor("#1476a8")
 GRIS = colors.HexColor("#edf5f8")
@@ -103,9 +104,9 @@ def _signatures(st):
     return [
         Spacer(1, 10),
         _p("Date, signature et qualité du travailleur social :", st["cellule"]), Spacer(1, 18),
-        _p("Validation technique de l'adjoint Cohésion sociale ou du responsable de MDS de proximité :", st["cellule"]),
+        _p(f"Validation technique de l'adjoint Cohésion sociale ou du responsable {vocab().structure.du} de proximité :", st["cellule"]),
         Spacer(1, 18),
-        _p("Décision administrative du directeur de la MDS (date, signature) :", st["cellule"]), Spacer(1, 18),
+        _p(f"Décision administrative du directeur {vocab().structure.du} (date, signature) :", st["cellule"]), Spacer(1, 18),
     ]
 
 

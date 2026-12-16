@@ -6,7 +6,7 @@
     <div class="flex flex-wrap justify-between items-end gap-3 mb-6">
         <div>
             <h1 class="text-2xl font-bold text-gray-800"><i class="fas fa-triangle-exclamation text-red-600 mr-2"></i>Informations préoccupantes</h1>
-            <p class="text-sm text-gray-500">Accès restreint : CRIP, inspecteurs, cadres de la MDS en charge et binôme d'évaluation.</p>
+            <p class="text-sm text-gray-500">Accès restreint : CRIP, inspecteurs, cadres {{ vocab.structure.du }} en charge et binôme d'évaluation.</p>
         </div>
         <div class="flex flex-wrap gap-2">
             <a href="{% url 'protection_enfance:statistiques_ip' %}" class="px-4 py-2 rounded-lg border border-gray-300 text-sm hover:bg-gray-50"><i class="fas fa-chart-column mr-1"></i>Statistiques</a>
@@ -33,7 +33,7 @@
                 <tr>
                     <th class="px-4 py-3 text-left">Référence</th>
                     <th class="px-4 py-3 text-left">Famille / enfants</th>
-                    <th class="px-4 py-3 text-left">MDS · binôme</th>
+                    <th class="px-4 py-3 text-left">{{ vocab.structure }} · binôme</th>
                     <th class="px-4 py-3 text-left">Reçue CRIP</th>
                     <th class="px-4 py-3 text-left">Échéance</th>
                     <th class="px-4 py-3 text-left">Statut</th>

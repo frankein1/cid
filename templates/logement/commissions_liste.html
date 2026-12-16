@@ -8,7 +8,7 @@
     <h1 class="text-2xl font-bold text-gray-900"><i class="fas fa-users-between-lines text-red-600 mr-2"></i>Commissions</h1>
     {% if peut_creer %}<a href="{% url 'logement:commission_nouvelle' %}" id="commission-nouvelle" class="px-3 py-2 bg-red-600 text-white rounded-lg text-sm"><i class="fas fa-plus mr-1"></i>Nouvelle séance</a>{% endif %}
   </div>
-  <p class="text-sm text-gray-600">CAPEX locale, commission préfectorale (environ tous les six mois après le jugement, avant le concours de la force publique), CCAPEX : ordre du jour, actualisations des MDS, avis.</p>
+  <p class="text-sm text-gray-600">CAPEX locale, commission préfectorale (environ tous les six mois après le jugement, avant le concours de la force publique), CCAPEX : ordre du jour, actualisations des {{ vocab.structure }}, avis.</p>
   <div class="bg-white rounded-xl border overflow-hidden">
     <h2 class="px-4 py-2 bg-gray-50 font-semibold text-gray-700 text-sm">À venir</h2>
     <ul class="divide-y text-sm">{% for k in a_venir %}

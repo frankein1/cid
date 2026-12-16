@@ -16,7 +16,7 @@
       <input name="code_interne" class="block mt-1 px-2 py-1 border rounded" placeholder="ex. CO-1">
     </label>
     <button class="px-4 py-2 bg-red-600 text-white rounded-lg font-semibold"><i class="fas fa-plus mr-1"></i>Nouveau signalement</button>
-    <p class="w-full text-xs text-gray-500">Hors suivi MDS, le courrier est renvoyé au CIAS ou CCAS : le lien à l'usager est facultatif, mais recommandé quand il existe.</p>
+    <p class="w-full text-xs text-gray-500">Hors suivi {{ vocab.structure }}, le courrier est renvoyé au CIAS ou CCAS : le lien à l'usager est facultatif, mais recommandé quand il existe.</p>
   </form>
 
   <div class="mt-6 flex gap-2 text-sm">
@@ -29,7 +29,7 @@
   <div class="mt-4 bg-white border rounded-lg divide-y">
     {% for s in signalements %}
       <a href="{% url 'logement:indigne_detail' s.pk %}" class="block px-4 py-3 hover:bg-gray-50">
-        <span class="font-semibold">{% if s.beneficiaire %}{{ s.beneficiaire.nom }} {{ s.beneficiaire.prenom }}{% else %}Hors suivi MDS{% endif %}</span>
+        <span class="font-semibold">{% if s.beneficiaire %}{{ s.beneficiaire.nom }} {{ s.beneficiaire.prenom }}{% else %}Hors suivi {{ vocab.structure }}{% endif %}</span>
         <span class="text-sm text-gray-500 ml-2">{{ s.get_origine_display }} · {{ s.mds.nom }} · {{ s.date_creation|date:"d/m/Y" }}</span>
         <span class="float-right text-sm">{{ s.get_statut_display }}</span>
       </a>

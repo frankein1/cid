@@ -25,6 +25,7 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 from AidFi.services.afase_pdf import draw_page_template, get_styles_cid
 from insertion.models import DemandeReorientation as D
 from insertion.services.contrat_pdf import BORD, GRIS, _courrier, _d, _nom, _t
+from core.vocabulaire import vocab
 
 ENTETE = ('BACKGROUND', (0, 0), (-1, 0), GRIS)
 
@@ -69,7 +70,7 @@ def ordre_du_jour_pdf(c):
     el = _entete(c, "Commission de réorientation – ordre du jour", st)
     P = lambda x: Paragraph(_t(x), st["Normal"])   # noqa: E731
     data = [[Paragraph(f"<b>{x}</b>", st["Normal"]) for x in
-             ("MDS", "Bénéficiaire", "Référent", "Orientation proposée", "Motif", "Freins", "Personne")]]
+             (vocab().structure.mot, "Bénéficiaire", "Référent", "Orientation proposée", "Motif", "Freins", "Personne")]]
     for d in _demandes(c):
         b = d.beneficiaire
         nom = f"{b.nom.upper()} {b.prenom}<br/>né(e) le {_d(b.date_naissance)}" + (
@@ -99,7 +100,7 @@ def releve_pdf(c):
     el.append(Spacer(1, 0.3 * cm))
     P = lambda x: Paragraph(_t(x), st["Normal"])   # noqa: E731
     data = [[Paragraph(f"<b>{x}</b>", st["Normal"]) for x in
-             ("MDS", "Bénéficiaire", "Orientation proposée", "Décision", "Nouveau référent RSA", "Date d'effet", "Motif")]]
+             (vocab().structure.mot, "Bénéficiaire", "Orientation proposée", "Décision", "Nouveau référent RSA", "Date d'effet", "Motif")]]
     examens = {e.demande_id: e for e in c.examens.select_related('organisme_retenu')}
     lignes = list(_demandes(c)) if c.statut == c.PREPARATION else [
         e.demande for e in c.examens.select_related('demande__beneficiaire', 'demande__mds', 'demande__organisme_propose')

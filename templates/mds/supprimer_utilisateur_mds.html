@@ -17,7 +17,7 @@
                 </span>
             </div>
             <h1 class="text-3xl font-black text-gray-900 tracking-tight">Retrait de l'agent</h1>
-            <p class="text-gray-500 font-medium">MDS {{ mds.nom }} <span class="text-gray-300">|</span> {{ mds.code_mds }}</p>
+            <p class="text-gray-500 font-medium">{{ vocab.structure }} {{ mds.nom }} <span class="text-gray-300">|</span> {{ mds.code_mds }}</p>
         </div>
 
         <div class="bg-white shadow-2xl rounded-3xl overflow-hidden border border-gray-100">
@@ -58,7 +58,7 @@
                         <div class="text-xs text-red-900 leading-relaxed">
                             <p class="font-black mb-2 uppercase tracking-wide text-red-600">Impact de la suppression :</p>
                             <ul class="space-y-2">
-                                <li class="flex items-center"><i class="fas fa-check-circle text-red-200 mr-2"></i> Perte d'accès immédiate à cette MDS</li>
+                                <li class="flex items-center"><i class="fas fa-check-circle text-red-200 mr-2"></i> Perte d'accès immédiate à {{ vocab.structure.ce }}</li>
                                 <li class="flex items-center"><i class="fas fa-check-circle text-red-200 mr-2"></i> Historique conservé dans les archives</li>
                             </ul>
                         </div>

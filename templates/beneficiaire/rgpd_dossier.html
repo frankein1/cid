@@ -13,7 +13,7 @@
         <h1 class="text-xl font-bold text-gray-800 mb-3">{{ b.get_civilite_display }} {{ b.nom|upper }} {{ b.prenom }} <span class="text-gray-400 text-base">{{ b.code_interne }}</span></h1>
         <dl class="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
             <div><dt class="text-gray-500">Né(e) le</dt><dd>{{ b.date_naissance|date:"d/m/Y" }}</dd></div>
-            <div><dt class="text-gray-500">MDS</dt><dd>{{ b.mds.nom|default:"—" }}</dd></div>
+            <div><dt class="text-gray-500">{{ vocab.structure }}</dt><dd>{{ b.mds.nom|default:"—" }}</dd></div>
             <div><dt class="text-gray-500">Référent</dt><dd>{{ b.referent_mds.get_full_name|default:"—" }}</dd></div>
             <div><dt class="text-gray-500">Dernière activité</dt><dd>{{ derniere_activite|date:"d/m/Y"|default:"—" }}</dd></div>
             <div><dt class="text-gray-500">Statut avant archivage</dt><dd>{{ b.statut_avant_archivage|default:"—" }}</dd></div>

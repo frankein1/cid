@@ -174,9 +174,9 @@
 
                     <ol class="text-sm space-y-1">
                         <li>✅ Accordée le {{ decision.date_decision|date:"d/m/Y" }}{% if decision.decide_par %} par {{ decision.decide_par.get_full_name|default:decision.decide_par.username }}{% endif %}</li>
-                        <li>{% if decision.date_transmission_controle %}✅ Transmise à l'UAGAF le {{ decision.date_transmission_controle|date:"d/m/Y" }}{% if decision.transmis_par %} par {{ decision.transmis_par.get_full_name|default:decision.transmis_par.username }}{% endif %}{% else %}⬜ Transmission au service de contrôle{% endif %}</li>
+                        <li>{% if decision.date_transmission_controle %}✅ Transmise {{ vocab.controle.au }} le {{ decision.date_transmission_controle|date:"d/m/Y" }}{% if decision.transmis_par %} par {{ decision.transmis_par.get_full_name|default:decision.transmis_par.username }}{% endif %}{% else %}⬜ Transmission au service de contrôle{% endif %}</li>
                         <li>{% if decision.date_demande_paiement %}✅ Paiement demandé le {{ decision.date_demande_paiement|date:"d/m/Y" }}{% if decision.reference_comptable %} – n° d'enregistrement {{ decision.reference_comptable }}{% endif %}{% else %}⬜ Demande de paiement (comptabilité){% endif %}</li>
-                        <li>{% if decision.date_delivrance %}✅ Payée le {{ decision.date_delivrance|date:"d/m/Y" }} : {{ decision.montant_delivre|floatformat:2 }} €{% else %}⬜ Paiement par la paierie{% endif %}</li>
+                        <li>{% if decision.date_delivrance %}✅ Payée le {{ decision.date_delivrance|date:"d/m/Y" }} : {{ decision.montant_delivre|floatformat:2 }} €{% else %}⬜ Paiement par {{ vocab.payeur.le }}{% endif %}</li>
                     </ol>
 
                     {% if decision.motif_renvoi and demande.statut == "ACCORDEE" %}
@@ -199,8 +199,8 @@
                     <form method="post" action="{% url 'AidFi:afase_transmettre' demande.id %}" class="space-y-2 text-sm border-t pt-3">
                         {% csrf_token %}
                         <p class="font-semibold">Envoi au service de contrôle :</p>
-                        <label class="flex items-center gap-2"><input type="radio" name="mode_envoi" value="MAIL" checked> par mail à l'UAGAF (pièces jointes de la GED)</label>
-                        <label class="flex items-center gap-2"><input type="radio" name="mode_envoi" value="IMPRIME"> imprimé (si l'UAGAF l'exige)</label>
+                        <label class="flex items-center gap-2"><input type="radio" name="mode_envoi" value="MAIL" checked> par mail {{ vocab.controle.au }} (pièces jointes de la GED)</label>
+                        <label class="flex items-center gap-2"><input type="radio" name="mode_envoi" value="IMPRIME"> imprimé (si {{ vocab.controle.le }} l'exige)</label>
                         <p class="font-semibold">Paiement à :</p>
                         <label class="flex items-center gap-2"><input type="radio" name="paiement_a" value="FAMILLE" {% if decision.paiement_a != "ORGANISME" %}checked{% endif %}> la famille (RIB de la famille)</label>
                         <label class="flex items-center gap-2"><input type="radio" name="paiement_a" value="ORGANISME" {% if decision.paiement_a == "ORGANISME" %}checked{% endif %}> un organisme (CLSH, colonie, cantine… : son RIB)</label>
@@ -209,7 +209,7 @@
                             <span>Je confirme que les pièces d'identité du bénéficiaire et des enfants ou majeurs à charge concernés sont jointes.</span></label>
                         <button type="submit" {% if pieces_manquantes %}disabled title="Dossier incomplet"{% endif %}
                                 class="w-full rounded-lg py-2 text-white {% if pieces_manquantes %}bg-gray-300 cursor-not-allowed{% else %}bg-indigo-600 hover:bg-indigo-700{% endif %}">
-                            📤 Transmettre à l'UAGAF
+                            📤 Transmettre {{ vocab.controle.au }}
                         </button>
                         {% if pieces_manquantes %}<p class="text-xs text-red-600">Transmission impossible : dossier incomplet.</p>{% endif %}
                     </form>
@@ -219,23 +219,23 @@
                     {% if vue_controle and demande.statut == "TRANSMISE_CONTROLE" %}
                     <form method="post" action="{% url 'AidFi:afase_controle_action' demande.id 'paiement-demande' %}" class="space-y-2 text-sm border-t pt-3">
                         {% csrf_token %}
-                        <p class="font-semibold">UAGAF : demande de paiement saisie dans le logiciel comptable</p>
+                        <p class="font-semibold">{{ vocab.controle }} : demande de paiement saisie dans le logiciel comptable</p>
                         <label class="block">Date <input type="date" name="date" class="w-full border rounded px-2 py-1"></label>
                         <label class="block">N° d'enregistrement comptable (facultatif) <input type="text" name="reference" class="w-full border rounded px-2 py-1"></label>
                         <button type="submit" class="w-full bg-cyan-600 text-white rounded-lg py-2 hover:bg-cyan-700">Paiement demandé</button>
                     </form>
                     <form method="post" action="{% url 'AidFi:afase_controle_action' demande.id 'renvoi' %}" class="space-y-2 text-sm border-t pt-3">
                         {% csrf_token %}
-                        <p class="font-semibold">Ou renvoyer le dossier à la MDS</p>
+                        <p class="font-semibold">Ou renvoyer le dossier {{ vocab.structure.au }}</p>
                         <textarea name="motif" rows="2" required placeholder="Motif (pièce illisible, RIB au mauvais nom…)" class="w-full border rounded px-2 py-1"></textarea>
-                        <button type="submit" class="w-full bg-orange-500 text-white rounded-lg py-2 hover:bg-orange-600">↩️ Renvoyer à la MDS</button>
+                        <button type="submit" class="w-full bg-orange-500 text-white rounded-lg py-2 hover:bg-orange-600">↩️ Renvoyer {{ vocab.structure.au }}</button>
                     </form>
                     {% endif %}
 
                     {% if vue_controle and demande.statut == "PAIEMENT_DEMANDE" %}
                     <form method="post" action="{% url 'AidFi:afase_controle_action' demande.id 'paiement-effectue' %}" class="space-y-2 text-sm border-t pt-3">
                         {% csrf_token %}
-                        <p class="font-semibold">UAGAF : paiement effectué par la paierie</p>
+                        <p class="font-semibold">{{ vocab.controle }} : paiement effectué par {{ vocab.payeur.le }}</p>
                         <label class="block">Payé le <input type="date" name="date" class="w-full border rounded px-2 py-1"></label>
                         <label class="block">Montant payé (€) <input type="text" inputmode="decimal" name="montant" placeholder="{{ decision.montant_accorde|floatformat:2 }}" class="w-full border rounded px-2 py-1"></label>
                         <p class="text-xs text-gray-500">Vide : le montant accordé. Un paiement partiel est possible.</p>

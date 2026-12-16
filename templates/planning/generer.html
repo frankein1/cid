@@ -96,9 +96,9 @@
                 <div class="bg-blue-50 border border-blue-200 rounded-md p-4">
                     <h3 class="text-sm font-medium text-blue-800 mb-2">Information</h3>
                     <ul class="list-disc pl-5 text-sm text-blue-700 space-y-1">
-                        <li>Les créneaux seront générés pour votre MDS actuelle</li>
+                        <li>Les créneaux seront générés pour votre {{ vocab.structure }} {{ vocab.structure|genre:"actuelle,actuel" }}</li>
                         <li>Seuls les jours où la salle est disponible seront utilisés</li>
-                        <li>Les agents actifs de votre MDS seront assignés</li>
+                        <li>Les agents actifs de votre {{ vocab.structure }} seront assignés</li>
                         <li>Les créneaux existants ne seront pas écrasés</li>
                     </ul>
                 </div>

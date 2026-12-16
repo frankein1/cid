@@ -17,7 +17,7 @@
     <form method="get" class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 flex flex-wrap gap-3 items-end text-sm" id="filtres">
         <div><label class="block text-xs font-semibold text-gray-600 mb-1">Du</label><input type="date" name="debut" value="{{ debut|date:'Y-m-d' }}" class="px-3 py-2 border border-gray-300 rounded-lg"></div>
         <div><label class="block text-xs font-semibold text-gray-600 mb-1">Au</label><input type="date" name="fin" value="{{ fin|date:'Y-m-d' }}" class="px-3 py-2 border border-gray-300 rounded-lg"></div>
-        {% if mds_liste|length > 1 %}<div><label class="block text-xs font-semibold text-gray-600 mb-1">MDS</label><select name="mds" class="px-3 py-2 border border-gray-300 rounded-lg"><option value="">Toutes</option>{% for m in mds_liste %}<option value="{{ m.pk }}"{% if m.pk == mds_choisie %} selected{% endif %}>{{ m.nom }}</option>{% endfor %}</select></div>{% endif %}
+        {% if mds_liste|length > 1 %}<div><label class="block text-xs font-semibold text-gray-600 mb-1">{{ vocab.structure }}</label><select name="mds" class="px-3 py-2 border border-gray-300 rounded-lg"><option value="">Toutes</option>{% for m in mds_liste %}<option value="{{ m.pk }}"{% if m.pk == mds_choisie %} selected{% endif %}>{{ m.nom }}</option>{% endfor %}</select></div>{% endif %}
         <button class="px-4 py-2 rounded-lg bg-blue-700 text-white font-semibold hover:bg-blue-800">Afficher</button>
     </form>
 
@@ -41,8 +41,8 @@
 
     {% if s.par_mds %}
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-x-auto" id="par-mds">
-        <h2 class="font-semibold text-gray-800 px-5 pt-4">Par MDS (aujourd'hui)</h2>
-        <table class="min-w-full text-sm mt-2"><thead class="bg-gray-50 text-xs uppercase text-gray-500"><tr><th class="px-5 py-2 text-left">MDS</th><th class="px-3 py-2 text-right">File active</th><th class="px-3 py-2 text-right">Contrat en vigueur</th><th class="px-3 py-2 text-right">Contractualisation</th><th class="px-3 py-2 text-right">À renouveler</th><th class="px-3 py-2 text-right">Échus</th></tr></thead>
+        <h2 class="font-semibold text-gray-800 px-5 pt-4">Par {{ vocab.structure }} (aujourd'hui)</h2>
+        <table class="min-w-full text-sm mt-2"><thead class="bg-gray-50 text-xs uppercase text-gray-500"><tr><th class="px-5 py-2 text-left">{{ vocab.structure }}</th><th class="px-3 py-2 text-right">File active</th><th class="px-3 py-2 text-right">Contrat en vigueur</th><th class="px-3 py-2 text-right">Contractualisation</th><th class="px-3 py-2 text-right">À renouveler</th><th class="px-3 py-2 text-right">Échus</th></tr></thead>
             <tbody class="divide-y divide-gray-100">{% for m in s.par_mds %}<tr><td class="px-5 py-2">{{ m.mds }}</td><td class="px-3 py-2 text-right">{{ m.file_active }}</td><td class="px-3 py-2 text-right">{{ m.en_vigueur }}</td><td class="px-3 py-2 text-right font-semibold">{{ m.taux }} %</td><td class="px-3 py-2 text-right">{{ m.renouveler }}</td><td class="px-3 py-2 text-right">{{ m.echus }}</td></tr>{% endfor %}</tbody></table>
     </div>
     {% endif %}

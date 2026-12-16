@@ -12,7 +12,7 @@
 <div class="container mx-auto px-4 py-8">
     <h1 class="text-2xl font-bold mb-2">Mes jours de permanence</h1>
     <p class="text-gray-600 mb-6">
-        Définissez vos créneaux de permanence pour la MDS <strong>{{ mds.nom }}</strong>
+        Définissez vos créneaux de permanence pour {{ vocab.structure.le }} <strong>{{ mds.nom }}</strong>
     </p>
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
@@ -51,7 +51,7 @@
                                 <select class="type-lieu-select w-full text-sm border-gray-300 rounded-md"
                                         data-jour="{{ item.jour_num }}"
                                         data-type="MATIN">
-                                    <option value="MDS" {% if item.type_lieu_matin == 'MDS' %}selected{% endif %}>🏢 En MDS (salle aléatoire)</option>
+                                    <option value="MDS" {% if item.type_lieu_matin == 'MDS' %}selected{% endif %}>🏢 En {{ vocab.structure }} (salle aléatoire)</option>
                                     <option value="EXTERNE" {% if item.type_lieu_matin == 'EXTERNE' %}selected{% endif %}>📍 Lieu externe</option>
                                 </select>
                             </div>
@@ -88,7 +88,7 @@
                                 <select class="type-lieu-select w-full text-sm border-gray-300 rounded-md"
                                         data-jour="{{ item.jour_num }}"
                                         data-type="APRES_MIDI">
-                                    <option value="MDS" {% if item.type_lieu_aprem == 'MDS' %}selected{% endif %}>🏢 En MDS (salle aléatoire)</option>
+                                    <option value="MDS" {% if item.type_lieu_aprem == 'MDS' %}selected{% endif %}>🏢 En {{ vocab.structure }} (salle aléatoire)</option>
                                     <option value="EXTERNE" {% if item.type_lieu_aprem == 'EXTERNE' %}selected{% endif %}>📍 Lieu externe</option>
                                 </select>
                             </div>
@@ -113,7 +113,7 @@
     <div class="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
         <h3 class="font-semibold text-blue-800 mb-2">📌 Informations</h3>
         <ul class="text-sm text-blue-700 space-y-1">
-            <li>• <strong>En MDS</strong> : le cadre choisira aléatoirement une salle disponible lors de la génération du planning.</li>
+            <li>• <strong>En {{ vocab.structure }}</strong> : le cadre choisira aléatoirement une salle disponible lors de la génération du planning.</li>
             <li>• <strong>Lieu externe</strong> : vous pouvez préciser le nom du lieu (CCAS, école, etc.). Aucune salle ne sera attribuée.</li>
             <li>• Les modifications sont <strong>automatiquement sauvegardées</strong> (checkbox, type de lieu, nom du lieu).</li>
         </ul>

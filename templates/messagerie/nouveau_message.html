@@ -61,7 +61,7 @@
                         <i class="fas fa-user-check text-green-600 mr-2"></i>
                         <strong>{{ beneficiaire.nom|upper }} {{ beneficiaire.prenom }}</strong>
                         — né(e) le {{ beneficiaire.date_naissance|date:"d/m/Y" }}, {{ beneficiaire.ville|default:"ville non renseignée" }}
-                        <span class="text-xs text-gray-500">(MDS {{ beneficiaire.mds.nom|default:"—" }})</span>
+                        <span class="text-xs text-gray-500">({{ vocab.structure }} {{ beneficiaire.mds.nom|default:"—" }})</span>
                     </div>
                 </div>
                 {% endif %}

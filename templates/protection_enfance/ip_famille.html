@@ -5,7 +5,7 @@
 <div class="max-w-6xl mx-auto px-4 py-8">
     <a href="{% url 'protection_enfance:ip_detail' ip.numero %}" class="text-sm text-blue-600 hover:underline"><i class="fas fa-arrow-left mr-1"></i>IP {{ ip.numero }}</a>
     <h1 class="text-2xl font-bold text-gray-800 mt-3 mb-1"><i class="fas fa-people-roof text-red-600 mr-2"></i>Composition familiale</h1>
-    <p class="text-sm text-gray-500 mb-6">Parents séparés, autre MDS, autre département : chaque adulte a son adresse et reçoit ses propres courriers.
+    <p class="text-sm text-gray-500 mb-6">Parents séparés, autre {{ vocab.structure }}, autre département : chaque adulte a son adresse et reçoit ses propres courriers.
         Sont convoqués d'office les titulaires de l'autorité parentale et l'adulte qui héberge les enfants (décochable au cas par cas).</p>
 
     <form method="post" class="space-y-6">

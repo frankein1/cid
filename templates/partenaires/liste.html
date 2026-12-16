@@ -8,7 +8,7 @@
     <div class="flex flex-wrap justify-between items-end gap-3 mb-6">
         <div>
             <h1 class="text-2xl font-bold text-gray-900"><i class="fas fa-address-book text-blue-600 mr-2"></i>Annuaire des partenaires</h1>
-            <p class="text-sm text-gray-500">Commun à toutes les MDS. Chacun peut ajouter un partenaire ; l'auteur de la fiche et les cadres la modifient.</p>
+            <p class="text-sm text-gray-500">Commun à {{ vocab.structure|genre:"toutes,tous" }} les {{ vocab.structure }}. Chacun peut ajouter un partenaire ; l'auteur de la fiche et les cadres la modifient.</p>
         </div>
         <div class="flex gap-2">
         <a href="{% url 'connecteurs:inclusion_recherche' %}" class="px-4 py-2 border border-teal-600 text-teal-700 rounded-md hover:bg-teal-50 text-sm">

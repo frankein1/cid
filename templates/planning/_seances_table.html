@@ -3,7 +3,7 @@
   <table class="min-w-full text-sm">
     <thead class="bg-gray-50 text-gray-600"><tr>
       <th class="px-3 py-2 text-left">Date</th><th class="px-3 py-2 text-left">Atelier</th><th class="px-3 py-2 text-left">Lieu</th>
-      <th class="px-3 py-2 text-left">MDS</th><th class="px-3 py-2 text-center">Inscrits</th><th class="px-3 py-2 text-center">Attente</th></tr></thead>
+      <th class="px-3 py-2 text-left">{{ vocab.structure }}</th><th class="px-3 py-2 text-center">Inscrits</th><th class="px-3 py-2 text-center">Attente</th></tr></thead>
     <tbody class="divide-y divide-gray-100">
     {% for s in seances %}
       <tr class="hover:bg-orange-50 {% if s.statut == 'ANNULEE' %}text-gray-400 line-through{% endif %}">

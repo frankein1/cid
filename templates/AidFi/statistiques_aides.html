@@ -10,7 +10,7 @@
     <div class="flex flex-wrap justify-between items-end gap-3">
         <div>
             <h1 class="text-2xl font-bold text-gray-900">💶 Aides financières – {{ annee }}</h1>
-            <p class="text-sm text-gray-500">{{ mds.nom }} · {% if agent %}demandes de {{ agent.get_full_name|default:agent.username }}{% else %}toute la MDS{% endif %} · mois par mois, avec cumuls</p>
+            <p class="text-sm text-gray-500">{{ mds.nom }} · {% if agent %}demandes de {{ agent.get_full_name|default:agent.username }}{% else %}{{ vocab.structure.tout_le }}{% endif %} · mois par mois, avec cumuls</p>
         </div>
         <div class="flex flex-wrap gap-2 items-end">
             <form method="get" class="flex flex-wrap gap-2 items-end">
@@ -18,7 +18,7 @@
                     {% for a in annees %}<option value="{{ a }}" {% if a == annee %}selected{% endif %}>{{ a }}</option>{% endfor %}
                 </select>
                 <select name="agent" class="px-3 py-2 border border-gray-300 rounded-md text-sm">
-                    <option value="">Toute la MDS</option>
+                    <option value="">{{ vocab.structure.Tout_le }}</option>
                     {% for a in agents %}<option value="{{ a.pk }}" {% if agent and agent.pk == a.pk %}selected{% endif %}>{{ a.get_full_name|default:a.username }}</option>{% endfor %}
                 </select>
                 <button type="submit" class="px-4 py-2 bg-slate-700 text-white rounded-md text-sm">Afficher</button>
@@ -156,7 +156,7 @@
 
     <p class="text-xs text-gray-500">
         Chaque montant est rangé au mois où il s'est produit : la demande au mois de dépôt, l'accord au mois de la décision,
-        la délivrance au mois de délivrance (AFASE : paiement enregistré par l'UAGAF ; CAP : remise des chèques ;
+        la délivrance au mois de délivrance (AFASE : paiement enregistré par {{ vocab.controle.le }} ; CAP : remise des chèques ;
         régie : versement). Les brouillons ne comptent pas. Filtre agent : demandes déposées par l'agent.
     </p>
 </div>

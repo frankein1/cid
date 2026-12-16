@@ -24,7 +24,7 @@
           <b>Dette : {% if d.dette is not None %}{{ d.dette|floatformat:2 }} €{% else %}—{% endif %}</b>{% if d.dette_au %} au {{ d.dette_au|date:"d/m/Y" }}{% endif %}</div>
         <div><div class="text-xs text-gray-500">CAF</div>Allocataire {{ d.numero_allocataire|default:"—" }}{% if d.observation_caf %} – {{ d.get_observation_caf_display }}{% endif %}{% if d.retour_le %} (retour le {{ d.retour_le|date:"d/m/Y" }}){% endif %}{% if d.association %} – association{% endif %}{% if d.ccas %} – CCAS{% endif %}</div>
         <div><div class="text-xs text-gray-500">Origine</div>{{ d.get_origine_display }}, reçu le {{ d.date_reception|date:"d/m/Y" }}</div>
-        {% if d.observations %}<div class="md:col-span-2"><div class="text-xs text-gray-500">Observations du Service Logement</div>{{ d.observations|linebreaksbr }}</div>{% endif %}
+        {% if d.observations %}<div class="md:col-span-2"><div class="text-xs text-gray-500">Observations {{ vocab.service_logement.du }}</div>{{ d.observations|linebreaksbr }}</div>{% endif %}
       </div>
 
       <div class="bg-white rounded-xl border p-5 text-sm" id="expulsion-decision">
@@ -77,7 +77,7 @@
             <label class="block">Date<input type="date" name="date" class="w-full border rounded px-2 py-1"></label>
             <label class="block">Heure<input type="text" inputmode="numeric" placeholder="HH:MM" pattern="([01]\d|2[0-3]):[0-5]\d" maxlength="5" autocomplete="off" name="heure" class="w-full border rounded px-2 py-1"></label>
             <label class="block">Reçu par<select name="agent" class="w-full border rounded px-2 py-1">{% for r in referents %}<option value="{{ r.pk }}" {% if r.pk == d.referent_id or not d.referent_id and r.pk == user.pk %}selected{% endif %}>{{ r.get_full_name|default:r.username }}</option>{% endfor %}</select></label>
-            <label class="block">Lieu (si pas à la MDS)<input name="lieu" class="w-full border rounded px-2 py-1"></label>
+            <label class="block">Lieu (si pas {{ vocab.structure.au }})<input name="lieu" class="w-full border rounded px-2 py-1"></label>
             <button class="px-3 py-1.5 bg-blue-600 text-white rounded"><i class="fas fa-envelope mr-1"></i>{% if convocations %}2e et dernière convocation{% else %}Convoquer{% endif %}</button>
           </form>
           <p class="text-xs text-gray-500 mt-1">Le rendez-vous est posé dans l'agenda de l'agent ; le courrier (texte modifiable en administration) s'ouvre pour l'impression.</p>{% endif %}
@@ -154,10 +154,10 @@
 
       <div class="bg-white rounded-xl border p-5 space-y-3" id="expulsion-suivi">
         <h2 class="font-bold text-gray-800">Suivi</h2>
-        <div><div class="text-xs text-gray-500">MDS</div>{{ d.mds.nom|default:"<span class='text-red-700'>à affecter</span>" }}</div>
+        <div><div class="text-xs text-gray-500">{{ vocab.structure }}</div>{{ d.mds.nom|default:"<span class='text-red-700'>à affecter</span>" }}</div>
         {% if peut_affecter and d.statut == 'EN_COURS' %}
         <form method="post" action="{% url 'logement:expulsion_action' d.pk %}" class="flex gap-2">{% csrf_token %}
-          <select name="mds" class="border rounded px-2 py-1 flex-1">{% if not d.mds and not mds_secteur %}<option value="">Choisir la MDS…</option>{% endif %}{% for m in mds_liste %}<option value="{{ m.pk }}" {% if m.pk == d.mds_id or m in mds_secteur|slice:":1" and not d.mds %}selected{% endif %}>{{ m.nom }}{% if m in mds_secteur %} (secteur){% endif %}</option>{% endfor %}</select>
+          <select name="mds" class="border rounded px-2 py-1 flex-1">{% if not d.mds and not mds_secteur %}<option value="">Choisir {{ vocab.structure.le }}…</option>{% endif %}{% for m in mds_liste %}<option value="{{ m.pk }}" {% if m.pk == d.mds_id or m in mds_secteur|slice:":1" and not d.mds %}selected{% endif %}>{{ m.nom }}{% if m in mds_secteur %} (secteur){% endif %}</option>{% endfor %}</select>
           <button name="action" value="affecter" class="px-3 py-1 bg-gray-800 text-white rounded">{% if d.mds %}Réaffecter{% else %}Affecter{% endif %}</button></form>
         {% if mds_secteur %}<p class="text-xs text-blue-800" id="expulsion-secteur"><i class="fas fa-map-pin mr-1"></i>D'après l'adresse ({{ d.code_postal }} {{ d.ville }}), le secteur est celui de {% for m in mds_secteur %}{{ m.nom }}{% if not forloop.last %} ou {% endif %}{% endfor %}. À vous de confirmer.</p>{% endif %}{% endif %}
         <div><div class="text-xs text-gray-500">Référent social</div>{{ d.referent.get_full_name|default:"à désigner" }}</div>
@@ -189,7 +189,7 @@
               <span><b>{{ b.nom|upper }} {{ b.prenom }}</b>{% if b.proche %} <span class="text-xs px-1 rounded bg-amber-100 text-amber-800">orthographe proche</span>{% endif %}{% if b.nom_naissance %} (né{% if b.civilite == 'MME' %}e{% endif %} {{ b.nom_naissance|upper }}){% endif %}
                 <span class="block text-xs text-gray-500">{{ b.date_naissance|date:"d/m/Y" }}{% if b.lieu_naissance %}, {{ b.lieu_naissance }}{% endif %} – {{ b.code_interne }} – {{ b.mds.nom|default:"sans MDS" }}</span></span>
               {% if u.possible %}<form method="post" action="{% url 'logement:expulsion_action' d.pk %}">{% csrf_token %}<input type="hidden" name="beneficiaire" value="{{ b.pk }}"><button name="action" value="rattacher" class="text-xs px-2 py-1 bg-blue-600 text-white rounded">Rattacher</button></form>
-              {% else %}<span class="text-xs text-gray-500">autre MDS : le Service Logement réaffecte</span>{% endif %}</li>
+              {% else %}<span class="text-xs text-gray-500">autre {{ vocab.structure }} : {{ vocab.service_logement.le }} réaffecte</span>{% endif %}</li>
               {% endwith %}{% empty %}<li class="text-gray-400 text-xs">Aucune proposition : cherchez par code usager ou n° CAF, ou deux éléments parmi nom, prénom, date de naissance, adresse.</li>{% endfor %}</ul>
           {% else %}<span class="text-gray-400">non rattaché</span>{% endif %}
         </div>

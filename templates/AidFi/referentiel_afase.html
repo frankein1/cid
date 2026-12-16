@@ -25,7 +25,7 @@
     <section class="bg-white rounded-xl border p-5">
         <h2 class="font-bold text-gray-800 mb-3">Paramètres</h2>
         <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-sm">
-            <dt class="text-gray-500">Contrôle UAGAF renforcé au-delà de</dt><dd>{% if parametres.seuil_montant_controle is not None %}{{ parametres.seuil_montant_controle }} €{% else %}–{% endif %}</dd>
+            <dt class="text-gray-500">Contrôle {{ vocab.controle }} renforcé au-delà de</dt><dd>{% if parametres.seuil_montant_controle is not None %}{{ parametres.seuil_montant_controle }} €{% else %}–{% endif %}</dd>
             <dt class="text-gray-500">… ou à partir de (AFASE accordées sur 12 mois)</dt><dd>{{ parametres.seuil_nb_aides_12_mois|default:"–" }}</dd>
             <dt class="text-gray-500">Soutien alimentaire : accord possible si reste à vivre inférieur à</dt><dd>{% if parametres.rav_seuil_accord is not None %}{{ parametres.rav_seuil_accord }} €{% else %}–{% endif %}</dd>
             <dt class="text-gray-500">… soutien à la parentalité seulement au-dessus de</dt><dd>{% if parametres.rav_seuil_parentalite is not None %}{{ parametres.rav_seuil_parentalite }} €{% else %}–{% endif %}</dd>

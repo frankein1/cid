@@ -28,6 +28,7 @@ from reportlab.platypus import KeepTogether, Paragraph, SimpleDocTemplate, Space
 
 from AidFi.services.afase_pdf import draw_page_template, get_styles_cid
 from insertion.models import ContratInsertion, ParametresRSA
+from core.vocabulaire import vocab
 
 GRIS = colors.HexColor("#f1f5f9")
 BORD = colors.HexColor("#cbd5e1")
@@ -108,7 +109,7 @@ def contrat_pdf(c: ContratInsertion):
             ("Nom, prénom", f"{c.conjoint.nom.upper()} {c.conjoint.prenom}" if c.conjoint_id else "—"),
             ("Situation", c.conjoint_situation), ("Opérateur", c.conjoint_operateur), ("Référent", c.conjoint_referent),
         ], st)
-    el += _rubrique("Le référent", [("Nom", _nom(c.referent)), ("MDS", c.mds.nom if c.mds else "—"),
+    el += _rubrique("Le référent", [("Nom", _nom(c.referent)), (vocab().structure.mot, c.mds.nom if c.mds else "—"),
                                     ("Pôle insertion", c.pole.nom if c.pole else "—")], st)
     el += _rubrique("Diagnostic", [
         ("France Travail", ("inscrit(e)" + (f", identifiant {c.identifiant_france_travail}"

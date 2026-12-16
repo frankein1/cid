@@ -32,6 +32,7 @@ from protection_enfance.models.m_evaluation import ActionIP
 
 
 from mds.fonctions import fonction_de, nom_et_fonction
+from core.vocabulaire import vocab
 
 def _nom(u):
     return (u.get_full_name() or u.username) if u else "-"
@@ -173,8 +174,8 @@ def _courrier_ancien_pdf(action: ActionIP):
     el.append(Spacer(1, 0.5 * cm))
 
     rdv = (f"le <b>{_date(action.date_rdv_propose, heure=True)}</b>" if action.date_rdv_propose
-           else "à une date à convenir en appelant la MDS")
-    adresse = f"{escape(ip.mds.nom)}, {_txt(ip.mds.adresse)}, {escape(ip.mds.code_postal)} {escape(ip.mds.ville)}" if ip.mds else "la MDS"
+           else f"à une date à convenir en appelant {vocab().structure.le}")
+    adresse = f"{escape(ip.mds.nom)}, {_txt(ip.mds.adresse)}, {escape(ip.mds.code_postal)} {escape(ip.mds.ville)}" if ip.mds else vocab().structure.le
     if not lrar:
         corps = [
             "Madame, Monsieur,",
@@ -221,7 +222,7 @@ def rapport_pdf(ip):
     st = get_styles_cid()
     el = [
         Paragraph("RAPPORT D'ÉVALUATION D'INFORMATION PRÉOCCUPANTE", st["TitreOfficiel"]),
-        Paragraph(f"<b>Référence :</b> {ip.numero} &nbsp;&nbsp; <b>MDS :</b> {escape(str(ip.mds or '-'))}", st["Normal"]),
+        Paragraph(f"<b>Référence :</b> {ip.numero} &nbsp;&nbsp; <b>{escape(str(vocab().structure))} :</b> {escape(str(ip.mds or '-'))}", st["Normal"]),
         Paragraph(f"<b>Famille :</b> {escape(ip.libelle_famille)}", st["Normal"]),
         Paragraph(f"<b>Enfant(s) :</b> {escape(_enfants(ip))}", st["Normal"]),
         Paragraph(f"<b>Origine de l'IP :</b> {escape(ip.get_origine_display())} – déclarant non mentionné "
@@ -279,7 +280,7 @@ def rapport_pdf(ip):
     if rapport.avis_pief:
         avis = rapport.get_avis_pief_display() + (f"\n{rapport.commentaire_pief}" if rapport.commentaire_pief else "")
     vis = Table([
-        ["Le cadre de la MDS", "L'assistant(e) social(e)", "L'inspecteur enfance famille"],
+        [f"Le cadre {vocab().structure.du}", "L'assistant(e) social(e)", "L'inspecteur enfance famille"],
         [Paragraph(_txt(f"{nom_et_fonction(rapport.visa_cadre_par, ip.mds, chr(10))}\n{_date(rapport.date_visa_cadre)}"),
                    st["Normal"]) if rapport.visa_cadre_par else "",
          f"{_nom(rapport.visa_as_par)}\n{_date(rapport.date_visa_as)}" if rapport.visa_as_par else "",
@@ -329,7 +330,7 @@ def saisine_pdf(s):
     if hasattr(ip, 'rapport') and ip.rapport.date_soumission:
         el += [Spacer(1, 0.3 * cm), Paragraph("Le rapport d'évaluation est joint.", st["Normal"])]
     fonction_cadre = fonction_de(s.cadre, ip.mds) if s.cadre else ""
-    sig = Table([["Le cadre de la MDS", "L'inspecteur enfance famille"],
+    sig = Table([[f"Le cadre {vocab().structure.du}", "L'inspecteur enfance famille"],
                  [Paragraph(_txt(f"{_nom(s.cadre)}\n{fonction_cadre}"), st["Normal"]) if s.cadre else "", ""],
                  ["\n\n\n", ""]], colWidths=[8.5 * cm] * 2)
     sig.setStyle(TableStyle([('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold')]))

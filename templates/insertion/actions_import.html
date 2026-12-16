@@ -13,7 +13,7 @@
             <li>Remplissez-le dans un tableur, une action par ligne, puis enregistrez-le au format CSV (séparateur point-virgule).</li>
             <li>Déposez-le ci-dessous : CID affiche ce qu'il va créer ou modifier, et les lignes en erreur, <b>avant</b> d'enregistrer.</li>
         </ol>
-        <p>Une ligne dont le code existe déjà (dans la même MDS, pour une action locale) <b>met à jour</b> l'action ; rien n'est jamais supprimé (passer « actif » à non pour retirer une action).</p>
+        <p>Une ligne dont le code existe déjà (dans {{ vocab.structure|genre:"la même,le même" }} {{ vocab.structure }}, pour une action locale) <b>met à jour</b> l'action ; rien n'est jamais supprimé (passer « actif » à non pour retirer une action).</p>
         <details class="text-xs text-gray-600"><summary class="cursor-pointer">Codes à utiliser</summary>
             <p class="mt-2"><b>Types :</b> {% for t in types %}<code>{{ t.code }}</code> ({{ t.libelle }}){% if not forloop.last %}, {% endif %}{% endfor %}</p>
             <p class="mt-1"><b>Pôles :</b> {% for p in poles %}<code>{{ p.code }}</code> ({{ p.nom }}){% if not forloop.last %}, {% endif %}{% empty %}aucun pôle enregistré{% endfor %}</p>

@@ -3,7 +3,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>CID - Fiche MDS {{ mds.code_mds }}</title>
+    <title>CID - Fiche {{ vocab.structure }} {{ mds.code_mds }}</title>
     <style>
         @page {
             size: A4;
@@ -140,7 +140,7 @@
                 <div style="font-size: 10pt; color: #718096;">{{ identite.direction }}</div>
             </td>
             <td class="header-title">
-                <h1>Fiche MDS</h1>
+                <h1>Fiche {{ vocab.structure }}</h1>
                 <div style="color: #718096;">{{ mds.nom }} ({{ mds.code_mds }})</div>
             </td>
         </tr>

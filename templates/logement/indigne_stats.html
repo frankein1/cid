@@ -61,7 +61,7 @@
 
   {% if s.par_mds %}
   <section class="bg-white border rounded-lg p-4 mt-6">
-    <h2 class="font-semibold mb-2">Par MDS</h2>
+    <h2 class="font-semibold mb-2">Par {{ vocab.structure }}</h2>
     <table class="w-full text-sm">{% for nom, n in s.par_mds %}<tr class="border-t"><td class="py-1">{{ nom }}</td><td class="py-1 text-right">{{ n }}</td></tr>{% endfor %}</table>
   </section>
   {% endif %}

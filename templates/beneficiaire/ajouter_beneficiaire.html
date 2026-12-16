@@ -116,11 +116,11 @@
                     <h3 class="text-lg font-medium text-gray-900 mb-4">Rattachement territorial</h3>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
-                            <label for="{{ form.mds.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">MDS de rattachement</label>
+                            <label for="{{ form.mds.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">{{ vocab.structure }} de rattachement</label>
                             {{ form.mds }}
                         </div>
                         <div>
-                            <label for="{{ form.referent_mds.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">Référent MDS</label>
+                            <label for="{{ form.referent_mds.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">Référent {{ vocab.structure }}</label>
                             {{ form.referent_mds }}
                         </div>
                     </div>

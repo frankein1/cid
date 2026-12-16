@@ -12,13 +12,13 @@
       <h2 class="md:col-span-3 font-bold text-gray-800">Dossier</h2>
       <label class="block">Origine{{ form.origine }}</label>
       <label class="block">Reçu le{{ form.date_reception }}</label>
-      <label class="block">MDS chargée du suivi{{ form.mds }}{{ form.mds.errors }}</label>
+      <label class="block">{{ vocab.structure }} {{ vocab.structure|genre:"chargée,chargé" }} du suivi{{ form.mds }}{{ form.mds.errors }}</label>
     </section>
     <section class="bg-white rounded-xl border p-5 grid md:grid-cols-3 gap-4 text-sm" id="bloc-locataire">
       <h2 class="md:col-span-3 font-bold text-gray-800">Locataire</h2>
       <div class="md:col-span-3 p-3 rounded-lg bg-blue-50 border border-blue-100 grid md:grid-cols-3 gap-3 items-end" id="bloc-code-usager">
         <label class="block">Code usager CID{{ form.code_usager }}{{ form.code_usager.errors }}</label>
-        <p class="md:col-span-2 text-xs text-blue-900"><i class="fas fa-circle-info mr-1"></i>Cherchez d'abord l'usager dans l'<a href="{% url 'beneficiaire:annuaire' %}" target="_blank" class="underline">annuaire des usagers</a>. Avec son code (ou le n° allocataire s'il est connu de CID), le dossier est rattaché à l'usager et à sa MDS : nom et prénom peuvent rester vides.</p>
+        <p class="md:col-span-2 text-xs text-blue-900"><i class="fas fa-circle-info mr-1"></i>Cherchez d'abord l'usager dans l'<a href="{% url 'beneficiaire:annuaire' %}" target="_blank" class="underline">annuaire des usagers</a>. Avec son code (ou le n° allocataire s'il est connu de CID), le dossier est rattaché à l'usager et à {{ vocab.structure|genre:"sa,son" }} {{ vocab.structure }} : nom et prénom peuvent rester vides.</p>
       </div>
       <label class="block">Nom{{ form.nom }}{{ form.nom.errors }}</label>
       <label class="block">Prénom{{ form.prenom }}</label>
@@ -67,7 +67,7 @@
       {% endfor %}
     </details>
     <section class="bg-white rounded-xl border p-5 text-sm">
-      <label class="block">Observations du Service Logement{{ form.observations }}</label>
+      <label class="block">Observations {{ vocab.service_logement.du }}{{ form.observations }}</label>
     </section>
     <div class="flex justify-end gap-3">
       <button class="px-5 py-2 bg-red-600 text-white rounded-lg font-semibold"><i class="fas fa-save mr-1"></i>Enregistrer</button>

@@ -12,7 +12,7 @@
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
                 <nav class="flex mb-2 text-sm text-gray-500" aria-label="Breadcrumb">
-                    <a href="{% url 'mds:liste_mds' %}" class="hover:text-purple-600 transition">Toutes les MDS</a>
+                    <a href="{% url 'mds:liste_mds' %}" class="hover:text-purple-600 transition">{{ vocab.structure|genre:"Toutes,Tous" }} les {{ vocab.structure }}</a>
                     <i class="fas fa-chevron-right mx-2 text-[10px] mt-1"></i>
                     <span class="text-gray-900 font-medium">{{ mds.code_mds }}</span>
                 </nav>
@@ -211,7 +211,7 @@
                             <div class="h-20 w-20 bg-gray-50 rounded-full flex items-center justify-center mb-4">
                                 <i class="fas fa-user-slash text-3xl text-gray-200"></i>
                             </div>
-                            <p class="text-gray-500 font-medium">Aucun agent n'est actuellement rattaché à cette MDS.</p>
+                            <p class="text-gray-500 font-medium">Aucun agent n'est actuellement rattaché à {{ vocab.structure.ce }}.</p>
                             <a href="{% url 'mds:ajouter_utilisateur_mds' mds.id %}" class="mt-4 text-sm text-blue-600 font-bold hover:underline">
                                 <i class="fas fa-plus mr-1"></i> Ajouter un premier agent
                             </a>

@@ -41,11 +41,11 @@
     <!-- ACTIONS DE L'ÉTAPE EN COURS -->
     {% if peut_modifier_crip or est_crip and ip.statut == 'RECUE' %}
     <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 flex flex-wrap gap-3 items-center">
-        <span class="text-sm text-amber-900 flex-1">{% if ip.statut == 'RECUE' %}IP enregistrée par la CRIP, pas encore transmise.{% else %}Transmise à la MDS : la CRIP peut encore corriger la saisie jusqu'à la désignation du binôme.{% endif %}</span>
+        <span class="text-sm text-amber-900 flex-1">{% if ip.statut == 'RECUE' %}IP enregistrée par la CRIP, pas encore transmise.{% else %}Transmise {{ vocab.structure.au }} : la CRIP peut encore corriger la saisie jusqu'à la désignation du binôme.{% endif %}</span>
         {% if peut_modifier_crip %}<a href="{% url 'protection_enfance:ip_modifier' ip.numero %}" class="px-4 py-2 rounded-lg border border-amber-400 text-sm">Modifier</a>{% endif %}
         {% if ip.statut == 'RECUE' %}
         <form method="post" action="{% url 'protection_enfance:ip_transmettre' ip.numero %}">{% csrf_token %}
-            <button class="px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-semibold">Transmettre à la MDS</button></form>
+            <button class="px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-semibold">Transmettre {{ vocab.structure.au }}</button></form>
         {% endif %}
     </div>
     {% endif %}
