@@ -104,6 +104,8 @@ class Vocabulaire:
     payeur: Terme
     service_logement: Terme
     reglement: Terme
+    collectivite: Terme = Terme("Département", False)
+    decideur: Terme = Terme("Président du Conseil départemental", False)
 
 
 DEFAUT = Vocabulaire(
@@ -131,6 +133,8 @@ def _lire():
         payeur=Terme(f.payeur or DEFAUT.payeur.mot, f.payeur_feminin),
         service_logement=Terme(f.service_logement or DEFAUT.service_logement.mot, f.service_logement_feminin),
         reglement=Terme(f.reglement or DEFAUT.reglement.mot, False),
+        collectivite=Terme(f.collectivite or DEFAUT.collectivite.mot, f.collectivite_feminin),
+        decideur=Terme(f.decideur or DEFAUT.decideur.mot, f.decideur_feminin),
     )
 
 

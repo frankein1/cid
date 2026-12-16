@@ -120,7 +120,7 @@
     </div>
   </section>
   <section class="bg-white rounded-xl border p-5">
-    <label class="text-sm font-semibold"><input type="checkbox" name="instruction_administrative" {% if demande.instruction_administrative %}checked{% endif %}> Instruite par un agent administratif (facture de moins de {{ seuil_administratif }} €, sans avis d'un travailleur social)</label>
+    {% if seuil_administratif is not None %}<label class="text-sm font-semibold"><input type="checkbox" name="instruction_administrative" {% if demande.instruction_administrative %}checked{% endif %}> Instruite par un agent administratif (facture de moins de {{ seuil_administratif|floatformat:0 }} €, sans avis d'un travailleur social)</label>{% else %}<p class="text-sm text-gray-600">Le règlement de ce {{ nom_fonds }} demande l'avis d'un travailleur social pour toute facture.</p>{% endif %}
     <label class="block text-sm mt-2">Commentaire de l'agent administratif (si besoin)<textarea name="commentaire_administratif" rows="3" class="{{ inp }}">{{ dn.commentaire_administratif }}</textarea></label>
   </section>
   {% else %}

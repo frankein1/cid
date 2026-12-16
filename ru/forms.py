@@ -11,6 +11,8 @@
 
 # ru/forms.py
 from django import forms
+
+from core.vocabulaire import vocab
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.utils import timezone
@@ -57,7 +59,7 @@ class DemandeRUForm(forms.ModelForm):
         self.user = user
         self.gestionnaire_sas = user.is_superuser or user.a_la_capacite("ru_gerer_sas")
         if not self.gestionnaire_sas:
-            self.fields["circuit"].choices = [(DemandeRelationUsager.Circuit.MDS, "Évaluation par ma MDS")]
+            self.fields["circuit"].choices = [(DemandeRelationUsager.Circuit.MDS, f"Évaluation par {'ma' if vocab().structure.feminin else 'mon'} {vocab().structure.mot}")]
             self.fields["circuit"].initial = DemandeRelationUsager.Circuit.MDS
             self.fields["mds"].queryset = MDS.objects.filter(
                 id__in=UserMDSProfile.objects.filter(user=user, actif=True).values_list("mds_id", flat=True)
