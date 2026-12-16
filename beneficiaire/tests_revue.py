@@ -29,8 +29,8 @@ class RevueTests(TestCase):
     def setUp(self):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        self.m1 = MDS.objects.create(code_mds="TR1", nom="MDS UN", adresse="1 rue A", code_postal="13110", ville="Port-de-Bouc")
-        self.m2 = MDS.objects.create(code_mds="TR2", nom="MDS DEUX", adresse="1 rue B", code_postal="13500", ville="Martigues")
+        self.m1 = MDS.objects.create(code_mds="TR1", nom="MDS UN", adresse="1 rue A", code_postal="13815", ville="Bourg-Littoral")
+        self.m2 = MDS.objects.create(code_mds="TR2", nom="MDS DEUX", adresse="1 rue B", code_postal="13814", ville="Ville Centre")
         self.auteur = self.agent("lucie", self.m1)
         self.b = self.usager("RV-1", self.m1)
 
@@ -42,8 +42,8 @@ class RevueTests(TestCase):
 
     def usager(self, code, mds):
         return Beneficiaire.objects.create(code_interne=code, civilite="MME", nom="ESSAI", prenom="Rose",
-                                           date_naissance=date(1985, 1, 1), adresse="3 rue C", code_postal="13110",
-                                           ville="Port-de-Bouc", mds=mds)
+                                           date_naissance=date(1985, 1, 1), adresse="3 rue C", code_postal="13815",
+                                           ville="Bourg-Littoral", mds=mds)
 
     def client_de(self, u):
         c = Client(HTTP_HOST="localhost")

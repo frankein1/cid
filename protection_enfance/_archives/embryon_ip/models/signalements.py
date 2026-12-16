@@ -12,7 +12,7 @@
 # protection_enfance/informations_preoccupantes/models/signalements.py
 
 class SignalementCRIP(models.Model):
-    """Signalement conforme au processus CD13"""
+    """Signalement conforme au processus départemental"""
     
     # Identification
     numero_signalement = models.CharField(max_length=20, unique=True)  # Format: IP-2024-001234

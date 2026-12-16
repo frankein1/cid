@@ -124,7 +124,7 @@ class Migration(migrations.Migration):
                     "territoire",
                     models.CharField(
                         blank=True,
-                        help_text="Ex. « Pays de Martigues »",
+                        help_text="Ex. « Territoire de Ville Centre »",
                         max_length=150,
                     ),
                 ),

@@ -28,17 +28,17 @@ class PriseMessageTests(TestCase):
     def setUp(self):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        self.mds = MDS.objects.create(code_mds="TM1", nom="MDS ESSAI", adresse="1 rue A", code_postal="13110",
-                                      ville="Port-de-Bouc")
-        self.autre = MDS.objects.create(code_mds="TM2", nom="MDS AUTRE", adresse="1 rue B", code_postal="13500",
-                                        ville="Martigues")
+        self.mds = MDS.objects.create(code_mds="TM1", nom="MDS ESSAI", adresse="1 rue A", code_postal="13815",
+                                      ville="Bourg-Littoral")
+        self.autre = MDS.objects.create(code_mds="TM2", nom="MDS AUTRE", adresse="1 rue B", code_postal="13814",
+                                        ville="Ville Centre")
         self.accueil = self.agent("accueil", self.mds)          # agent d'accueil de la MDS de l'usager
         self.ts = self.agent("ts", self.mds)                    # travailleur social de la MDS de l'usager
         self.ailleurs = self.agent("ailleurs", self.autre)      # agent d'une autre MDS
         self.centrale = self.agent("centrale", None)            # secrétariat de la direction centrale
         self.b = Beneficiaire.objects.create(code_interne="PM-1", civilite="MME", nom="DUPONT", prenom="Jade",
-                                             date_naissance=date(1988, 3, 1), adresse="3 rue C", code_postal="13110",
-                                             ville="Port-de-Bouc", mds=self.mds)
+                                             date_naissance=date(1988, 3, 1), adresse="3 rue C", code_postal="13815",
+                                             ville="Bourg-Littoral", mds=self.mds)
 
     def agent(self, login, mds):
         u = User.objects.create_user(login, password="x", matricule=login.upper(), first_name=login.title())

@@ -24,7 +24,7 @@ from mds.models import UserMDSProfile
 from .forms import (
     CelluleForm, MaspForm, MotifForm, ProtectionForm, QualificationForm, RenvoiForm, SituationForm,
 )
-from .fiche import PARQUETS, CHAMPS, FicheForm, fiche_pdf
+from .fiche import SECTIONS, FicheForm, fiche_pdf
 from .pdf import ANNEXES, annexe_disponible, rendre_annexe
 from .models import MesureMASP, PROPOSITIONS, STATUTS, SituationAdulteVulnerable
 from .services import (
@@ -338,29 +338,21 @@ def fiche(request, pk):
                 messages.error(request, " ".join(getattr(exc, 'messages', [str(exc)])))
     else:
         form = FicheForm(fiche=situation.fiche)
-    groupes = []
-    deja = set()
-    for titre, cles in PARQUETS['AIX']['sections']:
-        groupes.append((titre, [form[c] for c in cles]))
-        deja.update(cles)
-    restants = [c for c in CHAMPS if c not in deja]
-    if restants:
-        groupes.append(("Autres renseignements", [form[c] for c in restants]))
+    groupes = [(titre, [form[c] for c in cles]) for titre, cles in SECTIONS if cles]
     return render(request, 'adultevul/fiche.html', {
         'form': form, 'situation': situation, 'groupes': groupes, 'retour': situation.get_absolute_url(),
     })
 
 
 @login_required
-def fiche_parquet_pdf(request, pk, tribunal):
-    """Formulaire du parquet, en PDF remplissable à l'écran. À n'imprimer qu'en cas de nécessité absolue."""
+def fiche_parquet_pdf(request, pk):
+    """Fiche de renseignements pour le parquet, en PDF remplissable à l'écran. À n'imprimer qu'en cas de nécessité
+    absolue."""
     situation = _situation_pour_user(request.user, pk)
-    if tribunal not in PARQUETS:
-        raise Http404("Parquet inconnu.")
     buffer = BytesIO()
-    fiche_pdf(situation, tribunal, buffer)
+    fiche_pdf(situation, buffer)
     buffer.seek(0)
     reponse = HttpResponse(buffer.getvalue(), content_type="application/pdf")
-    reponse["Content-Disposition"] = f'inline; filename="{situation.numero}-fiche-{tribunal.lower()}.pdf"'
+    reponse["Content-Disposition"] = f'inline; filename="{situation.numero}-fiche-renseignements.pdf"'
     reponse["Cache-Control"] = "private, no-store"
     return reponse

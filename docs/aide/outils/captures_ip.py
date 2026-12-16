@@ -32,12 +32,12 @@ DANS_7_JOURS = (datetime.now() + timedelta(days=7)).replace(hour=10, minute=0).s
 
 
 def numero_ip(pg):
-    return re.search(r"/ip/(D13-\d+)/", pg.url).group(1)
+    return re.search(r"/ip/([A-Z0-9]+-\d+)/", pg.url).group(1)
 
 
 def ouvrir_ip(pg, famille):
     pg.goto(B + "/protection-enfance/ip/")
-    pg.click(f"tr:has-text('{famille}') a[href*='/ip/D13-']")
+    pg.click(f"tr:has-text('{famille}') a[href*='/ip/']")
     pg.wait_for_load_state()
 
 

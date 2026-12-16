@@ -84,7 +84,7 @@ class Migration(migrations.Migration):
                 (
                     "nom",
                     models.CharField(
-                        help_text="Ex. « CAPEX locale Martigues – Port-de-Bouc »",
+                        help_text="Ex. « CAPEX locale Ville Centre – Adminville »",
                         max_length=150,
                     ),
                 ),

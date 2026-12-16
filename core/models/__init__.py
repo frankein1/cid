@@ -23,7 +23,7 @@ from .configuration import Configuration
 from .audit import AuditLog
 from .modele_courrier import ModeleCourrier
 from .conservation import DureeConservation
-from .identite import IdentiteDepartement
+from .identite import IdentiteDepartement, ImportGeneralParametres
 
 # Export explicite pour star imports
 __all__ = [
@@ -46,6 +46,7 @@ __all__ = [
     'ModeleCourrier',
     'DureeConservation',
     'IdentiteDepartement',
+    'ImportGeneralParametres',
     'IdentiteProConnect',
 ]
 from .proconnect import IdentiteProConnect  # noqa: E402,F401

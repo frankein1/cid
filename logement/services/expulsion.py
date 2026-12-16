@@ -64,7 +64,7 @@ def peut_voir(user, d):
 
 
 def peut_creer(user):
-    """Le Service Logement ouvre les dossiers et les affecte (par arrondissement à Marseille, par ville ailleurs)."""
+    """Le Service Logement ouvre les dossiers et les affecte (par arrondissement à Paris, Lyon et Marseille, par ville ailleurs)."""
     return est_sl(user) or est_admin(user)
 
 

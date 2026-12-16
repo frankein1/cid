@@ -16,7 +16,7 @@ from django.conf import settings
 from django.utils import timezone
 
 class NumeroCounter(models.Model):
-    """Compteur simple pour générer des numéros D13-xxxxxxxx de façon atomique."""
+    """Compteur simple pour générer des numéros D00-xxxxxxxx de façon atomique."""
     
     prefix = models.CharField(max_length=10, unique=True, default='D13')
     last_value = models.BigIntegerField(default=0)
@@ -32,7 +32,7 @@ class SignalementStatus(models.TextChoices):
     CLOS = "CLOS", "Clos"
 
 def generate_numero(prefix='D13'):
-    """Génère atomiquement un numéro D13-xxxxxxxx."""
+    """Génère atomiquement un numéro D00-xxxxxxxx."""
     with transaction.atomic():
         counter, created = NumeroCounter.objects.select_for_update().get_or_create(prefix=prefix)
         counter.last_value += 1
@@ -191,7 +191,7 @@ class InformationPreoccupante(models.Model):
             return False
         
         # Direction : voit tout
-        if user.groups.filter(name__in=['DITAS_Direction', 'DGAS_Direction']).exists():
+        if user.groups.filter(name__in=['Direction_Action_Sociale', 'Direction_Generale_Solidarites']).exists():
             return True
         
         # Référent : voit son dossier
@@ -220,7 +220,7 @@ class InformationPreoccupante(models.Model):
             return False
         
         # Direction : modifie tout
-        if user.groups.filter(name__in=['DITAS_Direction', 'DGAS_Direction']).exists():
+        if user.groups.filter(name__in=['Direction_Action_Sociale', 'Direction_Generale_Solidarites']).exists():
             return True
         
         # Cadre de la MDS principale
@@ -244,7 +244,7 @@ class InformationPreoccupante(models.Model):
             return False
         
         # Uniquement cadres et direction
-        if user.groups.filter(name__in=['MDS_Cadres', 'DITAS_Direction', 'DGAS_Direction']).exists():
+        if user.groups.filter(name__in=['MDS_Cadres', 'Direction_Action_Sociale', 'Direction_Generale_Solidarites']).exists():
             # Si cadre, doit être de la MDS principale
             if user.groups.filter(name='MDS_Cadres').exists():
                 return user.mds_principale == self.mds_principale

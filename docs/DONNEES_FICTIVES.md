@@ -240,7 +240,7 @@ Les demandes de démonstration portent le préfixe « [démo] » dans leur objet
 
 - **FICTIF Madeleine** : information recueillie, à qualifier par le cadre.
 - **FICTIF Gérard** : cellule d'évaluation constituée, investigations en cours, MASP et signalement ARS proposés.
-- **FICTIF Odette** : rapport visé, protection juridique demandée (TGI Aix, tutelle, pièces complètes).
+- **FICTIF Odette** : rapport visé, protection juridique demandée (Tribunal judiciaire de Ville Centre, tutelle, pièces complètes).
 
 Les situations de démonstration portent le préfixe « [démo] » dans leur texte des faits ; la remise à zéro les supprime. `chef_mds1` (cadre) reçoit le profil AV_PILOTE, et `as1_mds1` (travailleur social) le profil AV_EVALUATEUR.
 

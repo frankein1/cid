@@ -28,14 +28,14 @@ class ReaffectationTests(TestCase):
     def setUp(self):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        self.origine = MDS.objects.create(code_mds="RA1", nom="MDS ORIGINE", adresse="1 rue A", code_postal="13110", ville="Port-de-Bouc")
-        self.demandeuse = MDS.objects.create(code_mds="RA2", nom="MDS DEMANDEUSE", adresse="1 rue B", code_postal="13500", ville="Martigues")
+        self.origine = MDS.objects.create(code_mds="RA1", nom="MDS ORIGINE", adresse="1 rue A", code_postal="13815", ville="Bourg-Littoral")
+        self.demandeuse = MDS.objects.create(code_mds="RA2", nom="MDS DEMANDEUSE", adresse="1 rue B", code_postal="13814", ville="Ville Centre")
         self.ts = self.agent("ts", self.origine)                                  # travailleur social de l'origine
         self.cadre = self.agent("cadre", self.origine, cadre=True)               # cadre de l'origine
         self.demandeur = self.agent("demandeur", self.demandeuse)               # agent de la MDS demandeuse
         self.b = Beneficiaire.objects.create(code_interne="RA-1", civilite="MME", nom="MARTIN", prenom="Lise",
-                                             date_naissance=date(1979, 6, 2), adresse="8 rue D", code_postal="13110",
-                                             ville="Port-de-Bouc", mds=self.origine)
+                                             date_naissance=date(1979, 6, 2), adresse="8 rue D", code_postal="13815",
+                                             ville="Bourg-Littoral", mds=self.origine)
 
     def agent(self, login, mds, cadre=False):
         u = User.objects.create_user(login, password="x", matricule=login.upper(), first_name=login.title())
@@ -52,7 +52,7 @@ class ReaffectationTests(TestCase):
         """La MDS demandeuse prend un message réaffectation sur l'usager, adressé au TS d'origine."""
         self.client_de(self.demandeur).post(
             reverse("messagerie:nouveau_message_beneficiaire", args=[self.b.pk]),
-            {"destinataire": self.ts.pk, "objet": "Demande de réaffectation", "contenu": "Lise a déménagé à Martigues.",
+            {"destinataire": self.ts.pk, "objet": "Demande de réaffectation", "contenu": "Lise a déménagé à Ville Centre.",
              "priorite": "normale", "motif": "autre", "date_rappel": "2026-11-20",
              "mode_contact": "TELEPHONE", "motifs_contact": ["REAFFECTATION"]})
         return Message.objects.get(objet="Demande de réaffectation")

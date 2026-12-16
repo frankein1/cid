@@ -45,8 +45,8 @@ class SecuriteTests(TestCase):
         self.p = mock.patch("ged.models.SeaweedFSStorage", side_effect=_stockage_temporaire)
         self.p.start()
         self.addCleanup(self.p.stop)
-        self.m1 = MDS.objects.create(code_mds="TG1", nom="MDS UN", adresse="1 rue A", code_postal="13110", ville="Port-de-Bouc")
-        self.m2 = MDS.objects.create(code_mds="TG2", nom="MDS DEUX", adresse="1 rue B", code_postal="13500", ville="Martigues")
+        self.m1 = MDS.objects.create(code_mds="TG1", nom="MDS UN", adresse="1 rue A", code_postal="13815", ville="Bourg-Littoral")
+        self.m2 = MDS.objects.create(code_mds="TG2", nom="MDS DEUX", adresse="1 rue B", code_postal="13814", ville="Ville Centre")
         self.a = self.agent("alice", self.m1)
         self.b = self.agent("bastien", self.m1)
         self.intrus = self.agent("hugo", self.m1)          # même MDS, mais pas dans la conversation
@@ -100,8 +100,8 @@ class SecuriteTests(TestCase):
 
     def test_validation_controle_la_mds(self):
         usager = Beneficiaire.objects.create(code_interne="TG-1", civilite="MME", nom="ESSAI", prenom="Lina",
-                                             date_naissance=date(1990, 1, 1), adresse="1 rue", code_postal="13110",
-                                             ville="Port-de-Bouc", mds=self.m1)
+                                             date_naissance=date(1990, 1, 1), adresse="1 rue", code_postal="13815",
+                                             ville="Bourg-Littoral", mds=self.m1)
         t = DocumentType.objects.create(code="T", nom="Pièce", categorie="divers")
         doc = DocumentGED.objects.create(content_type=ContentType.objects.get_for_model(Beneficiaire), object_id=usager.pk,
                                          type_document=t, titre="Pièce fictive", seaweedfs_id="x", extension="pdf")

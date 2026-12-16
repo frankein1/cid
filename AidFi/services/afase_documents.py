@@ -105,7 +105,7 @@ def formulaire_pdf(demande):
          _p(f"<b>Nom du travailleur social :</b> {escape(_nom(ts))}", st)],
         [_p(f"{COCHE if demande.premiere_demande else VIDE} 1<super>re</super> demande &nbsp; "
             f"{VIDE if demande.premiere_demande else COCHE} Renouvellement", st),
-         _p(f"<b>N° dossier GENESIS :</b> {escape(demande.numero_genesis or b.numero_genesis or '')}", st)],
+         _p(f"<b>N° de dossier ASE :</b> {escape(demande.numero_dossier_ase or b.numero_dossier_ase or '')}", st)],
     ], [9 * cm, 9 * cm], entete=False))
 
     # A – enfants

@@ -11,8 +11,8 @@
 
 # protection_enfance/informations_preoccupantes/workflows/circuit_ip.py
 
-class CircuitIPCD13:
-    """Circuit officiel des IP dans les Bouches-du-Rhône"""
+class CircuitIP:
+    """Circuit des IP du Département"""
     
     ETAPES = [
         {

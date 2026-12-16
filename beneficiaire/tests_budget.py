@@ -33,10 +33,10 @@ class BudgetTests(TestCase):
     def setUp(self):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        self.mds = MDS.objects.create(code_mds="TB1", nom="MDS ESSAI", adresse="1 rue A", code_postal="13110",
-                                      ville="Port-de-Bouc")
-        self.autre = MDS.objects.create(code_mds="TB2", nom="MDS AUTRE", adresse="1 rue B", code_postal="13500",
-                                        ville="Martigues")
+        self.mds = MDS.objects.create(code_mds="TB1", nom="MDS ESSAI", adresse="1 rue A", code_postal="13815",
+                                      ville="Bourg-Littoral")
+        self.autre = MDS.objects.create(code_mds="TB2", nom="MDS AUTRE", adresse="1 rue B", code_postal="13814",
+                                        ville="Ville Centre")
         self.as_ = self.agent("amina", self.mds)
         self.b = self.usager("BU-1", "Clara")
         self.conjoint = self.usager("BU-2", "Yanis")
@@ -51,8 +51,8 @@ class BudgetTests(TestCase):
 
     def usager(self, code, prenom):
         return Beneficiaire.objects.create(code_interne=code, civilite="MME", nom="ESSAI", prenom=prenom,
-                                           date_naissance=date(1990, 1, 1), adresse="3 rue C", code_postal="13110",
-                                           ville="Port-de-Bouc", mds=self.mds)
+                                           date_naissance=date(1990, 1, 1), adresse="3 rue C", code_postal="13815",
+                                           ville="Bourg-Littoral", mds=self.mds)
 
     def client_de(self, u):
         c = Client(HTTP_HOST="localhost")

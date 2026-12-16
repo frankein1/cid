@@ -129,7 +129,9 @@ class ProtectionForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['tribunal'].widget.attrs.update(CHAMP)
+        from core.identite import identite
+        self.tribunaux = identite().tribunaux             # proposés dans une liste (datalist), saisie libre possible
+        self.fields['tribunal'].widget.attrs.update({**CHAMP, 'list': 'tribunaux-departement'})
         self.fields['mesure_protection'].widget.attrs.update(CHAMP)
 
 

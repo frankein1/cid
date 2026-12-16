@@ -25,7 +25,7 @@ irréversible. Trois verrous :
 Ce qui est fait :
 - usagers : noms et prénoms fictifs (une même famille garde un même nom), date de naissance décalée de
   quelques semaines (l'âge reste réaliste), adresse fictive dans la même commune, téléphones, courriels et
-  numéros (NIR, CAF, France Travail, fiscal, GENESIS, PMI) effacés ;
+  numéros (NIR, CAF, France Travail, fiscal, dossier ASE, PMI) effacés ;
 - partout ailleurs (sauf le paramétrage) : textes libres remplacés, noms / téléphones / courriels effacés,
   données reçues des API vidées ;
 - agents (hors super-administrateurs) : identifiants et noms fictifs, mots de passe rendus inutilisables ;
@@ -59,7 +59,7 @@ EXCLUS = {"core.Configuration", "core.ModeleCourrier", "core.DureeConservation",
           "logement.OperateurASELL"}
 # Champs courts qui portent une donnée personnelle, où qu'ils soient
 CHAMPS_EFFACES = {"telephone", "telephone_mobile", "telephone_fixe", "nir", "numero_caf", "numero_france_travail",
-                  "numero_fiscal", "numero_genesis", "numero_dossier_pmi", "code_insee_naissance",
+                  "numero_fiscal", "numero_dossier_ase", "numero_dossier_pmi", "code_insee_naissance",
                   "identifiant_france_travail", "lieu_naissance", "nom_naissance", "iban", "bic",
                   "contact_telephone", "telephone_professionnel", "signalant_nom", "tiers_nom", "conjoint_referent",
                   "lieu_precis", "numero_lrar", "reference_parquet", "signature_manuscrite", "ldap_dn",
@@ -121,7 +121,7 @@ class Command(BaseCommand):
         B = apps.get_model("beneficiaire", "Beneficiaire")
         lot, n = [], 0
         champs = ["nom", "prenom", "nom_naissance", "date_naissance", "lieu_naissance", "code_insee_naissance",
-                  "nir", "numero_caf", "numero_france_travail", "numero_fiscal", "numero_genesis",
+                  "nir", "numero_caf", "numero_france_travail", "numero_fiscal", "numero_dossier_ase",
                   "numero_dossier_pmi", "adresse", "telephone_mobile", "telephone_fixe", "email", "detail_sortie",
                   # clés de recherche de l'annuaire : recalculées sur les valeurs fictives (sinon le vrai nom
                   # resterait lisible sous sa forme phonétique)

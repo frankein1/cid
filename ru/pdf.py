@@ -75,7 +75,7 @@ def rendre_formulaire(demande, destination):
     rdv2 = " — ".join(x for x in [demande.date_second_rendez_vous.strftime("%d/%m/%Y") if demande.date_second_rendez_vous else "—", demande.heure_second_rendez_vous.strftime("%H:%M") if demande.heure_second_rendez_vous else "heure à préciser"])
     contenu = [
         _table([[p(nom_departement().upper(), petit), p("Numéro de dossier : " + demande.reference, petit)],
-                [p(direction_departement(), petit), p("N° SAP : " + (demande.reference_sap or "—"), petit)],
+                [p(direction_departement(), petit), p("N° accueil : " + (demande.reference_accueil or "—"), petit)],
                 [p("", petit), p("Date de transmission : " + date_transmission, petit)]], [largeur*0.53, largeur*0.47]),
         Spacer(1, 7*mm),
         Paragraph("MAISON DÉPARTEMENTALE DE LA SOLIDARITÉ DE : " + _texte(demande.mds.nom if demande.mds else "—"), styles["titre"]),
@@ -142,7 +142,7 @@ def rendre_fiche_retour_sas(fiche, destination):
         Spacer(1, 6*mm),
         _table([
             [_p("N° dossier", styles["cellule"]), _p(demande.reference, styles["cellule"])],
-            [_p("N° SAP", styles["cellule"]), _p(demande.reference_sap, styles["cellule"])],
+            [_p("N° accueil", styles["cellule"]), _p(demande.reference_accueil, styles["cellule"])],
             [_p("Usager", styles["cellule"]), _p(f"{demande.nom_usager} {demande.prenom_usager}", styles["cellule"])],
             [_p("Service émetteur", styles["cellule"]), _p(demande.emetteur, styles["cellule"])],
             [_p("MDS", styles["cellule"]), _p(demande.mds.nom if demande.mds else "—", styles["cellule"])],

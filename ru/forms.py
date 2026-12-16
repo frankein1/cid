@@ -34,7 +34,7 @@ class DemandeRUForm(forms.ModelForm):
         model = DemandeRelationUsager
         fields = [
             "canal", "priorite", "circuit", "date_reception",
-            "date_cloture_souhaitee", "mds", "reference_sap", "emetteur", "reference_externe",
+            "date_cloture_souhaitee", "mds", "reference_accueil", "emetteur", "reference_externe",
             "nom_usager", "prenom_usager", "adresse_usager", "coordonnees_usager", "objet",
             "resume_demande", "situation_familiale", "nombre_enfants", "revenu_principal", "age_usager",
             "usager_informe_transmission", "date_information_usager", "accompagnement_autre_service",
@@ -71,7 +71,7 @@ class DemandeRUForm(forms.ModelForm):
         if not self.instance.pk:
             self.initial.setdefault("date_reception", timezone.localdate())
         if self.instance.pk:
-            for name in ("circuit", "date_reception", "reference_sap"):
+            for name in ("circuit", "date_reception", "reference_accueil"):
                 if name in self.fields:
                     self.fields[name].disabled = True
             if not (self.gestionnaire_sas and self.instance.statut == DemandeRelationUsager.Statut.A_TRAITER_SAS):

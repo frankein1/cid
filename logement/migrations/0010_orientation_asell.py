@@ -82,7 +82,7 @@ class Migration(migrations.Migration):
                     "territoire",
                     models.TextField(
                         blank=True,
-                        help_text="Tel qu'écrit dans la liste : communes, « 13e et 14e arrondissements de Marseille », « Département »…",
+                        help_text="Tel qu'écrit dans la liste : communes, « 13e et 14e arrondissements de Paris », « Département »…",
                     ),
                 ),
                 (

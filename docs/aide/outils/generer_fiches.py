@@ -1403,7 +1403,7 @@ page('ru-saisir', qui="Agents du SAS (saisine reçue par le SAS) ; agents des MD
      ou="Menu « Relation Usager » → Enregistrer une demande", duree="10 minutes",
      intro="Enregistrez une demande reçue par courrier, contact, courriel, plateforme ou autre canal, puis transmettez-la à la MDS choisie. Le délai de réponse ne commence qu'à cet envoi. Le SAS (Service d'Action Sociale) est le service départemental qui reçoit ces demandes.",
      avant=["La liste Relation Usager montre les demandes de votre périmètre : pour une MDS, seulement celles qui lui ont été transmises.",
-            "Préparez le nom de l'usager, l'objet de la demande et la référence SAP si elle existe : ils servent à retrouver le dossier."],
+            "Préparez le nom de l'usager, l'objet de la demande et le numéro du logiciel d'accueil s'il existe : ils servent à retrouver le dossier."],
      etapes=[
          ("Ouvrir le formulaire", [fig('ru-saisir', '01', "La liste RU : le bouton « Enregistrer une demande » est en haut de la page."),
                                    fig('ru-saisir', '02', "Le formulaire de saisie : canal, circuit, MDS et demande de l'usager.")],

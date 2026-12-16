@@ -1,0 +1,26 @@
+{% extends "admin/base_site.html" %}
+{# templates/admin/core/importgeneralparametres/importer.html #}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Accueil</a> › Import général des paramètres</div>{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<div style="max-width:62em">
+  <p>Tout ce qui est propre au Département se règle ici en un seul fichier, sans toucher au code :
+    identité (nom, direction, code, formule de signature), tribunaux judiciaires, adresse de l'ARS,
+    règles du RDAS et plafonds des aides.</p>
+  <ol>
+    <li><a href="{% url 'admin:core_importgeneralparametres_export' %}"><b>Télécharger le fichier des paramètres</b></a>
+      (valeurs actuelles, une ligne par paramètre).</li>
+    <li>Le modifier dans un tableur : seule la colonne <b>valeur</b> change. La colonne « libelle » sert à la lecture.
+      Une valeur vide efface le paramètre ; pour les tribunaux, un par ligne dans la même cellule.</li>
+    <li>L'enregistrer en <b>CSV (séparateur point-virgule)</b> et l'importer ci-dessous.</li>
+  </ol>
+  <p>À la moindre erreur, rien n'est enregistré et la ligne à corriger est indiquée.
+    Modèles acceptés : {{ modeles|join:", " }}. Le logo se dépose dans <a href="{% url 'admin:core_identitedepartement_changelist' %}">Identité du Département</a> ;
+    les listes (opérateurs ASELL, destinataires…) gardent leur propre import.</p>
+</div>
+{% if erreur %}<ul class="errorlist"><li>{{ erreur }}</li></ul>{% endif %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+  {{ form.as_p }}
+  <input type="submit" value="Importer">
+</form>
+{% endblock %}

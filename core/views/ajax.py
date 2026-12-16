@@ -36,9 +36,9 @@ def ajax_ville_par_cp(request):
     """
     Endpoint AJAX pour récupérer la ville à partir d'un code postal
     
-    URL: /ajax/ville-par-cp/?cp=13001
+    URL: /ajax/ville-par-cp/?cp=75001
     Méthode: GET
-    Retour JSON: {"success": true, "ville": "Marseille 1er", "villes": ["Marseille 1er"]}
+    Retour JSON: {"success": true, "ville": "Paris 1er", "villes": ["Paris 1er"]}
     
     Utilisé par:
     - Formulaire MDS (création/modification)

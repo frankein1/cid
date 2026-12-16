@@ -10,7 +10,7 @@
 # =============================================================================
 
 # adultevul/fiche.py
-"""Fiche de renseignements sur la personne à protéger, par parquet.
+"""Fiche de renseignements sur la personne à protéger (modèle commun à tous les parquets).
 
 La saisie se fait dans CID (masque) ; le formulaire PDF remplissable à l'écran n'est
 utile qu'en cas de nécessité absolue d'impression.
@@ -81,60 +81,30 @@ CHAMPS = {
     'observations': ("Autres observations (mesures ou actes administratifs d'urgence à effectuer)", 'long', None),
 }
 
-# Présentation de chaque parquet : titre, puis sections dans l'ordre du formulaire du parquet.
-PARQUETS = {
-    'AIX': {
-        'titre': "Notice de renseignements concernant la personne à protéger (rubriques 1 à 10)",
-        'sections': [
-            ("1 – Identité du majeur à protéger", ['nom_jeune_fille', 'lieu_naissance', 'nationalite', 'profession',
-                                                   'logement_statut', 'logement_disponible', 'situation_familiale',
-                                                   'conjoint']),
-            ("2 – Renseignements administratifs", ['secu', 'caf']),
-            ("3 – Parents et relations", ['parents_relations']),
-            ("4 – Médecins et infirmières", ['medecin_traitant', 'intervenants_sante']),
-            ("5 – Patrimoine", ['patrimoine_immobilier', 'patrimoine_mobilier', 'comptes', 'notaire']),
-            ("6 – Ressources et charges", ['ressources', 'dernier_impot', 'charges', 'dettes']),
-            ("7 – Actes et actions en cours", ['actes_urgents', 'actions_justice', 'procuration']),
-            ("8 – Nécessité de la mesure de protection", ['necessite', 'avis_personne', 'avis_famille']),
-            ("9 – Observations particulières", ['personne_apte', 'observations']),
-            ("10 – Renseignements concernant le déclarant", ['demandeur_nom', 'demandeur_contact']),
-        ],
-    },
-    'MARSEILLE': {
-        'titre': "Fiche de renseignements – personne à protéger",
-        'sections': [
-            ("Identité du requérant", ['demandeur_nom', 'demandeur_lien', 'demandeur_contact']),
-            ("Personne à protéger", ['nom_jeune_fille', 'lieu_naissance', 'nationalite', 'profession', 'telephone',
-                                     'logement_statut', 'hospitalisation', 'domicile_occupe', 'clefs',
-                                     'situation_familiale', 'conjoint', 'medecin_traitant', 'secu',
-                                     'bureau_payeur']),
-            ("Membres de la famille (obligatoire)", ['membres_famille']),
-            ("Patrimoine de la personne à protéger", ['patrimoine_immobilier', 'patrimoine_mobilier', 'comptes']),
-            ("Revenus de la personne à protéger", ['ressources']),
-            ("Gestion", ['gestion_difficultes', 'procuration']),
-        ],
-    },
-    'TARASCON': {
-        'titre': "Fiche d'information à joindre à toute demande de régime de protection – Service civil du parquet de Tarascon",
-        'sections': [
-            ("Renseignements sur la personne faisant la demande", ['demandeur_nom', 'demandeur_qualite',
-                                                                    'demandeur_contact']),
-            ("Renseignements sur la personne qui nécessite une mesure de protection",
-             ['nom_jeune_fille', 'conjoint', 'profession', 'telephone', 'logement_statut', 'hospitalisation',
-              'logement_disponible']),
-            ("Famille", ['enfants_freres', 'parents_relations']),
-            ("Les biens", ['patrimoine_immobilier', 'patrimoine_mobilier', 'comptes', 'procuration', 'ressources',
-                           'dernier_impot', 'actions_justice', 'notaire', 'dettes', 'actes_urgents']),
-            ("Santé", ['pathologie', 'validite', 'cotorep', 'suivi_medical', 'derniere_visite',
-                       'visites_regulieres', 'pret_a_gerer', 'autre_representant', 'observations']),
-        ],
-    },
-}
+# Fiche de renseignements commune à tous les parquets (rubriques usuelles des notices des tribunaux judiciaires).
+# Les renseignements qui n'entrent dans aucune rubrique sont regroupés à la fin (« Autres renseignements »).
+TITRE_FICHE = "Fiche de renseignements concernant la personne à protéger"
+_SECTIONS = [
+    ("1 – Identité du majeur à protéger", ['nom_jeune_fille', 'lieu_naissance', 'nationalite', 'profession',
+                                           'logement_statut', 'logement_disponible', 'situation_familiale',
+                                           'conjoint']),
+    ("2 – Renseignements administratifs", ['secu', 'caf']),
+    ("3 – Parents et relations", ['parents_relations']),
+    ("4 – Médecins et infirmières", ['medecin_traitant', 'intervenants_sante']),
+    ("5 – Patrimoine", ['patrimoine_immobilier', 'patrimoine_mobilier', 'comptes', 'notaire']),
+    ("6 – Ressources et charges", ['ressources', 'dernier_impot', 'charges', 'dettes']),
+    ("7 – Actes et actions en cours", ['actes_urgents', 'actions_justice', 'procuration']),
+    ("8 – Nécessité de la mesure de protection", ['necessite', 'avis_personne', 'avis_famille']),
+    ("9 – Observations particulières", ['personne_apte', 'observations']),
+    ("10 – Renseignements concernant le déclarant", ['demandeur_nom', 'demandeur_contact']),
+]
+_DEJA = {c for _, cles in _SECTIONS for c in cles}
+SECTIONS = _SECTIONS + [("11 – Autres renseignements", [c for c in CHAMPS if c not in _DEJA])]
 
 
 def champs_formulaire():
-    """Tous les champs de la fiche (union des trois parquets), dans l'ordre des sections du formulaire Aix."""
-    return [k for _, cles in PARQUETS['AIX']['sections'] for k in cles]
+    """Tous les champs de la fiche, dans l'ordre des rubriques."""
+    return [k for _, cles in SECTIONS for k in cles]
 
 
 class FicheForm(forms.Form):
@@ -170,12 +140,11 @@ def _valeur_identite(situation):
     }
 
 
-def fiche_pdf(situation, tribunal, destination):
+def fiche_pdf(situation, destination):
     """Formulaire PDF remplissable à l'écran, prérempli avec les données saisies dans CID."""
-    parquet = PARQUETS[tribunal]
     valeurs = {**(situation.fiche or {}), **_valeur_identite(situation)}
     c = canvas.Canvas(destination, pagesize=A4)
-    c.setTitle(f"Fiche de renseignements – {situation.numero} – {tribunal}")
+    c.setTitle(f"Fiche de renseignements – {situation.numero}")
     largeur, hauteur = A4
     marge = 16 * mm
     y = hauteur - 16 * mm
@@ -187,7 +156,7 @@ def fiche_pdf(situation, tribunal, destination):
         return y_actuel
 
     c.setFont("Helvetica-Bold", 11)
-    c.drawString(marge, y, _pdf(parquet['titre'][:95]))
+    c.drawString(marge, y, _pdf(TITRE_FICHE))
     y -= 6 * mm
     c.setFont("Helvetica", 9)
     c.drawString(marge, y, _pdf(f"Majeur à protéger : {situation.libelle_personne} · dossier {situation.numero}"))
@@ -207,7 +176,7 @@ def fiche_pdf(situation, tribunal, destination):
                              forceBorder=True, fontSize=9)
         y -= 8 * mm
 
-    for titre, cles in parquet['sections']:
+    for titre, cles in SECTIONS:
         y = nouvelle_page(y, 14 * mm)
         c.setFont("Helvetica-Bold", 9)
         c.drawString(marge, y, _pdf(titre))

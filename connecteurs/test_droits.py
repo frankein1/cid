@@ -50,7 +50,7 @@ def reponses(url, **kw):
         return _r({"allocataires": [{"nom_naissance": "ESSAI", "prenoms": "LINA", "date_naissance": "1988-04-02"}],
                    "enfants": [{"nom_naissance": "ESSAI", "prenoms": "NOE", "date_naissance": "2015-05-05"},
                                {"nom_naissance": "ESSAI", "prenoms": "JADE", "date_naissance": "2019-09-09"}],
-                   "adresse": {"numero_libelle_voie": "3 RUE DES LILAS", "code_postal_ville": "13110 PORT DE BOUC"},
+                   "adresse": {"numero_libelle_voie": "3 RUE DES LILAS", "code_postal_ville": "13815 BOURG LITTORAL"},
                    "quotient_familial": {"fournisseur": "CNAF", "valeur": 512, "annee": 2026, "mois": 10}})
     return _r({"est_beneficiaire": False})
 
@@ -59,7 +59,7 @@ class DroitsTests(TestCase):
     def setUp(self):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        self.mds = MDS.objects.create(code_mds="TX1", nom="MDS ESSAI", adresse="1 rue A", code_postal="13110", ville="Port-de-Bouc")
+        self.mds = MDS.objects.create(code_mds="TX1", nom="MDS ESSAI", adresse="1 rue A", code_postal="13815", ville="Bourg-Littoral")
         self.as_ = User.objects.create_user("lea", password="x", matricule="LEA")
         self.as_.profils.add(Profil.objects.get(code="MDS_AGENTS_SOCIAUX"))
         UserMDSProfile.objects.create(user=self.as_, mds=self.mds, actif=True, principale=True)
@@ -75,9 +75,9 @@ class DroitsTests(TestCase):
 
     def usager(self, code, prenom, naissance, **extra):
         return Beneficiaire.objects.create(code_interne=code, civilite="MME", nom="ESSAI", prenom=prenom,
-                                           nom_naissance="ESSAI", date_naissance=naissance, lieu_naissance="Marseille",
-                                           code_insee_naissance="13055", adresse="3 rue des Lilas", code_postal="13110",
-                                           ville="Port-de-Bouc", mds=self.mds, **extra)
+                                           nom_naissance="ESSAI", date_naissance=naissance, lieu_naissance="Lyon",
+                                           code_insee_naissance="13055", adresse="3 rue des Lilas", code_postal="13815",
+                                           ville="Bourg-Littoral", mds=self.mds, **extra)
 
     def actualiser(self, sources=None):
         with mock.patch("connecteurs.api_particulier.requests.get", side_effect=reponses) as g:

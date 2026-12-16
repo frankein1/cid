@@ -27,14 +27,14 @@ class MonPlanningTests(TestCase):
     def setUp(self):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        self.mds = MDS.objects.create(code_mds="TM1", nom="MDS ESSAI M", adresse="1 rue M", code_postal="13110",
-                                      ville="Port-de-Bouc")
+        self.mds = MDS.objects.create(code_mds="TM1", nom="MDS ESSAI M", adresse="1 rue M", code_postal="13815",
+                                      ville="Bourg-Littoral")
         self.salle = MDSReception.objects.create(mds=self.mds, nom="Salle M")
         self.ts = self.utilisateur("tsm")
         self.autre = self.utilisateur("autre")
         self.usager = Beneficiaire.objects.create(code_interne="MP-1", civilite="M", nom="DURAND", prenom="Luc",
                                                   date_naissance=date(1980, 1, 1), adresse="1 rue D",
-                                                  code_postal="13110", ville="Port-de-Bouc")
+                                                  code_postal="13815", ville="Bourg-Littoral")
         demain = date.today() + timedelta(days=1)
         self.rdv_tard = self.rdv(demain, time(14), "RESERVE", self.ts)
         self.rdv_tot = self.rdv(demain, time(9), "RESERVE", self.ts)

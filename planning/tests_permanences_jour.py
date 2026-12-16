@@ -30,18 +30,18 @@ class _Donnees(TestCase):
     def setUp(self):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        self.mds = MDS.objects.create(code_mds="TP1", nom="MDS ESSAI A", adresse="1 rue A", code_postal="13110",
-                                      ville="Port-de-Bouc")
-        self.autre = MDS.objects.create(code_mds="TP2", nom="MDS ESSAI B", adresse="1 rue B", code_postal="13500",
-                                        ville="Martigues")
+        self.mds = MDS.objects.create(code_mds="TP1", nom="MDS ESSAI A", adresse="1 rue A", code_postal="13815",
+                                      ville="Bourg-Littoral")
+        self.autre = MDS.objects.create(code_mds="TP2", nom="MDS ESSAI B", adresse="1 rue B", code_postal="13814",
+                                        ville="Ville Centre")
         self.salle = MDSReception.objects.create(mds=self.mds, nom="Salle A")
         self.salle_autre = MDSReception.objects.create(mds=self.autre, nom="Salle B")
         self.accueil = self.utilisateur("accueil", self.mds)
         self.accueil_autre = self.utilisateur("accueil2", self.autre)
         self.client_accueil = Client()
         self.client_accueil.force_login(self.accueil)
-        self.usager = self.beneficiaire("AT-1", "DUPONT", "Lina", "13110", "Port-de-Bouc")
-        self.usager2 = self.beneficiaire("AT-2", "MARTIN", "Paul", "13500", "Martigues")
+        self.usager = self.beneficiaire("AT-1", "DUPONT", "Lina", "13815", "Bourg-Littoral")
+        self.usager2 = self.beneficiaire("AT-2", "MARTIN", "Paul", "13814", "Ville Centre")
         self.rdv_a_traiter = self.rdv(self.salle, self.usager, time(9), "RESERVE")
         self.rdv_traite = self.rdv(self.salle, self.usager2, time(10), "VENU_RECU")
         self.rdv_autre_mds = self.rdv(self.salle_autre, self.usager2, time(11), "RESERVE")
@@ -78,7 +78,7 @@ class PermanencesDuJourTests(_Donnees):
         ligne = self.client_accueil.get(f"/planning/permanences-du-jour/{JOUR.isoformat()}/").context['lignes'][0]
         self.assertEqual(ligne['code'], "AT-1")
         self.assertEqual(ligne['naissance'], "01/01/1990")
-        self.assertEqual(ligne['cp_ville'], "13110 Port-de-Bouc")
+        self.assertEqual(ligne['cp_ville'], "13815 Bourg-Littoral")
         self.assertEqual(ligne['telephone'], "0600000000")
         self.assertEqual(ligne['lieu'], "Salle A")
         self.assertIn("Permanence", ligne['motif'])

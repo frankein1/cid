@@ -152,7 +152,7 @@ def generer_pdf_afase_v1(demande: DemandeAFASE):
         ["Nom de famille :", (benef.nom or "").upper()],
         ["Prénom :", benef.prenom or ""],
         ["Date de naissance :", benef.date_naissance.strftime("%d/%m/%Y") if benef.date_naissance else "Non renseignée"],
-        ["N° GENESIS :", demande.numero_genesis or "Néant"],
+        ["N° dossier ASE :", demande.numero_dossier_ase or "Néant"],
         ["Code interne :", getattr(benef, "code_interne", None) or "N/C"],
     ]
     t_identite = Table(data_identite, colWidths=[5 * cm, 13 * cm])

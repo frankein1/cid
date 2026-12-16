@@ -13,7 +13,7 @@ Les messages internes transportent la référence et un lien vers le dossier; il
 
 ## Saisie, TERU et rendez-vous
 
-La fiche numérique reprend les champs du modèle fourni : numéro de dossier et SAP, MDS, dates de transmission et de clôture, identité et adresse, transmission, motif et priorité, situation familiale, nombre d'enfants, revenu principal, âge, premier et second rendez-vous et absences, demande de l'usager, problématique/plan, AMASE ou SAA, montants, dates, motif de rejet, travailleur social et visa du cadre. Les informations de liaison et de contact sont aussi tracées dans CID pour soutenir le traitement.
+La fiche numérique reprend les champs du modèle fourni : numéro de dossier et n° du logiciel d'accueil, MDS, dates de transmission et de clôture, identité et adresse, transmission, motif et priorité, situation familiale, nombre d'enfants, revenu principal, âge, premier et second rendez-vous et absences, demande de l'usager, problématique/plan, AMASE ou SAA, montants, dates, motif de rejet, travailleur social et visa du cadre. Les informations de liaison et de contact sont aussi tracées dans CID pour soutenir le traitement.
 
 Le TERU est téléchargeable en PDF depuis le dossier. Le travailleur social saisit les dates et heures de rendez-vous; CID peut générer un PDF de convocation pour le premier rendez-vous puis, après absence au premier, pour le second. La génération du fichier est journalisée, mais ne marque pas le courrier comme expédié : l'agent vérifie et transmet le PDF selon les pratiques du service.
 

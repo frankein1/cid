@@ -45,7 +45,7 @@ sur la fiche de départ.
 ## 5. À prévoir en production : flux RSA de la CNAF
 La convention de gestion du RSA prévoit des fichiers CAF → Département (XML, quotidiens ou mensuels : instruction,
 gestion et suivi des bénéficiaires, suivi financier), déposés sur le serveur national de la CNAF. Ils alimentent très
-probablement SRS en droits et montants RSA. CID pourrait les lire pour les **montants RSA réels**, mois par mois.
+probablement le logiciel RSA du Département en droits et montants RSA. CID pourrait les lire pour les **montants RSA réels**, mois par mois.
 À faire avec la DSI, qui les reçoit déjà : obtenir le format (fourni par la CNAF), le circuit de dépôt et l'accord du
 DPO ; CID les rattacherait par numéro CAF / identité. Rien n'est codé tant que le format n'est pas connu.
 

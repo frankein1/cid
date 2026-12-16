@@ -25,7 +25,7 @@ class Profil(AuditedMixin):
     code = models.CharField(
         max_length=100,
         unique=True,
-        help_text="Code du profil (ex: MDS_Cadres, DITAS_Direction)"
+        help_text="Code du profil (ex: MDS_Cadres, Direction_Action_Sociale)"
     )
 
     nom = models.CharField(max_length=150)

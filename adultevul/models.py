@@ -78,11 +78,6 @@ URGENCES = [
     ('HUIT_JOURS', 'Urgente : rapport sous 8 jours'),
     ('DEUX_MOIS', 'Courante : rapport sous 2 mois'),
 ]
-TRIBUNAUX = [
-    ('AIX', 'TGI Aix-en-Provence (annexe 9.1)'),
-    ('MARSEILLE', 'TGI Marseille (annexe 9.2)'),
-    ('TARASCON', 'TGI Tarascon (fiche propre au parquet)'),
-]
 MESURES_PROTECTION = [
     ('TUTELLE', 'Tutelle'),
     ('CURATELLE', 'Curatelle'),
@@ -152,7 +147,9 @@ class SituationAdulteVulnerable(models.Model):
 
     # --- protection juridique (annexes 9 et 9 bis)
     fiche = models.JSONField("Fiche de renseignements (saisie dans CID)", default=dict, blank=True)
-    tribunal = models.CharField("Parquet compétent", max_length=12, choices=TRIBUNAUX, blank=True)
+    tribunal = models.CharField("Parquet compétent", max_length=150, blank=True,
+                                help_text="Tribunal judiciaire, ex. « Tribunal judiciaire de Ville Centre » (liste "
+                                          "proposée : Administration → Identité du Département).")
     mesure_protection = models.CharField("Mesure demandée", max_length=12, choices=MESURES_PROTECTION, blank=True)
     pj_acte_naissance = models.BooleanField("Pièce : acte de naissance ou justificatif d'état civil", default=False)
     pj_fiche = models.BooleanField("Pièce : fiche de renseignements complétée", default=False)

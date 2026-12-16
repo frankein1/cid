@@ -25,6 +25,7 @@ from django.core.cache import cache
 from django.db import DatabaseError
 
 CLE_CACHE = "cid_identite_departement"
+SIGNATURE_DEFAUT = "Pour le Président du Conseil départemental, et par délégation,"
 
 
 @dataclass(frozen=True)
@@ -35,6 +36,9 @@ class Identite:
     courriel_support: str
     logo: bytes | None
     type_logo: str
+    signature_delegation: str = SIGNATURE_DEFAUT
+    tribunaux: tuple = ()
+    adresse_ars: str = ""
 
     @property
     def a_un_logo(self):
@@ -55,6 +59,9 @@ def _lire():
         courriel_support=(fiche and fiche.courriel_support) or settings.CID_SUPPORT_EMAIL,
         logo=bytes(fiche.logo) if fiche and fiche.logo else None,
         type_logo=(fiche and fiche.type_logo) or "",
+        signature_delegation=(fiche and fiche.signature_delegation.strip()) or SIGNATURE_DEFAUT,
+        tribunaux=tuple(l.strip() for l in ((fiche and fiche.tribunaux) or "").splitlines() if l.strip()),
+        adresse_ars=((fiche and fiche.adresse_ars) or "").strip(),
     )
 
 

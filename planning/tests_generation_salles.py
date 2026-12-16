@@ -32,8 +32,8 @@ class GenerationSallesTests(TestCase):
     def setUp(self):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        self.mds = MDS.objects.create(code_mds="TG1", nom="MDS ESSAI GEN", adresse="3 rue E", code_postal="13110",
-                                      ville="Port-de-Bouc")
+        self.mds = MDS.objects.create(code_mds="TG1", nom="MDS ESSAI GEN", adresse="3 rue E", code_postal="13815",
+                                      ville="Bourg-Littoral")
         self.salle = MDSReception.objects.create(mds=self.mds, nom="Salle G")
         self.agent = self.utilisateur("agent_gen", "AGGEN")
         self.agent2 = self.utilisateur("agent_gen2", "AGGEN2")

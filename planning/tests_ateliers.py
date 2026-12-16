@@ -28,10 +28,10 @@ class _Base(TestCase):
     def setUp(self):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        self.mds = MDS.objects.create(code_mds="TA1", nom="MDS ESSAI A", adresse="1 rue A", code_postal="13110",
-                                      ville="Port-de-Bouc")
-        self.autre = MDS.objects.create(code_mds="TA2", nom="MDS ESSAI B", adresse="1 rue B", code_postal="13500",
-                                        ville="Martigues")
+        self.mds = MDS.objects.create(code_mds="TA1", nom="MDS ESSAI A", adresse="1 rue A", code_postal="13815",
+                                      ville="Bourg-Littoral")
+        self.autre = MDS.objects.create(code_mds="TA2", nom="MDS ESSAI B", adresse="1 rue B", code_postal="13814",
+                                        ville="Ville Centre")
         self.agente = self.agent("nora", self.mds, "MDS_AGENTS_SOCIAUX")
         self.atelier = Atelier.objects.create(nom="Cuisine à petit prix", mds=self.mds)
         self.s = SeanceAtelier.objects.create(atelier=self.atelier, mds=self.mds, date=date(2026, 11, 20),
@@ -46,8 +46,8 @@ class _Base(TestCase):
 
     def usager(self, i, naissance, mds=None):
         return Beneficiaire.objects.create(code_interne=f"AT-{i}", civilite="MME", nom="ESSAI", prenom=f"Lina{i}",
-                                           date_naissance=naissance, adresse="3 rue C", code_postal="13110",
-                                           ville="Port-de-Bouc", mds=mds or self.mds)
+                                           date_naissance=naissance, adresse="3 rue C", code_postal="13815",
+                                           ville="Bourg-Littoral", mds=mds or self.mds)
 
 
 class ReglesTests(_Base):

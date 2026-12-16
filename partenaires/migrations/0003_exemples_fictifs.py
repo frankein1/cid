@@ -15,7 +15,7 @@ class Migration(migrations.Migration):
             model_name="partenaire",
             name="organisme",
             field=models.CharField(
-                help_text="Ex. : CMP de Ville Centre, 13 Habitat, CCAS de Adminville",
+                help_text="Ex. : CMP de Ville Centre, Office HLM Exemple, CCAS de Adminville",
                 max_length=150,
             ),
         ),

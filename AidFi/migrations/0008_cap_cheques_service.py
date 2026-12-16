@@ -80,7 +80,7 @@ class Migration(migrations.Migration):
                     "remise_paierie",
                     models.BooleanField(
                         default=False,
-                        help_text="Remise exceptionnelle par la paierie départementale (Marseille)",
+                        help_text="Remise exceptionnelle par la paierie départementale",
                     ),
                 ),
                 ("montant_accorde", models.PositiveIntegerField(blank=True, null=True)),

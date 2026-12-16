@@ -74,7 +74,7 @@ class DemandeAFASE(DemandeAide):
     La décision devient définitive après verrouillage.
     """
 
-    numero_genesis = models.CharField(max_length=50, blank=True)
+    numero_dossier_ase = models.CharField(max_length=50, blank=True)
     premiere_demande = models.BooleanField(default=True)
     duree_demande = models.PositiveSmallIntegerField(default=1)
 

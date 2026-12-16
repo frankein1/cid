@@ -42,7 +42,7 @@ class OperateurASELL(models.Model):
     nature = models.CharField(max_length=5, choices=NATURES, default=ASELL)
     thematique = models.CharField("Thématique", max_length=12, choices=THEMATIQUES, default=GENERALISTE)
     territoire = models.TextField(blank=True, help_text="Tel qu'écrit dans la liste : communes, « 13e et 14e "
-                                                        "arrondissements de Marseille », « Département »…")
+                                                        "arrondissements de Paris », « Département »…")
     public_specifique = models.CharField("Public spécifique", max_length=255, blank=True)
     annee = models.PositiveSmallIntegerField("Année de la convention", null=True, blank=True)
     actif = models.BooleanField(default=True)

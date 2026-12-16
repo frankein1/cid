@@ -79,8 +79,8 @@ def afase_creer_ou_modifier(request, beneficiaire_id=None, demande_id=None):
             user=request.user,
             demande=demande,
         )
-        if not demande and beneficiaire.numero_genesis:
-            form.fields["numero_genesis"].initial = beneficiaire.numero_genesis
+        if not demande and beneficiaire.numero_dossier_ase:
+            form.fields["numero_dossier_ase"].initial = beneficiaire.numero_dossier_ase
 
     from AidFi.forms.afase_workflow_form import enfants_proposes
     from AidFi.services.aide_decision import referentiel as referentiel_afase

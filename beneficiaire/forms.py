@@ -82,7 +82,7 @@ class BeneficiaireForm(forms.ModelForm):
             "mds": forms.Select(),
             "referent_mds": forms.Select(),
             # ✅ CORRECTION : Virgule unique et placement correct
-            'numero_genesis': forms.TextInput(attrs={
+            'numero_dossier_ase': forms.TextInput(attrs={
                 'class': 'form-control', 
                 'placeholder': 'Ex: G123456'
             }),

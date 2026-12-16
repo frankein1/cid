@@ -29,15 +29,15 @@ class FixturesNotes:
     def setUp(self):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        self.origine = MDS.objects.create(code_mds="NP1", nom="MDS ORIGINE", adresse="1 rue A", code_postal="13110", ville="Port-de-Bouc")
-        self.accueil = MDS.objects.create(code_mds="NP2", nom="MDS ACCUEIL", adresse="1 rue B", code_postal="13500", ville="Martigues")
+        self.origine = MDS.objects.create(code_mds="NP1", nom="MDS ORIGINE", adresse="1 rue A", code_postal="13815", ville="Bourg-Littoral")
+        self.accueil = MDS.objects.create(code_mds="NP2", nom="MDS ACCUEIL", adresse="1 rue B", code_postal="13814", ville="Ville Centre")
         self.ts = self.agent("ts", self.origine)
         self.collegue = self.agent("collegue", self.origine)
         self.cadre = self.agent("cadre", self.origine, cadre=True)
         self.nouveau = self.agent("nouveau", self.accueil)
         self.b = Beneficiaire.objects.create(code_interne="NP-1", civilite="MME", nom="ESSAI", prenom="Nora",
-                                             date_naissance=date(1985, 4, 2), adresse="5 rue E", code_postal="13110",
-                                             ville="Port-de-Bouc", mds=self.origine)
+                                             date_naissance=date(1985, 4, 2), adresse="5 rue E", code_postal="13815",
+                                             ville="Bourg-Littoral", mds=self.origine)
 
     def agent(self, login, mds, cadre=False):
         u = User.objects.create_user(login, password="x", matricule=login.upper(), first_name=login.title())

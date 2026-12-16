@@ -32,7 +32,7 @@ Document de référence pour le développement. Les textes d'aide sont dans `doc
 - Avertissement à l'envoi d'une pièce jointe non indexée à la GED.
 - Suppression automatique 15 jours après clôture d'un message (avec journalisation).
 - Feuille de transfert signée par le cadre, jointe au dossier.
-- Circuits MDS de tri et fusion de doublons (après décision sur l'import SAP).
+- Circuits MDS de tri et fusion de doublons (après décision sur l'import depuis l'ancien logiciel d'accueil).
 
 ## Tests
 

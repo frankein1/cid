@@ -25,8 +25,8 @@ JOUR = date(2026, 12, 1)
 
 class SalleOccupeeTests(TestCase):
     def setUp(self):
-        self.mds = MDS.objects.create(code_mds="TS1", nom="MDS ESSAI SALLE", adresse="2 rue D", code_postal="13110",
-                                      ville="Port-de-Bouc")
+        self.mds = MDS.objects.create(code_mds="TS1", nom="MDS ESSAI SALLE", adresse="2 rue D", code_postal="13815",
+                                      ville="Bourg-Littoral")
         self.salle = MDSReception.objects.create(mds=self.mds, nom="Salle D")
         self.agent = User.objects.create_user("agent_salle", password="x", matricule="AGSALLE")
 
@@ -80,23 +80,23 @@ class MemoLieuEtHorairesTests(TestCase):
 
     def setUp(self):
         from beneficiaire.models import Beneficiaire
-        self.mds = MDS.objects.create(code_mds="TL1", nom="MDS ESSAI LIEU", adresse="4 rue F", code_postal="13110",
-                                      ville="Port-de-Bouc")
+        self.mds = MDS.objects.create(code_mds="TL1", nom="MDS ESSAI LIEU", adresse="4 rue F", code_postal="13815",
+                                      ville="Bourg-Littoral")
         self.salle = MDSReception.objects.create(mds=self.mds, nom="Salle F")
         self.usager = Beneficiaire.objects.create(
             code_interne="AT-L1", civilite="MME", nom="BARBIER", prenom="Sofia", date_naissance=date(1980, 2, 2),
-            adresse="5 rue G", code_postal="13500", ville="Martigues", telephone_mobile="0600000001")
+            adresse="5 rue G", code_postal="13814", ville="Ville Centre", telephone_mobile="0600000001")
 
     def test_memo_domicile_avec_precision(self):
         from planning.forms import memo_domicile
-        self.assertEqual(memo_domicile(self.usager), "Domicile : 5 rue G, 13500 Martigues")
+        self.assertEqual(memo_domicile(self.usager), "Domicile : 5 rue G, 13814 Ville Centre")
         self.assertEqual(memo_domicile(self.usager, " 2e étage "),
-                         "Domicile : 5 rue G, 13500 Martigues – 2e étage")
+                         "Domicile : 5 rue G, 13814 Ville Centre – 2e étage")
 
     def test_memo_mds_avec_salle(self):
         from planning.forms import memo_mds
-        self.assertEqual(memo_mds(self.mds), "MDS : 4 rue F, 13110 Port-de-Bouc")
-        self.assertEqual(memo_mds(self.mds, self.salle), "MDS : 4 rue F, 13110 Port-de-Bouc")
+        self.assertEqual(memo_mds(self.mds), "MDS : 4 rue F, 13815 Bourg-Littoral")
+        self.assertEqual(memo_mds(self.mds, self.salle), "MDS : 4 rue F, 13815 Bourg-Littoral")
 
     def test_heures_ouverture(self):
         from planning.agenda import dans_heures_ouverture

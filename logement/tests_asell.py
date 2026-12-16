@@ -106,30 +106,35 @@ class OperateursAsellTests(TestCase):
         from types import SimpleNamespace as NS
         from .services import asell_operateurs as AO
         op = lambda t: OperateurASELL(sigle="X", territoire=t)                       # noqa: E731
-        aubagne = NS(code_postal="13400", ville="AUBAGNE")
-        self.assertTrue(AO.couvre(op("Communes de Aubagne, Auriol et La Penne"), aubagne.code_postal, aubagne.ville))
-        self.assertFalse(AO.couvre(op("Gardanne, Biver"), aubagne.code_postal, aubagne.ville))
-        self.assertTrue(AO.couvre(op("Département"), "13400", "AUBAGNE"))
-        self.assertTrue(AO.couvre(op("St Mitre les Remparts"), "13920", "SAINT MITRE LES REMPARTS"))
+        adminville = NS(code_postal="13813", ville="ADMINVILLE")
+        self.assertTrue(AO.couvre(op("Communes de Adminville, Val-Paisible et La Rive"), adminville.code_postal, adminville.ville))
+        self.assertFalse(AO.couvre(op("Port-Village, Saint-Exemple"), adminville.code_postal, adminville.ville))
+        self.assertTrue(AO.couvre(op("Département"), "13813", "ADMINVILLE"))
+        self.assertTrue(AO.couvre(op("St Exemple les Pins"), "13816", "SAINT EXEMPLE LES PINS"))
+        # Paris, Lyon, Marseille : par arrondissement (règle nationale, valable pour tout Département)
         self.assertTrue(AO.couvre(op("13ème et 14ème arrondissements de Marseille"), "13013", "MARSEILLE"))
         self.assertFalse(AO.couvre(op("1er, 2ème et 3ème arrondissements de Marseille"), "13013", "MARSEILLE"))
         self.assertTrue(AO.couvre(op("Marseille"), "13008", "MARSEILLE"))
-        self.assertFalse(AO.couvre(op("Résidence sociale ACPM - 13013 Marseille"), "13013", "MARSEILLE"))
+        self.assertTrue(AO.couvre(op("7ème et 8ème arrondissements de Lyon"), "69008", "LYON"))
+        self.assertFalse(AO.couvre(op("7ème et 8ème arrondissements de Lyon"), "69003", "LYON"))
+        self.assertFalse(AO.couvre(op("Marseille"), "69008", "LYON"))
+        self.assertTrue(AO.couvre(op("16ème arrondissement de Paris"), "75116", "PARIS"))
+        self.assertFalse(AO.couvre(op("Résidence sociale Exemple - 69003 Lyon"), "69003", "LYON"))
 
     def test_import_cellules_fusionnees(self):
         from .services import asell_operateurs as AO
         entete = "Sigle opérateurs;Nom opérateurs;Adresse;Code postal et ville;Téléphone;Adresses mail;Territoires;Nature;Thématique;Complément thématique\n"
-        corps = ("AAA;Association A;1 rue X;13003 MARSEILLE;04;a@a.example.com;Marseille;ASELL;Généraliste;\n"
+        corps = ("AAA;Association A;1 rue X;13814 VILLE CENTRE;04;a@a.example.com;Ville Centre;ASELL;Généraliste;\n"
                  ";;;;;;Résidence A - 1 rue Y;;Généraliste;à public spécifique Résidence A\n"
                  ";;;;;;;;Renforcé;\n"
-                 "BBB;Association B;2 rue Z;13100 AIX;04;;Aix en Provence;ASC;Ateliers Recherche Logement;\n")
+                 "BBB;Association B;2 rue Z;13813 ADMINVILLE;04;;Adminville;ASC;Ateliers Recherche Logement;\n")
         n, anciens, erreurs, avertissements = AO.importer((entete + corps).encode("utf-8"), "liste_2025.csv")
         self.assertEqual((n, anciens, erreurs), (4, 0, []))
-        self.assertEqual(OperateurASELL.objects.filter(sigle="AAA", thematique="RENFORCE", territoire="Marseille").count(), 1)
+        self.assertEqual(OperateurASELL.objects.filter(sigle="AAA", thematique="RENFORCE", territoire="Ville Centre").count(), 1)
         self.assertEqual(OperateurASELL.objects.get(territoire__startswith="Résidence").public_specifique, "Résidence A")
         self.assertEqual(OperateurASELL.objects.get(sigle="BBB").nature, "ASC")
         self.assertEqual(OperateurASELL.objects.first().annee, 2025)
-        self.assertEqual(OperateurASELL.objects.get(sigle="AAA", thematique="GENERALISTE", public_specifique="").territoire, "Marseille")
+        self.assertEqual(OperateurASELL.objects.get(sigle="AAA", thematique="GENERALISTE", public_specifique="").territoire, "Ville Centre")
         self.assertTrue(any("sans sigle" in a for a in avertissements))
         # un nouvel import désactive l'ancienne liste sans l'effacer
         n2, anciens2, erreurs2, _ = AO.importer((entete + "CCC;C;;;;;Autre;ASELL;Généraliste;\n").encode(), "x.csv")
