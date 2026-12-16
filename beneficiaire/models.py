@@ -154,6 +154,10 @@ class Beneficiaire(models.Model):
     telephone_mobile = models.CharField(max_length=20, blank=True)
     telephone_fixe = models.CharField(max_length=20, blank=True)
     email = models.EmailField(blank=True)
+    # Consentement de l'usager (RGPD) : sans cette case cochée, CID n'envoie aucun rappel de rendez-vous.
+    accepte_rappels_courriel = models.BooleanField(
+        "Accepte les rappels de rendez-vous par courriel", default=False,
+        help_text="À cocher seulement si l'usager l'a demandé ou accepté. Il peut changer d'avis à tout moment.")
 
     # Rattachement structurel
     mds = models.ForeignKey('mds.MDS', on_delete=models.SET_NULL, null=True, related_name='beneficiaires')
