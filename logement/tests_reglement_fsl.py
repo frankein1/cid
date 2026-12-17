@@ -1,5 +1,5 @@
 # =============================================================================
-# CID - Application web pour les Maisons Départementales de la Solidarité
+# CID - Application web de gestion des dossiers sociaux numériques
 # Copyright (c) 2026 Frederic Cotta & Eric Janoyer
 # assistance technique : IA
 # SPDX-License-identifier : AGPL-3.0-or-later
