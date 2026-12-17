@@ -48,6 +48,7 @@ __all__ = [
     'DureeConservation',
     'IdentiteDepartement',
     'ImportGeneralParametres',
+    'VocabulaireTerritoire',
     'IdentiteProConnect',
 ]
 from .proconnect import IdentiteProConnect  # noqa: E402,F401
