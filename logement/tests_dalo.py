@@ -55,15 +55,15 @@ class AlerteDaloAffichageTests(TestCase):
     def setUp(self):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        self.mds = MDS.objects.create(code_mds="TD1", nom="MDS DALO", adresse="1 rue A", code_postal="13110",
-                                      ville="Port-de-Bouc", email="mds@exemple.fr")
+        self.mds = MDS.objects.create(code_mds="TD1", nom="MDS DALO", adresse="1 rue A", code_postal="13815",
+                                      ville="Bourg-Littoral", email="mds@exemple.fr")
         u = User.objects.create_user("amina", password="x", matricule="AMINA", first_name="Amina", last_name="ESSAI")
         u.profils.add(Profil.objects.get(code="MDS_AGENTS_SOCIAUX"))
         UserMDSProfile.objects.create(user=u, mds=self.mds, actif=True, principale=True)
         self.ts = u
         self.b = Beneficiaire.objects.create(code_interne="DA-1", civilite="MME", nom="USAGER", prenom="Clara",
-                                             date_naissance="1990-01-01", adresse="3 rue C", code_postal="13110",
-                                             ville="Port-de-Bouc", mds=self.mds)
+                                             date_naissance="1990-01-01", adresse="3 rue C", code_postal="13815",
+                                             ville="Bourg-Littoral", mds=self.mds)
         DemandeLogementSocial.objects.create(beneficiaire=self.b, nud="NUD123", dalo_depose=True,
                                              dalo_date=date(2025, 1, 10), dalo_etat='EN_COURS')
 
@@ -79,16 +79,16 @@ class RecoursDaloCerfaTests(TestCase):
     def setUp(self):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        self.mds = MDS.objects.create(code_mds="DA1", nom="MDS DALO", adresse="1 rue A", code_postal="13110",
-                                      ville="Port-de-Bouc", email="mds@exemple.fr")
-        self.autre = MDS.objects.create(code_mds="DA2", nom="MDS AUTRE", adresse="2 rue B", code_postal="13500",
-                                        ville="Martigues", email="autre@exemple.fr")
+        self.mds = MDS.objects.create(code_mds="DA1", nom="MDS DALO", adresse="1 rue A", code_postal="13815",
+                                      ville="Bourg-Littoral", email="mds@exemple.fr")
+        self.autre = MDS.objects.create(code_mds="DA2", nom="MDS AUTRE", adresse="2 rue B", code_postal="13814",
+                                        ville="Ville Centre", email="autre@exemple.fr")
         self.ts = self.agent("nadia", self.mds)
         self.hors = self.agent("karim", self.autre)
         self.b = Beneficiaire.objects.create(code_interne="DA-1", civilite="MME", nom="ESSAI", prenom="Clara",
                                              nom_naissance="ESSAI", date_naissance=date(1990, 1, 1),
-                                             adresse="12 rue des Lilas", code_postal="13110",
-                                             ville="Port-de-Bouc", telephone_mobile="06 12 34 56 78",
+                                             adresse="12 rue des Lilas", code_postal="13815",
+                                             ville="Bourg-Littoral", telephone_mobile="06 12 34 56 78",
                                              mds=self.mds)
         DemandeLogementSocial.objects.create(beneficiaire=self.b, nud="123456789")
 
@@ -153,7 +153,7 @@ class RecoursDaloCerfaTests(TestCase):
         r.ressources_mois, r.ressources_annee_avis = 'octobre 2026', '2025'
         r.ressources = {'SALAIRE|vous': '1200', 'AAH|p1': '900', 'PENSION_INVALIDITE|p3': '250'}
         r.pcb, r.surendettement = 'OUI', 'NON'
-        r.lieux_travail = [{'activite': 'salarié', 'contrat': 'CDD', 'entreprise': 'Crèche', 'commune': 'Port-de-Bouc'},
+        r.lieux_travail = [{'activite': 'salarié', 'contrat': 'CDD', 'entreprise': 'Crèche', 'commune': 'Bourg-Littoral'},
                            {'nom': 'Dupont Léo', 'contrat': 'INTERIM'}] + [{} for _ in range(6)]
         r.save()
         rep = self.client_de(self.ts).get("/logement/dalo/DA-1/cerfa.pdf")

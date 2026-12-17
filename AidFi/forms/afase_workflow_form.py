@@ -37,7 +37,7 @@ from ged.models import DocumentGED
 
 class AFASEWorkflowForm(forms.Form):
     demandeur = forms.ModelChoiceField(queryset=Beneficiaire.objects.none(), label="Personne ayant formulé la demande")
-    numero_genesis = forms.CharField(max_length=50, required=False, label="Numéro GENESIS")
+    numero_dossier_ase = forms.CharField(max_length=50, required=False, label="N° de dossier ASE")
     premiere_demande = forms.BooleanField(required=False)
     avis_ts = forms.ChoiceField(choices=DemandeAFASE.AVIS_TS_CHOICES, label="Avis du travailleur social")
     montant_sollicite = forms.DecimalField(min_value=0)
@@ -108,7 +108,7 @@ class AFASEWorkflowForm(forms.Form):
         if demande:
             self.initial.update({
                 "demandeur": getattr(demande, "demandeur", None),
-                "numero_genesis": demande.numero_genesis,
+                "numero_dossier_ase": demande.numero_dossier_ase,
                 "premiere_demande": demande.premiere_demande,
                 "avis_ts": demande.avis_ts,
                 "montant_sollicite": demande.montant_sollicite,
@@ -146,8 +146,8 @@ class AFASEWorkflowForm(forms.Form):
                     "nb_personnes_foyer": budget.nb_personnes_foyer,
                 })
         else:
-            if beneficiaire.numero_genesis:
-                self.initial["numero_genesis"] = beneficiaire.numero_genesis
+            if beneficiaire.numero_dossier_ase:
+                self.initial["numero_dossier_ase"] = beneficiaire.numero_dossier_ase
             self.initial["historique_aides"] = historique_aides_cid(beneficiaire)
             self.initial["allocataire_caf"] = True if beneficiaire.numero_caf else None
         self.initial.setdefault("nb_personnes_foyer", nb_personnes_au_foyer(beneficiaire))
@@ -196,10 +196,10 @@ class AFASEWorkflowForm(forms.Form):
 
     @transaction.atomic
     def save(self):
-        numero_genesis = self.cleaned_data.get("numero_genesis")
-        if numero_genesis and self.beneficiaire.numero_genesis != numero_genesis:
-            self.beneficiaire.numero_genesis = numero_genesis
-            self.beneficiaire.save(update_fields=["numero_genesis"])
+        numero_dossier_ase = self.cleaned_data.get("numero_dossier_ase")
+        if numero_dossier_ase and self.beneficiaire.numero_dossier_ase != numero_dossier_ase:
+            self.beneficiaire.numero_dossier_ase = numero_dossier_ase
+            self.beneficiaire.save(update_fields=["numero_dossier_ase"])
 
         if self.demande:
             demande = self.demande
@@ -222,7 +222,7 @@ class AFASEWorkflowForm(forms.Form):
             )
 
         demande.demandeur = self.cleaned_data["demandeur"]
-        demande.numero_genesis = self.cleaned_data["numero_genesis"]
+        demande.numero_dossier_ase = self.cleaned_data["numero_dossier_ase"]
         demande.premiere_demande = self.cleaned_data["premiere_demande"]
         demande.avis_ts = self.cleaned_data["avis_ts"]
         demande.montant_sollicite = self.cleaned_data["montant_sollicite"]

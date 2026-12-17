@@ -33,8 +33,8 @@ Trois profils pour le SL, attribués dans *Comptes & droits* :
 **Dans le dossier d'expulsion,** le SL saisit le **code usager CID**, ou CID retrouve l'usager par le **n° allocataire** s'il est unique.
 - Le dossier est alors rattaché à l'usager et part à **sa MDS** : nom et prénom se remplissent seuls.
 - Depuis le dossier, le SL peut aussi chercher l'usager (code, n° CAF, ou deux éléments parmi nom, prénom, date de naissance). CID propose d'office les correspondances sur le n° allocataire ou sur nom + prénom.
-- **Le SL ouvre et affecte les dossiers** : par arrondissement à Marseille, par ville ailleurs. Une MDS n'ouvre pas de dossier et ne change pas l'affectation.
-- **Secteur des MDS** : chaque MDS indique les villes, arrondissements ou codes postaux qu'elle couvre (fiche de la MDS → *Secteur*, par ex. « Adminville, Saint-Exemple », ou « 13001, 13002 » à Marseille ; « Marseille 3e » et les codes INSEE sont aussi reconnus). Pour un usager inconnu, CID **propose** la MDS du secteur d'après l'adresse de la fiche, dans le formulaire comme sur le dossier. Le SL confirme ou choisit une autre MDS : il garde le dernier mot.
+- **Le SL ouvre et affecte les dossiers** : par arrondissement à Paris, Lyon et Marseille, par ville ailleurs. Une MDS n'ouvre pas de dossier et ne change pas l'affectation.
+- **Secteur des MDS** : chaque MDS indique les villes, arrondissements ou codes postaux qu'elle couvre (fiche de la MDS → *Secteur*, par ex. « Adminville, Saint-Exemple », ou « 69001, 69002 » à Lyon ; « Lyon 3e » et les codes INSEE sont aussi reconnus, de même pour Paris et Marseille). Pour un usager inconnu, CID **propose** la MDS du secteur d'après l'adresse de la fiche, dans le formulaire comme sur le dossier. Le SL confirme ou choisit une autre MDS : il garde le dernier mot.
 - **Usager inconnu de CID** : la MDS reçoit les informations minimales de la fiche du SL et fait la **mise à disposition** prévue par la procédure. Si le ménage est ensuite suivi et créé dans CID, la MDS peut rattacher le dossier à cet usager de sa MDS ; l'affectation, elle, reste au SL.
 
 Côté MDS :
@@ -107,7 +107,7 @@ Le SL et son secrétariat voient tout le Département ; une MDS voit ses dossier
 - CCAPEX locale, si elle suit le ménage : 10 jours ouvrés avant l'audience ;
 - transmission du DSF ou du bordereau au juge et à la CCAPEX : 5 jours ouvrés avant l'audience.
 Ces échéances apparaissent dans les alertes du dossier, tant que l'audience est à venir et que l'action n'est pas faite.
-Points à trancher : la note locale de Marseille (dsf.marseille) parle de 15 jours avant l'audience pour la transmission.
+Points à trancher : certaines notes locales prévoient 15 jours avant l'audience pour la transmission.
 
 Bloc **Diagnostic social et financier** du dossier (`logement/views/v_expulsion_mds.py`, `services/expulsion_mds.py`).
 

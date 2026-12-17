@@ -1208,7 +1208,7 @@ class Command(BaseCommand):
                 date_reception=recu, date_notification_mds=notif,
                 mds=mds1 if circuit == D.Circuit.MDS else None, agent_assigne=agent,
                 nom_usager=nom, prenom_usager=prenom, objet=f"[démo] {objet}",
-                resume_demande="Demande fictive de démonstration.", reference_sap="SAP-DEMO",
+                resume_demande="Demande fictive de démonstration.", reference_accueil="ACC-DEMO",
                 emetteur="Service fictif", cree_par=sas, **champs)
             HistoriqueRU.objects.create(demande=demande, action="CREATION", acteur=sas, detail="Demande fictive")
             return demande
@@ -1287,7 +1287,7 @@ class Command(BaseCommand):
 
         proposition = creer("FICTIF", "Odette", "VALIDEE",
                             "Personne vulnérable, altération des facultés constatée, demande de protection (fictif).",
-                            tribunal="AIX", mesure_protection="TUTELLE", pj_acte_naissance=True, pj_fiche=True,
+                            tribunal="Tribunal judiciaire de Ville Centre (fictif)", mesure_protection="TUTELLE", pj_acte_naissance=True, pj_fiche=True,
                             pj_certificat=True)
         CelluleEvaluation.objects.create(
             situation=proposition, date_cellule=j - timedelta(days=20), urgence="DEUX_MOIS",

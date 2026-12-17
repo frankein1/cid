@@ -127,7 +127,7 @@
         {% if peut_fiche %}<a href="{% url 'adultevul:fiche' situation.pk %}" class="block text-sm text-blue-700 hover:underline">Fiche de renseignements (saisie dans CID)</a>{% endif %}
         {% if situation.tribunal %}
         <div class="text-sm">
-          <a href="{% url 'adultevul:fiche_parquet_pdf' situation.pk situation.tribunal %}" target="_blank" class="text-blue-700 hover:underline">Formulaire du parquet à l'écran (PDF remplissable)</a>
+          <a href="{% url 'adultevul:fiche_parquet_pdf' situation.pk %}" target="_blank" class="text-blue-700 hover:underline">Fiche de renseignements à l'écran (PDF remplissable)</a>
           <div class="text-xs text-gray-500">À n'imprimer qu'en cas de nécessité absolue.</div>
         </div>
         {% endif %}

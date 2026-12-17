@@ -30,18 +30,18 @@ class LogementIndigneTests(TestCase):
     def setUp(self):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        self.mds = MDS.objects.create(code_mds="TI1", nom="MDS INDIGNE", adresse="1 rue A", code_postal="13110",
-                                      ville="Port-de-Bouc", email="mds@exemple.fr")
-        self.autre = MDS.objects.create(code_mds="TI2", nom="MDS AUTRE", adresse="2 rue B", code_postal="13500",
-                                        ville="Martigues", email="autre@exemple.fr")
+        self.mds = MDS.objects.create(code_mds="TI1", nom="MDS INDIGNE", adresse="1 rue A", code_postal="13815",
+                                      ville="Bourg-Littoral", email="mds@exemple.fr")
+        self.autre = MDS.objects.create(code_mds="TI2", nom="MDS AUTRE", adresse="2 rue B", code_postal="13814",
+                                        ville="Ville Centre", email="autre@exemple.fr")
         self.ts = self.agent("amina", self.mds, "MDS_AGENTS_SOCIAUX")
         self.cadre = self.agent("hugo", self.mds, "MDS_RESPONSABLE")
         self.mds.responsable = self.cadre
         self.mds.save()
         self.hors = self.agent("lea", self.autre, "MDS_AGENTS_SOCIAUX")
         self.b = Beneficiaire.objects.create(code_interne="IN-1", civilite="MME", nom="ESSAI", prenom="Clara",
-                                             date_naissance="1990-01-01", adresse="3 rue C", code_postal="13110",
-                                             ville="Port-de-Bouc", mds=self.mds)
+                                             date_naissance="1990-01-01", adresse="3 rue C", code_postal="13815",
+                                             ville="Bourg-Littoral", mds=self.mds)
 
     def agent(self, login, mds, profil):
         u = User.objects.create_user(login, password="x", matricule=login.upper(), first_name=login.title(),
@@ -179,8 +179,8 @@ class LogementIndigneTests(TestCase):
         from datetime import date, time
         from planning.models import CreneauRdv
         autre = Beneficiaire.objects.create(code_interne="IN-2", civilite="M.", nom="AUTRE", prenom="Paul",
-                                            date_naissance="1980-01-01", adresse="4 rue D", code_postal="13110",
-                                            ville="Port-de-Bouc", mds=self.mds)
+                                            date_naissance="1980-01-01", adresse="4 rue D", code_postal="13815",
+                                            ville="Bourg-Littoral", mds=self.mds)
         rdv = CreneauRdv.objects.create(date=date(2026, 11, 5), heure_debut=time(9), heure_fin=time(9, 30),
                                         beneficiaire=autre, mds=self.mds, agent=self.ts, modalite='VAD')
         s = self.nouveau(code="IN-1")
@@ -301,8 +301,8 @@ class LogementIndigneTests(TestCase):
         self.assertIsNone(s.creneau)
         # usager d'une autre MDS
         autre_usager = Beneficiaire.objects.create(code_interne="IN-3", civilite="M.", nom="HORS", prenom="Luc",
-                                                   date_naissance="1975-01-01", adresse="5 rue E", code_postal="13500",
-                                                   ville="Martigues", mds=self.autre)
+                                                   date_naissance="1975-01-01", adresse="5 rue E", code_postal="13814",
+                                                   ville="Ville Centre", mds=self.autre)
         s3 = SHI.objects.create(beneficiaire=autre_usager, mds=self.mds, origine='VAD', cree_par=self.ts)
         c.post(f"/logement/indigne/{s3.pk}/action/", {"action": "creer_rdv_vad", "date": futur.isoformat(),
                                                      "heure_debut": "14:00", "heure_fin": "14:30"})
@@ -318,17 +318,17 @@ class LogementIndigneStatsTests(TestCase):
     def setUp(self):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        self.mds = MDS.objects.create(code_mds="ST1", nom="MDS STATS", adresse="1 rue A", code_postal="13110",
-                                      ville="Port-de-Bouc", email="mds@exemple.fr")
-        self.autre = MDS.objects.create(code_mds="ST2", nom="MDS AUTRE", adresse="2 rue B", code_postal="13500",
-                                        ville="Martigues", email="autre@exemple.fr")
+        self.mds = MDS.objects.create(code_mds="ST1", nom="MDS STATS", adresse="1 rue A", code_postal="13815",
+                                      ville="Bourg-Littoral", email="mds@exemple.fr")
+        self.autre = MDS.objects.create(code_mds="ST2", nom="MDS AUTRE", adresse="2 rue B", code_postal="13814",
+                                        ville="Ville Centre", email="autre@exemple.fr")
         self.ts = self.agent("sophie", self.mds)
         self.hors = self.agent("bruno", self.autre)
         self.admin = User.objects.create_superuser("admin_stats", password="x", matricule="ADMSTATS",
                                                    first_name="Admin", last_name="ESSAI")
         self.b = Beneficiaire.objects.create(code_interne="ST-1", civilite="MME", nom="ESSAI", prenom="Clara",
-                                             date_naissance="1990-01-01", adresse="3 rue C", code_postal="13110",
-                                             ville="Port-de-Bouc", mds=self.mds)
+                                             date_naissance="1990-01-01", adresse="3 rue C", code_postal="13815",
+                                             ville="Bourg-Littoral", mds=self.mds)
         SignalementHabitatIndigne.objects.create(
             beneficiaire=self.b, mds=self.mds, origine='VAD', statut='ENVOYE', date_envoi="2026-10-01",
             enquete_salubrite=True, bascule_dalo=True, permis_ville=True,

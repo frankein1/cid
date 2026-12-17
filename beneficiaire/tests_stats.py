@@ -30,8 +30,8 @@ class StatsTests(TestCase):
     def setUp(self):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        self.m1 = MDS.objects.create(code_mds="TS1", nom="MDS UN", adresse="1 rue A", code_postal="13110", ville="Port-de-Bouc")
-        self.m2 = MDS.objects.create(code_mds="TS2", nom="MDS DEUX", adresse="1 rue B", code_postal="13500", ville="Martigues")
+        self.m1 = MDS.objects.create(code_mds="TS1", nom="MDS UN", adresse="1 rue A", code_postal="13815", ville="Bourg-Littoral")
+        self.m2 = MDS.objects.create(code_mds="TS2", nom="MDS DEUX", adresse="1 rue B", code_postal="13814", ville="Ville Centre")
         self.as1 = self.agent("lina", self.m1, "MDS_AGENTS_SOCIAUX")
         self.cadre = self.agent("hugo", self.m1, "MDS_RESPONSABLE")
         self.usagers = [self.usager(i, self.m1) for i in range(7)]
@@ -63,7 +63,7 @@ class StatsTests(TestCase):
     def usager(self, i, mds):
         return Beneficiaire.objects.create(code_interne=f"ST-{mds.code_mds}-{i}", civilite="MME", nom="ESSAI",
                                            prenom=f"Emma{i}", date_naissance=date(1980 + i, 1, 1), adresse="3 rue C",
-                                           code_postal="13110", ville="Port-de-Bouc", mds=mds)
+                                           code_postal="13815", ville="Bourg-Littoral", mds=mds)
 
     def test_calculs(self):
         r = st.calculer(st.Perimetre([self.m1.pk], True), D, F)

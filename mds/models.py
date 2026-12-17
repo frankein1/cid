@@ -131,15 +131,15 @@ class MDS(AuditedMixin):
         return re.sub(r"\b(ST|STE)\b", lambda m: "SAINT" if m.group(1) == "ST" else "SAINTE", t)
 
     def couvre(self, code_postal, ville):
-        """Le secteur couvre-t-il cette adresse ? Paris, Lyon, Marseille : par arrondissement (13001 = « Marseille 1er »
-        = INSEE 13201) ; ailleurs : par ville ou code postal."""
-        from core.utils.arrondissements import arrondissement
+        """Le secteur couvre-t-il cette adresse ? Paris, Lyon et Marseille : par arrondissement (69003 = « Lyon 3e »
+        = INSEE 69383) ; ailleurs : par ville ou code postal."""
+        from core.utils import arrondissements
         cp, v = (code_postal or "").strip(), self._norme(ville)
         cles = {cp, v} - {""}
-        arr = arrondissement(cp)
-        if arr:                                              # arrondissements de Paris, Lyon, Marseille
-            cles |= arr.libelles()
-            cles.discard(arr.ville)
+        arr = arrondissements.cles(cp)
+        if arr:                                          # une partie de la ville seulement, pas la ville entière
+            cles |= arr
+            cles.discard(arrondissements.arrondissement(cp)[0])
         return any(self._norme(c) in cles for c in (self.communes or []))
 
     @classmethod

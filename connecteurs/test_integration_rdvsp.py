@@ -60,8 +60,8 @@ class IntegrationRDVSolidarites(LiveServerTestCase):
             "RDVSP_PREFIXE": "cid-essai"})   # la sonde a déjà pris les références « cid-… »
         self.env.start()
         self.addCleanup(self.env.stop)
-        self.mds = MDS.objects.create(code_mds="T2", nom="MDS TEST 02", adresse="2 rue des Essais", code_postal="13110",
-                                      ville="Port-de-Bouc", latitude=43.405, longitude=4.987)
+        self.mds = MDS.objects.create(code_mds="T2", nom="MDS TEST 02", adresse="2 rue des Essais", code_postal="13815",
+                                      ville="Bourg-Littoral", latitude=43.405, longitude=4.987)
         self.agente = User.objects.create_user("ines", password="x", first_name="Inès", last_name="ESSAI",
                                                email=self.seed["agente_email"], matricule="INES")
         UserMDSProfile.objects.create(user=self.agente, mds=self.mds, actif=True, principale=True)
@@ -79,7 +79,7 @@ class IntegrationRDVSolidarites(LiveServerTestCase):
                                             heure_debut=time(9), heure_fin=time(12))
         self.benef = Beneficiaire.objects.create(code_interne="INT-RSA", civilite="MME", nom="ESSAI", prenom="Lucie",
                                                  date_naissance=date(1990, 1, 1), adresse="3 rue C",
-                                                 code_postal="13110", ville="Port-de-Bouc", mds=self.mds)
+                                                 code_postal="13815", ville="Bourg-Littoral", mds=self.mds)
         # usager côté RDV-Solidarités (étape 2 : créé par CID au moment de l'invitation)
         from connecteurs import rdv_service_public as api
         u = api.Client(self.admin).appel("POST", "/users", json={

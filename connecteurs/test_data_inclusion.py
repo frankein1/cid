@@ -29,23 +29,23 @@ from mds.models import MDS, UserMDSProfile
 from partenaires.models import Partenaire
 
 STRUCTURES = [
-    {"id": "src--s1", "nom": "Association fictive du Golfe", "siret": "00000000000001", "code_postal": "13110",
-     "code_insee": "13077", "commune": "Port-de-Bouc", "adresse": "1 quai fictif", "latitude": "43.405", "longitude": "4.985"},
-    {"id": "src--s2", "nom": "Centre fictif de Martigues", "siret": "", "code_postal": "13500", "code_insee": "13056",
-     "commune": "Martigues", "adresse": "2 rue fictive", "latitude": "43.404", "longitude": "5.048"},
+    {"id": "src--s1", "nom": "Association fictive du Golfe", "siret": "00000000000001", "code_postal": "13815",
+     "code_insee": "13915", "commune": "Bourg-Littoral", "adresse": "1 quai fictif", "latitude": "43.405", "longitude": "4.985"},
+    {"id": "src--s2", "nom": "Centre fictif de Ville Centre", "siret": "", "code_postal": "13814", "code_insee": "13914",
+     "commune": "Ville Centre", "adresse": "2 rue fictive", "latitude": "43.404", "longitude": "5.048"},
     {"id": "src--s3", "nom": "Structure fictive lyonnaise", "siret": "", "code_postal": "69001", "code_insee": "69381",
      "commune": "Lyon", "adresse": "", "latitude": "45.76", "longitude": "4.83"},
 ]
 SERVICES = [
     {"id": "src--v1", "source": "dora", "structure_id": "src--s1", "nom": "Aide au budget (fictif)", "type": "accompagnement",
      "thematiques": "['difficultes-financieres--accompagnement-budget', 'difficultes-financieres--surendettement']",
-     "publics": "['familles']", "frais": "gratuit", "modes_accueil": "['en-presentiel']", "code_postal": "13110",
-     "code_insee": "13077", "commune": "Port-de-Bouc", "latitude": "43.405", "longitude": "4.985", "date_maj": "2026-10-01",
+     "publics": "['familles']", "frais": "gratuit", "modes_accueil": "['en-presentiel']", "code_postal": "13815",
+     "code_insee": "13915", "commune": "Bourg-Littoral", "latitude": "43.405", "longitude": "4.985", "date_maj": "2026-10-01",
      "courriel": "contact@exemple.invalid", "telephone": "0400000000", "zone_eligibilite": "['13']"},
     {"id": "src--v2", "source": "soliguide", "structure_id": "src--s2", "nom": "Épicerie fictive", "type": "aide-materielle",
      "description": "Première ligne, avec « guillemets »\nseconde ligne",
      "thematiques": "['equipement-et-alimentation--alimentation']", "publics": "", "frais": "payant",
-     "modes_accueil": "['en-presentiel']", "code_postal": "13500", "commune": "Martigues", "latitude": "43.404",
+     "modes_accueil": "['en-presentiel']", "code_postal": "13814", "commune": "Ville Centre", "latitude": "43.404",
      "longitude": "5.048", "date_maj": "2026-09-15", "zone_eligibilite": ""},
     {"id": "src--v3", "source": "dora", "structure_id": "src--s3", "nom": "Service lyonnais (fictif)", "type": "information",
      "thematiques": "['difficultes-financieres--accompagnement-budget']", "code_postal": "69001", "commune": "Lyon",
@@ -117,21 +117,21 @@ class RechercheTests(TestCase):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
         di.importer(["13"], ouvrir=ouvrir_factice())
-        self.mds = MDS.objects.create(code_mds="TD1", nom="MDS ESSAI", adresse="1 rue A", code_postal="13110",
-                                      ville="Port-de-Bouc")
+        self.mds = MDS.objects.create(code_mds="TD1", nom="MDS ESSAI", adresse="1 rue A", code_postal="13815",
+                                      ville="Bourg-Littoral")
         self.agent = User.objects.create_user("ines", password="x", matricule="INES")
         self.agent.profils.add(Profil.objects.get(code="MDS_AGENTS_SOCIAUX"))
         UserMDSProfile.objects.create(user=self.agent, mds=self.mds, actif=True, principale=True)
         self.b = Beneficiaire.objects.create(code_interne="DI-1", civilite="MME", nom="ESSAI", prenom="Nora",
-                                             date_naissance=date(1990, 1, 1), adresse="3 rue C", code_postal="13500",
-                                             ville="Martigues", mds=self.mds)
+                                             date_naissance=date(1990, 1, 1), adresse="3 rue C", code_postal="13814",
+                                             ville="Ville Centre", mds=self.mds)
         self.c = Client(HTTP_HOST="localhost")
         self.c.force_login(self.agent)
 
     def test_proximite_et_filtres(self):
-        services, total, centre = di.rechercher(commune="Martigues")
+        services, total, centre = di.rechercher(commune="Ville Centre")
         self.assertEqual(services[0].nom, "Épicerie fictive")                 # 0 km
-        self.assertAlmostEqual(services[1].distance, 5.1, delta=0.5)          # Port-de-Bouc
+        self.assertAlmostEqual(services[1].distance, 5.1, delta=0.5)          # Bourg-Littoral
         self.assertEqual(di.rechercher(gratuit=True)[1], 2)                    # le payant écarté
         self.assertEqual(di.rechercher(presentiel=True)[1], 2)                 # l'atelier en ligne écarté
         self.assertEqual([s.nom for s in di.rechercher(["difficultes-financieres"])[0]], ["Aide au budget (fictif)"])
@@ -140,7 +140,7 @@ class RechercheTests(TestCase):
         budget = TypeAccompagnement.objects.get(code="budget")
         self.assertEqual(budget.thematiques_inclusion, ["difficultes-financieres"])    # correspondance installée
         r = self.c.get(f"/connecteurs/inclusion/?usager=DI-1&types={budget.pk}")
-        self.assertEqual(r.context["commune"], "Martigues")
+        self.assertEqual(r.context["commune"], "Ville Centre")
         self.assertEqual(r.context["choisies"], ["difficultes-financieres"])
         self.assertContains(r, "Aide au budget (fictif)")
         self.assertContains(self.c.get("/beneficiaire/DI-1/journal/entretien/"), "chercher-service")
@@ -151,7 +151,7 @@ class RechercheTests(TestCase):
         self.c.post(f"/connecteurs/inclusion/{s.pk}/ajouter-annuaire/")
         p = Partenaire.objects.get(reference_inclusion="src--v1")
         self.assertEqual((p.organisme, p.service, p.thematique, p.ville), (
-            "Association fictive du Golfe", "Aide au budget (fictif)", "BUDGET", "Port-de-Bouc"))
+            "Association fictive du Golfe", "Aide au budget (fictif)", "BUDGET", "Bourg-Littoral"))
         self.assertContains(self.c.get("/connecteurs/inclusion/"), "Dans l'annuaire")
 
     def test_mise_a_jour_reservee_aux_administrateurs(self):

@@ -20,7 +20,7 @@ from AidFi.services import afase_circuit as circuit
 
 
 def _dossier():
-    mds = SimpleNamespace(nom="MDS TEST 01", ville="Port-de-Bouc", email="mds@exemple.fr", type_mds="TERRITOIRE")
+    mds = SimpleNamespace(nom="MDS TEST 01", ville="Bourg-Littoral", email="mds@exemple.fr", type_mds="TERRITOIRE")
     usager = SimpleNamespace(nom="MONOP", prenom="Jean")
     decision = SimpleNamespace(montant_accorde="120,00", organisme_paiement="",
                                get_paiement_a_display=lambda: "la famille")

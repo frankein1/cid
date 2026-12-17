@@ -174,7 +174,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         option.value = item.ville;
                         // On stocke le code postal dans un attribut "data" pour le récupérer après
                         option.setAttribute('data-cp', item.cp);
-                        // Texte affiché dans la liste : "13001 - Marseille"
+                        // Texte affiché dans la liste : "75001 - Paris"
                         option.textContent = item.cp + ' - ' + item.ville;
                         villesDatalist.appendChild(option);
                     });

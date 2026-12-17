@@ -10,8 +10,8 @@
 # =============================================================================
 
 # protection_enfance/services/__init__.py
-from .circuit_ip import CircuitIPCD13
+from .circuit_ip import CircuitIP
 from .accusations_reception import ServiceAccusesReception
 from .gestion_delais import GestionnaireDelais
 
-__all__ = ['CircuitIPCD13', 'ServiceAccusesReception', 'GestionnaireDelais']
+__all__ = ['CircuitIP', 'ServiceAccusesReception', 'GestionnaireDelais']

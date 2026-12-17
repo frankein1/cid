@@ -32,7 +32,7 @@ def dashboard_ase(request):
     user = request.user
     
     # Statistiques générales (selon permissions)
-    if user.groups.filter(name__in=['DITAS_Direction', 'DGAS_Direction']).exists():
+    if user.groups.filter(name__in=['Direction_Action_Sociale', 'Direction_Generale_Solidarites']).exists():
         total_ips = InformationPreoccupante.objects.count()
         mes_ips = InformationPreoccupante.objects.filter(
             Q(referent_1=user) | Q(referent_2=user)
@@ -87,7 +87,7 @@ def ip_liste(request):
     user = request.user
     
     # Direction : voit tout
-    if user.groups.filter(name__in=['DITAS_Direction', 'DGAS_Direction']).exists():
+    if user.groups.filter(name__in=['Direction_Action_Sociale', 'Direction_Generale_Solidarites']).exists():
         ips = InformationPreoccupante.objects.all()
     
     # Autres : filtre sur MDS + référent
@@ -196,7 +196,7 @@ def ip_detail(request, ip_id):
     - Peut-il le modifier ?
     - Peut-il transmettre au Parquet ?
     """
-    # ip_id peut être le numéro (D13-00000001) ou l'ID numérique
+    # ip_id peut être le numéro (D00-00000001) ou l'ID numérique
     try:
         ip = InformationPreoccupante.objects.select_related(
             'mds_principale', 'referent_1', 'referent_2', 'auteur'
@@ -342,7 +342,7 @@ def ip_assigner_referents(request, ip_id):
     ip = get_object_or_404(InformationPreoccupante, numero=ip_id)
     
     # Seuls les cadres de la MDS principale peuvent changer les référents
-    if not request.user.groups.filter(name__in=['MDS_Cadres', 'DITAS_Direction']).exists():
+    if not request.user.groups.filter(name__in=['MDS_Cadres', 'Direction_Action_Sociale']).exists():
         messages.error(request, "Action réservée aux cadres.")
         return redirect('protection_enfance:ip_detail', ip_id=ip.numero)
     

@@ -60,12 +60,12 @@ class InvitationsTests(_Base):
         self.benef.save()
         self.sans_mail = Beneficiaire.objects.create(code_interne="T-RSA2", civilite="M.", nom="ESSAI", prenom="Noé",
                                                      date_naissance=date(1985, 2, 2), adresse="4 rue D",
-                                                     code_postal="13110", ville="Port-de-Bouc", mds=self.mds)
+                                                     code_postal="13815", ville="Bourg-Littoral", mds=self.mds)
         self.c1 = self.contrat(self.benef, 10)
         self.c2 = self.contrat(self.sans_mail, 20)
         self.contrat(Beneficiaire.objects.create(code_interne="T-LOIN", civilite="M.", nom="LOIN", prenom="Tom",
-                                                 date_naissance=date(1980, 1, 1), adresse="5 rue E", code_postal="13110",
-                                                 ville="Port-de-Bouc", mds=self.mds), 120)    # pas encore à renouveler
+                                                 date_naissance=date(1980, 1, 1), adresse="5 rue E", code_postal="13815",
+                                                 ville="Bourg-Littoral", mds=self.mds), 120)    # pas encore à renouveler
 
     def contrat(self, b, jours_restants):
         c = contrat_circuit.creer(b, self.agent)

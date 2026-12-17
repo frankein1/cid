@@ -46,7 +46,7 @@ SUMMARY:Réunion CRIP - {reunion.date_reunion.strftime('%d/%m/%Y')}
 DTSTART:{reunion.date_reunion.strftime('%Y%m%dT%H%M%S')}
 DTEND:{(reunion.date_reunion + timedelta(hours=2)).strftime('%Y%m%dT%H%M%S')}
 DESCRIPTION:{reunion.ordre_du_jour}
-LOCATION:Salle réunion CRIP - DITAS
+LOCATION:Salle réunion CRIP
 END:VEVENT
 END:VCALENDAR
         """

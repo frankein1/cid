@@ -55,8 +55,8 @@ class Service(AuditedMixin):
     direction = models.CharField(
         max_length=100,
         choices=[
-            ('DITAS', 'DITAS - Direction of Territories and Social Action'),
-            ('DEF', 'DEF - Child-Family Direction'),
+            ('ACTION_SOCIALE', "Direction de l'action sociale territoriale"),
+            ('ENFANCE_FAMILLE', 'Direction enfance-famille'),
         ],
     )
     

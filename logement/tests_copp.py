@@ -46,20 +46,20 @@ class LogementCOPPTests(TestCase):
     def setUp(self):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        self.mds = MDS.objects.create(code_mds="TC1", nom="MDS ESSAI", adresse="1 rue A", code_postal="13110",
-                                      ville="Port-de-Bouc", email="mds@exemple.fr")
-        self.prox = MDS.objects.create(code_mds="TC2", nom="MDS PROCHE", adresse="2 rue B", code_postal="13500",
-                                       ville="Martigues", type_mds=MDS.PROXIMITE, mds_territoire=self.mds)
+        self.mds = MDS.objects.create(code_mds="TC1", nom="MDS ESSAI", adresse="1 rue A", code_postal="13815",
+                                      ville="Bourg-Littoral", email="mds@exemple.fr")
+        self.prox = MDS.objects.create(code_mds="TC2", nom="MDS PROCHE", adresse="2 rue B", code_postal="13814",
+                                       ville="Ville Centre", type_mds=MDS.PROXIMITE, mds_territoire=self.mds)
         self.ts = self.agent("amina", self.mds, "MDS_AGENTS_SOCIAUX")
         self.cadre = self.agent("hugo", self.mds, "MDS_RESPONSABLE")
         self.mds.responsable = self.cadre
         self.mds.save()
         self.b = Beneficiaire.objects.create(code_interne="CO-1", civilite="MME", nom="ESSAI", prenom="Clara",
-                                             date_naissance=date(1990, 1, 1), adresse="3 rue C", code_postal="13110",
-                                             ville="Port-de-Bouc", mds=self.mds, numero_caf="1234567", nir="290010000000000")
+                                             date_naissance=date(1990, 1, 1), adresse="3 rue C", code_postal="13815",
+                                             ville="Bourg-Littoral", mds=self.mds, numero_caf="1234567", nir="290010000000000")
         self.c = Beneficiaire.objects.create(code_interne="CO-2", civilite="M.", nom="ESSAI", prenom="Yanis",
-                                             date_naissance=date(1988, 5, 5), adresse="3 rue C", code_postal="13110",
-                                             ville="Port-de-Bouc", mds=self.mds)
+                                             date_naissance=date(1988, 5, 5), adresse="3 rue C", code_postal="13815",
+                                             ville="Bourg-Littoral", mds=self.mds)
         LienFamilial.objects.create(personne_a=self.b, personne_b=self.c, type_lien="CONJOINT", vit_au_foyer=True)
         BudgetFoyer.objects.create(beneficiaire=self.b, nb_personnes_foyer=2, ressources={"v": 2, "lignes": {
             "salaire": {"demandeur": "1200", "conjoint": "0", "autres": "0"},
@@ -86,17 +86,17 @@ class LogementCOPPTests(TestCase):
     def test_demande_logement_social(self):
         r = self.client_de(self.ts).post("/logement/demande/CO-1/", {
             "nud": "NUD-ESSAI", "date_creation": (timezone.localdate() - timedelta(days=3 * 365 + 40)).isoformat(),
-            "dalo_depose": "on", "dalo_etat": "EN_COURS", "communes": ["Martigues", "", "Fos-sur-Mer"], "pmr": "on"})
+            "dalo_depose": "on", "dalo_etat": "EN_COURS", "communes": ["Ville Centre", "", "Fos-sur-Mer"], "pmr": "on"})
         self.assertEqual(r.status_code, 302)
         dl = DemandeLogementSocial.objects.get(beneficiaire=self.b)
-        self.assertEqual(dl.communes_souhaitees, ["Martigues", "Fos-sur-Mer"])
+        self.assertEqual(dl.communes_souhaitees, ["Ville Centre", "Fos-sur-Mer"])
         self.assertTrue(dl.anciennete().startswith("3 ans"))
         self.assertGreater(dl.prochain_renouvellement(), timezone.localdate())
         self.assertContains(self.client_de(self.ts).get("/beneficiaire/CO-1/"), "NUD-ESSAI")
 
     def test_saisine_preremplie_et_pieces(self):
         DemandeLogementSocial.objects.create(beneficiaire=self.b, nud="NUD-ESSAI", date_creation=date(2021, 3, 1),
-                                             dalo_depose=True, dalo_etat="REFUSE", communes_souhaitees=["Martigues"])
+                                             dalo_depose=True, dalo_etat="REFUSE", communes_souhaitees=["Ville Centre"])
         self.client_de(self.ts).post("/logement/copp/nouvelle/CO-1/")
         s = SaisineCOPP.objects.get()
         dn = s.donnees
@@ -128,7 +128,7 @@ class LogementCOPPTests(TestCase):
         s.save()
         c = self.client_de(self.ts)
         r = c.get(f"/logement/envoi/copp/{s.pk}/")
-        objet = "MDST - Port-de-Bouc - Fiche saisine rapport social et justificatifs pour COPP - ESSAI Clara"
+        objet = "MDST - Bourg-Littoral - Fiche saisine rapport social et justificatifs pour COPP - ESSAI Clara"
         self.assertContains(r, objet)
         r = c.post(f"/logement/envoi/copp/{s.pk}/", {"action": "mail", "destinataire": "copp@exemple.fr",
                                                       "objet": objet, "message": "Bonjour"})
@@ -148,7 +148,7 @@ class LogementCOPPTests(TestCase):
 
     def test_objet_mds_proximite(self):
         self.b.mds = self.prox
-        self.assertTrue(envoi.objet_mail(self.prox, "X", self.b).startswith("MDSP - Martigues - X"))
+        self.assertTrue(envoi.objet_mail(self.prox, "X", self.b).startswith("MDSP - Ville Centre - X"))
 
     @override_settings(EMAIL_BACKEND='django.core.mail.backends.dummy.EmailBackend')
     def test_messagerie_non_reglee(self):
@@ -186,7 +186,7 @@ class LogementCOPPTests(TestCase):
         self.assertEqual(envoi.papier_evite()["pages_evitees"], 0)
 
     def test_acces(self):
-        autre_mds = MDS.objects.create(code_mds="TC9", nom="MDS AUTRE", adresse="x", code_postal="13001", ville="Marseille")
+        autre_mds = MDS.objects.create(code_mds="TC9", nom="MDS AUTRE", adresse="x", code_postal="69001", ville="Lyon")
         dehors = self.agent("ines", autre_mds, "MDS_AGENTS_SOCIAUX")
         self.assertEqual(self.client_de(dehors).post("/logement/copp/nouvelle/CO-1/").status_code, 403)
         self.assertEqual(self.client_de(dehors).get("/logement/demande/CO-1/").status_code, 403)

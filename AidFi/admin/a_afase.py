@@ -74,14 +74,14 @@ class DemandeAFASEAdmin(admin.ModelAdmin):
     search_fields = (
         "beneficiaire__nom",
         "beneficiaire__prenom",
-        "numero_genesis",
+        "numero_dossier_ase",
     )
 
     ordering = ("-date_creation",)
 
     fieldsets = (
         ("Bénéficiaire", {
-            "fields": ("beneficiaire", "numero_genesis", "premiere_demande")
+            "fields": ("beneficiaire", "numero_dossier_ase", "premiere_demande")
         }),
         ("Proposition AFASE", {
             "fields": ("avis_ts", "montant_sollicite", "duree_demande")

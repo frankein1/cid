@@ -27,8 +27,8 @@ JOUR = date(2026, 12, 3)
 
 class RendezVousRUTests(TestCase):
     def setUp(self):
-        self.mds = MDS.objects.create(code_mds="TR1", nom="MDS ESSAI RU", adresse="6 rue H", code_postal="13110",
-                                      ville="Port-de-Bouc")
+        self.mds = MDS.objects.create(code_mds="TR1", nom="MDS ESSAI RU", adresse="6 rue H", code_postal="13815",
+                                      ville="Bourg-Littoral")
         self.salle = MDSReception.objects.create(mds=self.mds, nom="Salle H")
         self.agent = User.objects.create_user("agent_ru", password="x", matricule="AGRU")
 
@@ -46,7 +46,7 @@ class RendezVousRUTests(TestCase):
         self.assertEqual(CreneauRdv.objects.count(), 1)
         self.assertEqual(d.creneau_premier_rdv, rdv)
         self.assertEqual(rdv.salle, self.salle)
-        self.assertEqual(rdv.lieu_precis, "MDS : 6 rue H, 13110 Port-de-Bouc")
+        self.assertEqual(rdv.lieu_precis, "MDS : 6 rue H, 13815 Bourg-Littoral")
         self.assertEqual(rdv.salle, self.salle)
         self.assertEqual((rdv.heure_debut, rdv.heure_fin), (time(10), time(10, 40)))
 

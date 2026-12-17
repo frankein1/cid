@@ -33,10 +33,10 @@ class _Base(TestCase):
     def setUp(self):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        self.mds = MDS.objects.create(code_mds="EX1", nom="MDS ESSAI", adresse="1 rue A", code_postal="13110",
-                                      ville="Port-de-Bouc")
-        self.autre = MDS.objects.create(code_mds="EX2", nom="MDS AUTRE", adresse="2 rue B", code_postal="13500",
-                                        ville="Martigues")
+        self.mds = MDS.objects.create(code_mds="EX1", nom="MDS ESSAI", adresse="1 rue A", code_postal="13815",
+                                      ville="Bourg-Littoral")
+        self.autre = MDS.objects.create(code_mds="EX2", nom="MDS AUTRE", adresse="2 rue B", code_postal="13814",
+                                        ville="Ville Centre")
         self.ts = self.agent("amina", "MDS_AGENTS_SOCIAUX", self.mds)
         self.cadre = self.agent("hugo", "MDS_RESPONSABLE", self.mds)
         self.mds.responsable = self.cadre
@@ -46,8 +46,8 @@ class _Base(TestCase):
         self.sl_cadre = self.agent("sl_cadre", "SL_CADRE")
         self.sl_secr = self.agent("sl_secr", "SL_SECRETARIAT")
         self.b = Beneficiaire.objects.create(code_interne="EX-1", civilite="MME", nom="ESSAI", prenom="Clara",
-                                             date_naissance=date(1990, 1, 1), adresse="3 rue C", code_postal="13110",
-                                             ville="Port-de-Bouc", mds=self.mds)
+                                             date_naissance=date(1990, 1, 1), adresse="3 rue C", code_postal="13815",
+                                             ville="Bourg-Littoral", mds=self.mds)
 
     def agent(self, login, profil, mds=None):
         u = User.objects.create_user(login, password="x", matricule=login.upper(), first_name=login.title(),
@@ -64,7 +64,7 @@ class _Base(TestCase):
 
     def nouveau(self, **extra):
         donnees = {"origine": "SL_CAF", "date_reception": timezone.localdate().isoformat(), "nom": "ESSAI",
-                   "prenom": "Clara", "adresse": "3 rue C", "code_postal": "13110", "ville": "Port-de-Bouc",
+                   "prenom": "Clara", "adresse": "3 rue C", "code_postal": "13815", "ville": "Bourg-Littoral",
                    "loyer_total": "700", "dette": "2500", "date_audience": (timezone.localdate() + timedelta(days=20)).isoformat(),
                    "dec_present": "on", "caf_qf": "540", "caf_commentaire": "Fiche fictive"}
         donnees.update(extra)
@@ -173,7 +173,7 @@ class AnnuaireEtRattachementTests(_Base):
 
     def setUp(self):
         super().setUp()
-        self.b.nom_naissance, self.b.lieu_naissance, self.b.numero_caf = "MARTIN", "Marseille", "1234567"
+        self.b.nom_naissance, self.b.lieu_naissance, self.b.numero_caf = "MARTIN", "Lyon", "1234567"
         self.b.save()
 
     def test_annuaire_identite_de_base_et_criteres_minimaux(self):
@@ -183,8 +183,8 @@ class AnnuaireEtRattachementTests(_Base):
         r = c.get("/beneficiaire/annuaire/?nom=martin&prenom=cla")      # nom de naissance + prénom
         self.assertContains(r, "EX-1")
         self.assertContains(r, "MDS ESSAI")
-        self.assertContains(r, "Port-de-Bouc")                          # ville de résidence, pas le lieu de naissance
-        self.assertNotContains(r, "Marseille")
+        self.assertContains(r, "Bourg-Littoral")                          # ville de résidence, pas le lieu de naissance
+        self.assertNotContains(r, "Lyon")
         self.assertNotContains(r, "3 rue C")                            # pas d'adresse
         self.assertNotContains(r, "Ouvrir la fiche")
         self.assertContains(c.get("/beneficiaire/annuaire/?caf=1234567"), "EX-1")
@@ -245,16 +245,18 @@ class AnnuaireEtRattachementTests(_Base):
         self.assertContains(r, "orthographe proche")
 
     def test_secteur_propose_la_mds(self):
-        self.mds.communes = ["Port-de-Bouc", "13001"]
+        self.mds.communes = ["Bourg-Littoral", "75001", "Lyon 3e"]
         self.mds.save()
-        self.assertEqual(MDS.pour_adresse("13110", "PORT DE BOUC"), [self.mds])
-        self.assertEqual(MDS.pour_adresse("13001", "Marseille"), [self.mds])
-        self.assertEqual(MDS.pour_adresse("13002", "Marseille"), [])
-        self.nouveau(code_postal="13110", ville="Port-de-Bouc", nom="INCONNU", prenom="")
+        self.assertEqual(MDS.pour_adresse("13815", "BOURG LITTORAL"), [self.mds])
+        self.assertEqual(MDS.pour_adresse("75001", "Paris"), [self.mds])
+        self.assertEqual(MDS.pour_adresse("75002", "Paris"), [])
+        self.assertEqual(MDS.pour_adresse("69003", "Lyon"), [self.mds])
+        self.assertEqual(MDS.pour_adresse("69004", "Lyon"), [])
+        self.nouveau(code_postal="13815", ville="Bourg-Littoral", nom="INCONNU", prenom="")
         d = D.objects.get()
         self.assertIsNone(d.mds)                         # le SL garde le dernier mot
         r = self.client_de(self.sl_agent).get(f"/logement/expulsions/{d.pk}/")
         self.assertEqual(r.context["mds_secteur"], [self.mds])
         self.assertEqual(self.client_de(self.sl_agent).get(
-            "/logement/expulsions/secteur/?cp=13110&ville=Port-de-Bouc").json()["mds"][0]["pk"], self.mds.pk)
-        self.assertEqual(self.client_de(self.ts).get("/logement/expulsions/secteur/?cp=13110").status_code, 403)
+            "/logement/expulsions/secteur/?cp=13815&ville=Bourg-Littoral").json()["mds"][0]["pk"], self.mds.pk)
+        self.assertEqual(self.client_de(self.ts).get("/logement/expulsions/secteur/?cp=13815").status_code, 403)

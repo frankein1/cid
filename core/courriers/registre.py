@@ -53,7 +53,7 @@ _SUITE_AFASE = ("{si_recours:Suite à votre demande du {date_demande} et à votr
                 "|Suite à votre demande du {date_demande}}")
 
 _IP = {
-    "numero_ip": ("Référence de l'IP", "D13-00000124"),
+    "numero_ip": ("Référence de l'IP", "D00-00000124"),
     "salutation": ("« Madame, », « Monsieur, » ou « Madame, Monsieur, »", "Madame, Monsieur,"),
     "salutation_courte": ("La même, sans la virgule (formule de fin)", "Madame, Monsieur"),
     "date_rdv": ("Date et heure de la convocation", "12/11/2026 à 10:00"),

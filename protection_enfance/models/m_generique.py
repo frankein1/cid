@@ -12,7 +12,7 @@
 # protection_enfance/models/m_generique.py
 """
 Socle commun du module protection de l'enfance (IP aujourd'hui, ASE demain) :
-numérotation départementale D13 et journal des actions.
+numérotation départementale (D + code du département, ex. D04-00000001) et journal des actions.
 Repris de l'embryon (NumeroCounter, generate_numero, HistoriqueAction).
 """
 from django.conf import settings
@@ -20,16 +20,25 @@ from django.db import models, transaction
 
 
 class NumeroCounter(models.Model):
-    """Compteur pour générer des numéros D13-00000001 de façon atomique."""
-    prefix = models.CharField(max_length=10, unique=True, default='D13')
+    """Compteur pour générer des numéros (ex. D04-00000001) de façon atomique, un compteur par préfixe."""
+    prefix = models.CharField(max_length=10, unique=True, default='IP')
     last_value = models.BigIntegerField(default=0)
 
     def __str__(self):
         return f"{self.prefix}-{self.last_value}"
 
 
-def generate_numero(prefix='D13'):
-    """Génère atomiquement un numéro D13-xxxxxxxx (jamais deux fois le même)."""
+def prefixe_departement():
+    """« D » + code du département (Administration → Identité du Département), ex. D04 ; « IP » s'il n'est pas réglé."""
+    from core.identite import identite
+    code = (identite().code or '').strip().upper()
+    return f"D{code}" if code else "IP"
+
+
+def generate_numero(prefix=None):
+    """Génère atomiquement un numéro PREFIXE-xxxxxxxx (jamais deux fois le même). Préfixe par défaut : celui du
+    Département."""
+    prefix = prefix or prefixe_departement()
     with transaction.atomic():
         counter, _ = NumeroCounter.objects.select_for_update().get_or_create(prefix=prefix)
         counter.last_value += 1

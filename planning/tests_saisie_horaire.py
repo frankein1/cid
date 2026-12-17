@@ -48,13 +48,13 @@ class SaisieHoraireTests(SimpleTestCase):
 
 
 class LieuDuRendezVousTests(SimpleTestCase):
-    usager = SimpleNamespace(adresse='3 rue C', code_postal='13110', ville='Port-de-Bouc')
+    usager = SimpleNamespace(adresse='3 rue C', code_postal='13815', ville='Bourg-Littoral')
     sans_adresse = SimpleNamespace(adresse='', code_postal='', ville='')
 
     def test_vad_au_domicile_de_la_fiche(self):
         lieu, erreur = lieu_du_rendez_vous('VAD', self.usager, 'n\'importe quoi')
         self.assertIsNone(erreur)
-        self.assertEqual(lieu, 'Domicile : 3 rue C, 13110 Port-de-Bouc')
+        self.assertEqual(lieu, 'Domicile : 3 rue C, 13815 Bourg-Littoral')
 
     def test_vad_sans_adresse_refusee(self):
         lieu, erreur = lieu_du_rendez_vous('VAD', self.sans_adresse, '')
@@ -65,6 +65,6 @@ class LieuDuRendezVousTests(SimpleTestCase):
         self.assertIsNotNone(erreur)
 
     def test_hors_permanence_avec_lieu(self):
-        lieu, erreur = lieu_du_rendez_vous('HORS_PERMANENCE', self.usager, 'MDS Port-de-Bouc, salle A')
+        lieu, erreur = lieu_du_rendez_vous('HORS_PERMANENCE', self.usager, 'MDS Bourg-Littoral, salle A')
         self.assertIsNone(erreur)
-        self.assertEqual(lieu, 'MDS Port-de-Bouc, salle A')
+        self.assertEqual(lieu, 'MDS Bourg-Littoral, salle A')

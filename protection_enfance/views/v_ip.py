@@ -38,7 +38,7 @@ def acces_module(user):
 
 
 def get_ip(request, ip_id):
-    """IP par numéro (D13-00000001) ou identifiant ; 403 si l'agent n'y a pas accès."""
+    """IP par numéro (ex. D04-00000001) ou identifiant ; 403 si l'agent n'y a pas accès."""
     qs = InformationPreoccupante.objects.select_related('mds', 'famille', 'binome_1', 'binome_2', 'recue_par')
     ip = qs.filter(numero=ip_id).first() or (qs.filter(pk=ip_id).first() if str(ip_id).isdigit() else None)
     if ip is None:

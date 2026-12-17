@@ -16,7 +16,7 @@ class Migration(migrations.Migration):
             name="code_insee_naissance",
             field=models.CharField(
                 blank=True,
-                help_text="Ex. 13055 pour Marseille, 13077 pour Port-de-Bouc ; vide si né(e) à l'étranger",
+                help_text="Ex. 75056 pour Paris, 69123 pour Lyon ; vide si né(e) à l'étranger",
                 max_length=5,
                 verbose_name="Code INSEE commune de naissance",
             ),

@@ -28,15 +28,15 @@ class JournalTests(TestCase):
     def setUp(self):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        self.mds = MDS.objects.create(code_mds="TJ1", nom="MDS ESSAI", adresse="1 rue A", code_postal="13110",
-                                      ville="Port-de-Bouc")
-        self.autre = MDS.objects.create(code_mds="TJ2", nom="MDS AUTRE", adresse="1 rue B", code_postal="13500",
-                                        ville="Martigues")
+        self.mds = MDS.objects.create(code_mds="TJ1", nom="MDS ESSAI", adresse="1 rue A", code_postal="13815",
+                                      ville="Bourg-Littoral")
+        self.autre = MDS.objects.create(code_mds="TJ2", nom="MDS AUTRE", adresse="1 rue B", code_postal="13814",
+                                        ville="Ville Centre")
         self.redac = self.agent("rose", self.mds)
         self.collegue = self.agent("paul", self.mds)
         self.b = Beneficiaire.objects.create(code_interne="JO-1", civilite="MME", nom="ESSAI", prenom="Jade",
-                                             date_naissance=date(1988, 3, 1), adresse="3 rue C", code_postal="13110",
-                                             ville="Port-de-Bouc", mds=self.mds)
+                                             date_naissance=date(1988, 3, 1), adresse="3 rue C", code_postal="13815",
+                                             ville="Bourg-Littoral", mds=self.mds)
         self.url = "/beneficiaire/JO-1/journal/"
 
     def agent(self, login, mds):

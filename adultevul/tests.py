@@ -32,10 +32,10 @@ class BaseAdulteVulnerable(TestCase):
     def setUp(self):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        self.mds = MDS.objects.create(code_mds="AV1", nom="MDS AV A", adresse="1 rue A", code_postal="13110",
-                                      ville="Port-de-Bouc")
-        self.autre = MDS.objects.create(code_mds="AV2", nom="MDS AV B", adresse="1 rue B", code_postal="13500",
-                                        ville="Martigues")
+        self.mds = MDS.objects.create(code_mds="AV1", nom="MDS AV A", adresse="1 rue A", code_postal="13815",
+                                      ville="Bourg-Littoral")
+        self.autre = MDS.objects.create(code_mds="AV2", nom="MDS AV B", adresse="1 rue B", code_postal="13814",
+                                        ville="Ville Centre")
         self.cadre = self.agent("cadre", self.mds, "AV_PILOTE")
         self.ts = self.agent("ts", self.mds, "AV_EVALUATEUR")
         self.autre_cadre = self.agent("autre", self.autre, "AV_PILOTE")
@@ -310,23 +310,22 @@ class ProtectionEtMASPTests(BaseAdulteVulnerable):
 
     def test_fiche_saisie_et_pdf_remplissable(self):
         from io import BytesIO
-        from .fiche import PARQUETS, fiche_pdf
+        from .fiche import fiche_pdf
         from .services import enregistrer_fiche
         enregistrer_fiche(self.s, self.ts, {"ressources": "Retraite 1 200 €", "secu": "1 48 03 13 000 000 00"})
         self.s.refresh_from_db()
         self.assertEqual(self.s.fiche["ressources"], "Retraite 1 200 €")
-        for tribunal in PARQUETS:
-            tampon = BytesIO()
-            fiche_pdf(self.s, tribunal, tampon)
-            contenu = tampon.getvalue()
-            self.assertTrue(contenu.startswith(b"%PDF"), tribunal)
-            self.assertIn(b"/AcroForm", contenu, tribunal)
-            self.assertIn(b"/FT /Tx", contenu, tribunal)
+        tampon = BytesIO()
+        fiche_pdf(self.s, tampon)
+        contenu = tampon.getvalue()
+        self.assertTrue(contenu.startswith(b"%PDF"))
+        self.assertIn(b"/AcroForm", contenu)
+        self.assertIn(b"/FT /Tx", contenu)
 
     def test_pieces_completes_permettent_la_soumission(self):
         from .services import enregistrer_protection
         enregistrer_protection(self.s, self.ts, dict(
-            tribunal="AIX", mesure_protection="TUTELLE", pj_acte_naissance=True, pj_fiche=True,
+            tribunal="Tribunal judiciaire de Ville Centre", mesure_protection="TUTELLE", pj_acte_naissance=True, pj_fiche=True,
             pj_certificat=False, pj_certificat_absence="Expert non joignable, à désigner par le procureur."))
         soumettre_rapport(self.s, self.cadre)
         self.s.refresh_from_db()
@@ -350,7 +349,7 @@ class ProtectionEtMASPTests(BaseAdulteVulnerable):
         from .pdf import rendre_annexe
         self.s.cellule.propositions = ["MASP", "PSYCHIATRIE", "ARS", "PROTECTION_JURIDIQUE"]
         self.s.cellule.save()
-        self.s.tribunal = "MARSEILLE"
+        self.s.tribunal = "Tribunal judiciaire de Ville Centre"
         self.s.mesure_protection = "CURATELLE"
         self.s.save()
         for numero in ("6", "7", "7bis", "8", "8bis", "9", "9bis"):
@@ -365,8 +364,8 @@ class ProtectionEtMASPTests(BaseAdulteVulnerable):
         self.assertEqual(reponse.status_code, 302)
         self.s.refresh_from_db()
         self.assertEqual(self.s.fiche["secu"], "1 48")
-        self.s.tribunal = "TARASCON"
+        self.s.tribunal = "Tribunal judiciaire de Ville Centre"
         self.s.save()
-        reponse = self.client.get(f"/adultevul/{self.s.pk}/fiche/TARASCON.pdf")
+        reponse = self.client.get(f"/adultevul/{self.s.pk}/fiche/renseignements.pdf")
         self.assertEqual(reponse.status_code, 200)
         self.assertEqual(reponse["Content-Type"], "application/pdf")

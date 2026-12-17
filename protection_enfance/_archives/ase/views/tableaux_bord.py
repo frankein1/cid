@@ -12,7 +12,7 @@
 # protection_enfance/informations_preoccupantes/views/tableaux_bord.py
 
 class TableauBordCRIPView:
-    """Tableau de bord spécifique pour la CRIP CD13"""
+    """Tableau de bord spécifique pour la CRIP"""
     
     def get_indicateurs_cles(self):
         return {
