@@ -663,6 +663,9 @@ class ParticipationRdvInsertion(_RapprochementRdvi):
     pris_par = models.CharField(max_length=20, blank=True, help_text="agent, user (l'usager lui-même), prescripteur")
     annule_le = models.DateTimeField(null=True, blank=True)
     supprime = models.BooleanField(default=False, help_text="RDV supprimé dans rdv-insertion")
+    creneau = models.OneToOneField('planning.CreneauRdv', on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name='rdv_insertion',
+                                   help_text="Rendez-vous inscrit dans l'agenda CID du référent")
 
     class Meta:
         ordering = ['-debut']

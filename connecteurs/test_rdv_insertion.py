@@ -41,6 +41,7 @@ from connecteurs.models import (
 )
 from core.models import Profil, User
 from mds.models import MDS, UserMDSProfile
+from planning.models import CreneauRdv
 
 SECRET = "secret-rdvi-essai"
 ENV = {"RDVI_SECRET_AVIS": SECRET, "RDVI_AGENT_EMAIL": "service@cid.test", "RDVI_AGENT_MOT_DE_PASSE": "x"}
@@ -193,6 +194,41 @@ class ReceptionTests(_Base):
         self.poster(avis_rdv("destroyed", "seen"))
         p = ParticipationRdvInsertion.objects.get()
         self.assertEqual((p.statut, p.supprime), ("revoked", True))
+
+    def test_agenda_du_referent(self):
+        self.poster(avis_rdv())
+        c = ParticipationRdvInsertion.objects.get().creneau
+        self.assertEqual((c.agent, c.beneficiaire, c.statut, c.nature, c.domaine),
+                         (self.agent, self.benef, "RESERVE", "PARTENAIRE", "INSERTION"))
+        self.assertEqual((str(c.date), str(c.heure_debut), str(c.heure_fin)), ("2026-12-21", "09:00:00", "09:45:00"))
+        self.assertIn("RSA orientation — rdv-insertion", c.description)
+        self.assertIsNotNone(c.rappel_envoye_le)                    # rdv-insertion envoie déjà ses rappels
+        deplace = avis_rdv("updated")
+        deplace["data"]["starts_at"] = "2026-12-22T14:30:00.000+01:00"
+        self.poster(deplace)
+        c.refresh_from_db()
+        self.assertEqual((str(c.date), str(c.heure_debut)), ("2026-12-22", "14:30:00"))
+        self.poster(avis_rdv("updated", "seen"))
+        c.refresh_from_db()
+        self.assertEqual(c.statut, "VENU_RECU")
+        self.poster(avis_rdv("destroyed"))
+        c.refresh_from_db()
+        self.assertEqual(c.statut, "ANNULE_MDS")
+        self.assertEqual(CreneauRdv.objects.count(), 1)
+
+    def test_agenda_sans_referent_puis_rattachement(self):
+        Beneficiaire.objects.filter(pk=self.benef.pk).update(referent_mds=None)
+        self.poster(avis_rdv())
+        self.assertIsNone(ParticipationRdvInsertion.objects.get().creneau)   # pas de référent : rien
+        Beneficiaire.objects.filter(pk=self.benef.pk).update(referent_mds=self.agent)
+        p = ParticipationRdvInsertion.objects.get()
+        rdvi.rattacher_manuellement(p, Beneficiaire.objects.get(pk=self.benef.pk))
+        p.refresh_from_db()
+        self.assertEqual(p.creneau.agent, self.agent)
+
+    def test_rdv_deja_annule_pas_inscrit(self):
+        self.poster(avis_rdv(statut="revoked"))
+        self.assertFalse(CreneauRdv.objects.exists())
 
     def test_invitation(self):
         self.poster(avis_invitation())
