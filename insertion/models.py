@@ -153,14 +153,14 @@ class ParametresRSA(models.Model):
     duree_defaut_mois = models.PositiveSmallIntegerField("Durée proposée par défaut (mois)", default=6)
     duree_min_mois = models.PositiveSmallIntegerField(
         "Durée minimale d'un contrat (mois)", default=3,
-        help_text="RDAS fiche 5-2-2 : 3 mois minimum.")
+        help_text="Selon votre règlement d'aide sociale (ex. : 3 mois minimum).")
     duree_max_mois = models.PositiveSmallIntegerField("Durée maximale d'un contrat (mois)", default=12)
     delai_contrat_emploi_mois = models.PositiveSmallIntegerField(
         "Délai pour établir le contrat, orientation emploi (mois)", default=1,
-        help_text="RDAS fiche 5-2-2 : à compter de la mise en paiement du RSA.")
+        help_text="Selon votre règlement d'aide sociale : à compter de la mise en paiement du RSA.")
     delai_contrat_social_mois = models.PositiveSmallIntegerField(
         "Délai pour établir le contrat, orientation sociale (mois)", default=2,
-        help_text="RDAS fiche 5-2-2 : logement, santé. À compter de la mise en paiement du RSA.")
+        help_text="Selon votre règlement d'aide sociale : logement, santé. À compter de la mise en paiement du RSA.")
     duree_sauf_action_mois = models.PositiveSmallIntegerField(
         "Durée d'un contrat « validé sauf action » (mois)", default=3,
         help_text="Le contrat est validé pour cette durée ; l'action non retenue est retravaillée d'ici là.")

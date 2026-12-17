@@ -19,6 +19,7 @@ from xml.sax.saxutils import escape
 from logement.models import FicheHebergement as F
 
 from . import hebergement as H
+from core.vocabulaire import vocab
 
 TITRES = {F.SAS: "FICHE DE LIAISON – DEMANDE D'HÉBERGEMENT D'URGENCE",
           F.RENOUVELLEMENT: "HÉBERGEMENT D'URGENCE – RAPPORT DE PRISE EN CHARGE<br/>RENOUVELLEMENT",
@@ -73,7 +74,7 @@ def fiche_pdf(f):
             + (f" – {_t(mds.telephone)}" if mds.telephone else "") + (f" – {_t(mds.email)}" if mds.email else "")),
           Spacer(1, 6)]
     qui = [["<b>Référent social chargé du suivi de la famille</b>", "<b>Travailleur social qui instruit la fiche</b>",
-            "<b>Cadre de la MDS</b>"],
+            f"<b>Cadre {vocab().structure.du}</b>"],
            [_agent(d.referent, mds), _agent(redacteur, mds) if redacteur and redacteur != d.referent else "—",
             _agent(cadre, mds)]]
     el += [tab(qui, [6 * cm] * 3, entete=True), Spacer(1, 6)]

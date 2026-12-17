@@ -199,10 +199,12 @@ TEMPLATES = [
                 'django.template.context_processors.media',
                 'django.template.context_processors.static',
                 'core.context_processors.identite',
+                'core.context_processors.vocabulaire',
             ],
             'libraries': {
                 'ged_tags': 'ged.ged_tags',
             },
+            'builtins': ['core.templatetags.vocabulaire'],  # {{ vocab.structure|genre:"…,…" }}
         },
     },
 ]

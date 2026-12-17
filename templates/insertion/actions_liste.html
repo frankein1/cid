@@ -6,7 +6,7 @@
     <div class="flex flex-wrap justify-between items-end gap-3 mb-6">
         <div>
             <h1 class="text-2xl font-bold text-gray-800"><i class="fas fa-list-check text-blue-700 mr-2"></i>Actions d'insertion</h1>
-            <p class="text-sm text-gray-500">Actions départementales et actions locales des MDS, rattachées à un type commun.</p>
+            <p class="text-sm text-gray-500">Actions départementales et actions locales des {{ vocab.structure }}, rattachées à un type commun.</p>
         </div>
         <div class="flex flex-wrap gap-2">
             <a href="{% url 'insertion:actions_export_csv' %}?{{ requete }}" class="px-4 py-2 rounded-lg border border-gray-300 text-sm hover:bg-gray-50"><i class="fas fa-file-export mr-1"></i>Exporter (CSV)</a>

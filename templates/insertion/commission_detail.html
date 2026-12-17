@@ -57,7 +57,7 @@
     <form method="post" class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 space-y-3 text-sm" id="participants">{% csrf_token %}
         <h2 class="font-semibold text-gray-800">Séance et participants</h2>
         <div class="grid md:grid-cols-3 gap-3">{% for f in form %}{% if f.name in "date heure lieu" %}<div><label class="block text-xs font-semibold text-gray-600 mb-1">{{ f.label }}</label>{{ f }}</div>{% endif %}{% endfor %}</div>
-        <div><p class="text-xs font-semibold text-gray-600 mb-1">Agents présents (un membre de chaque MDS, administratifs et cadres du pôle)</p>
+        <div><p class="text-xs font-semibold text-gray-600 mb-1">Agents présents (un membre de chaque {{ vocab.structure }}, administratifs et cadres du pôle)</p>
             <div class="grid md:grid-cols-3 gap-1 max-h-56 overflow-y-auto border border-gray-100 rounded p-2">{% for cb in form.participants %}<label class="flex items-center gap-2">{{ cb.tag }} {{ cb.choice_label }}</label>{% endfor %}</div></div>
         <div class="grid md:grid-cols-2 gap-3">
             <div><label class="block text-xs font-semibold text-gray-600 mb-1">{{ form.participants_externes.label }}</label>{{ form.participants_externes }}</div>

@@ -10,7 +10,7 @@
     <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
         <div>
             <nav class="flex mb-2 text-sm text-gray-500" aria-label="Breadcrumb">
-                <a href="{% url 'mds:liste_mds' %}" class="hover:text-blue-600">MDS</a>
+                <a href="{% url 'mds:liste_mds' %}" class="hover:text-blue-600">{{ vocab.structure }}</a>
                 <i class="fas fa-chevron-right mx-2 text-[10px]"></i>
                 <a href="{% url 'mds:detail_mds' mds.id %}" class="hover:text-blue-600">{{ mds.code_mds }}</a>
                 <i class="fas fa-chevron-right mx-2 text-[10px]"></i>
@@ -39,7 +39,7 @@
                 </label>
                 <div class="relative">
                     <select name="agent_id" onchange="this.form.submit()" class="block w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 appearance-none bg-white">
-                        <option value="">-- Choisir un agent de la MDS --</option>
+                        <option value="">-- Choisir un agent {{ vocab.structure.du }} --</option>
                         {% for agent in agents %}
                         <option value="{{ agent.id }}" {% if agent_selected and agent.id == agent_selected.id %}selected{% endif %}>
                             {{ agent.last_name|upper }} {{ agent.first_name }} 

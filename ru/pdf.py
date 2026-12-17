@@ -20,6 +20,7 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 from core.signature import libelle_signature
+from core.vocabulaire import vocab
 
 BLEU = colors.HexColor("#1476a8")
 VERT = colors.HexColor("#77965c")
@@ -145,7 +146,7 @@ def rendre_fiche_retour_sas(fiche, destination):
             [_p("N° accueil", styles["cellule"]), _p(demande.reference_accueil, styles["cellule"])],
             [_p("Usager", styles["cellule"]), _p(f"{demande.nom_usager} {demande.prenom_usager}", styles["cellule"])],
             [_p("Service émetteur", styles["cellule"]), _p(demande.emetteur, styles["cellule"])],
-            [_p("MDS", styles["cellule"]), _p(demande.mds.nom if demande.mds else "—", styles["cellule"])],
+            [_p(vocab().structure.mot, styles["cellule"]), _p(demande.mds.nom if demande.mds else "—", styles["cellule"])],
             [_p("Type de réponse / suite", styles["cellule"]), _p(fiche.get_type_reponse_display(), styles["cellule"])],
             [_p("Service réorienté", styles["cellule"]), _p(fiche.service_reoriente, styles["cellule"])],
         ], [largeur*0.33, largeur*0.67]),
@@ -180,7 +181,7 @@ def rendre_courrier_rdv(demande, rang, destination):
     if heure_rdv:
         rendez_vous += f" à {heure_rdv.strftime('%H:%M')}"
     else:
-        rendez_vous += " (heure à confirmer par la MDS)"
+        rendez_vous += f" (heure à confirmer par {vocab().structure.le})"
     rdv = demande.creneau_premier_rdv if rang == 1 else demande.creneau_second_rdv
     lieu = (rdv.lieu_precis if rdv and rdv.lieu_precis else
             f"{demande.mds.nom}\n{demande.mds.adresse}\n{demande.mds.code_postal} {demande.mds.ville}")
@@ -204,7 +205,7 @@ def rendre_courrier_rdv(demande, rang, destination):
             [_p("Lieu", styles["cellule"]), _p(lieu, styles["cellule"])],
         ], [largeur*0.28, largeur*0.72]),
         Spacer(1, 6*mm),
-        _p("Merci de vous présenter avec les documents utiles à l'examen de votre situation. Si vous ne pouvez pas être présent(e), veuillez contacter votre MDS afin de convenir d'une nouvelle date.", styles["texte"]),
+        _p(f"Merci de vous présenter avec les documents utiles à l'examen de votre situation. Si vous ne pouvez pas être présent(e), veuillez contacter votre {vocab().structure} afin de convenir d'une nouvelle date.", styles["texte"]),
         _p("Veuillez recevoir nos salutations respectueuses.", styles["texte"]),
         Spacer(1, 8*mm),
         _p("Votre travailleur social", styles["cellule"]),

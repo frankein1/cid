@@ -61,7 +61,7 @@
         {% if peut_transferer %}
         <a href="{% url 'beneficiaire:transferer_beneficiaire' beneficiaire.code_interne %}"
            class="inline-flex items-center px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition text-sm">
-            <i class="fas fa-right-left mr-2"></i>Transférer vers ma MDS
+            <i class="fas fa-right-left mr-2"></i>Transférer vers {{ vocab.structure|genre:"ma,mon" }} {{ vocab.structure }}
         </a>
         {% endif %}
     </div>
@@ -250,7 +250,7 @@
                 </h2>
                 <div class="space-y-4">
                     <div>
-                        <label class="block text-xs text-gray-400 uppercase font-bold">MDS</label>
+                        <label class="block text-xs text-gray-400 uppercase font-bold">{{ vocab.structure }}</label>
                         <p class="font-semibold text-blue-800">{{ beneficiaire.mds.nom|default:"Non affecté" }}</p>
                     </div>
                     <div>
@@ -326,7 +326,7 @@
             {% if transferts %}
             <!-- Historique des transferts -->
             <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-                <h2 class="font-bold text-gray-800 mb-3"><i class="fas fa-right-left mr-2 text-amber-500"></i>Transferts de MDS</h2>
+                <h2 class="font-bold text-gray-800 mb-3"><i class="fas fa-right-left mr-2 text-amber-500"></i>Transferts de {{ vocab.structure }}</h2>
                 <ul class="space-y-2 text-sm">
                 {% for t in transferts %}
                     <li class="text-gray-700">

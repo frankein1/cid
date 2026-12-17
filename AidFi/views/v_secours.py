@@ -52,7 +52,7 @@ def secours_create(request, beneficiaire_id):
         else:
             type_secours, _ = TypeAide.objects.get_or_create(
                 code='SECOURS_ADULTES', defaults={'nom': "Secours aux adultes",
-                                                  'description': "RDAS fiche 6-5", 'actif': True,
+                                                  'description': "Secours aux adultes (règlement d'aide sociale)", 'actif': True,
                                                   'cree_par': request.user})
             demande = DemandeSecoursAdulte(
                 beneficiaire=beneficiaire, demandeur=beneficiaire, type_aide=type_secours,

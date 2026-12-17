@@ -27,6 +27,7 @@ from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer, 
 
 from logement.models import ConvocationExpulsion, DiagnosticExpulsion
 from logement.models import FormulaireOfficiel as F
+from core.vocabulaire import Terme, vocab
 
 
 def _t(v):
@@ -83,7 +84,7 @@ def _valeurs_communes(dossier):
         "adresse_locataire": dossier.adresse_complete,
         "date_audience": _d(dossier.date_audience), "tribunal": dossier.tribunal,
         "mds": f"{mds.nom}, {mds.adresse}, {mds.code_postal} {mds.ville}" if mds else "la Maison départementale de la solidarité",
-        "telephone_mds": (mds.telephone if mds else "") or "la MDS",
+        "telephone_mds": (mds.telephone if mds else "") or vocab().structure.le,
         "signataire": (resp.get_full_name() or resp.username) if resp else "",
         "signataire_fonction": (fonction_de(resp, mds) or "") if resp else "",
     }, {"si_tribunal": bool(dossier.tribunal), "si_audience": bool(dossier.date_audience)}
@@ -111,8 +112,8 @@ def convocation_pdf(conv: ConvocationExpulsion):
     valeurs, conditions = _valeurs_communes(dossier)
     mds = dossier.mds
     valeurs.update({"date_rdv": _d(conv.date_rdv, heure=True),
-                    "lieu": conv.lieu or (f"la {mds.nom}, {mds.adresse}, {mds.code_postal} {mds.ville}" if mds else "la MDS"),
-                    "agent": (conv.agent.get_full_name() if conv.agent else "un travailleur social de la MDS")})
+                    "lieu": conv.lieu or (f"{Terme(mds.nom, vocab().structure.feminin).le}, {mds.adresse}, {mds.code_postal} {mds.ville}" if mds else vocab().structure.le),
+                    "agent": (conv.agent.get_full_name() if conv.agent else f"un travailleur social {vocab().structure.du}")})
     code = "EXP_CONVOCATION_DSF"
     if conv.passage_id:
         com = conv.passage.commission

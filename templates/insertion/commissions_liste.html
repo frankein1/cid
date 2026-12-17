@@ -7,7 +7,7 @@
     <div class="flex flex-wrap justify-between items-start gap-3">
         <div>
             <h1 class="text-2xl font-bold text-gray-800"><i class="fas fa-people-group text-blue-700 mr-2"></i>Commissions de réorientation</h1>
-            <p class="text-sm text-gray-500">Tous les trimestres : un membre de chaque MDS, les administratifs et les cadres du pôle. Réorientations vers France Travail, la CAF ou une association.</p>
+            <p class="text-sm text-gray-500">Tous les trimestres : un membre de chaque {{ vocab.structure }}, les administratifs et les cadres du pôle. Réorientations vers France Travail, la CAF ou une association.</p>
         </div>
         <a href="{% url 'insertion:organismes' %}" class="px-3 py-2 rounded-lg border border-gray-300 text-sm hover:bg-gray-50"><i class="fas fa-building mr-1"></i>Organismes de réorientation</a>
     </div>
@@ -25,7 +25,7 @@
             <h2 class="font-semibold text-gray-800 pt-2">Demandes en attente d'une commission</h2>
             <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden" id="demandes-attente">
                 <table class="min-w-full text-sm">
-                    <thead class="bg-gray-50 text-xs uppercase text-gray-500"><tr><th class="px-4 py-2 text-left">Demande</th><th class="px-4 py-2 text-left">Bénéficiaire</th><th class="px-4 py-2 text-left">MDS</th><th class="px-4 py-2 text-left">Orientation proposée</th></tr></thead>
+                    <thead class="bg-gray-50 text-xs uppercase text-gray-500"><tr><th class="px-4 py-2 text-left">Demande</th><th class="px-4 py-2 text-left">Bénéficiaire</th><th class="px-4 py-2 text-left">{{ vocab.structure }}</th><th class="px-4 py-2 text-left">Orientation proposée</th></tr></thead>
                     <tbody class="divide-y divide-gray-100">
                     {% for d in attente %}
                     <tr><td class="px-4 py-2"><a href="{% url 'insertion:reorientation_detail' d.pk %}" class="text-blue-700 hover:underline">{{ d.numero }}</a>{% if d.nb_ajournements %}<br><span class="text-xs text-orange-700">ajournée {{ d.nb_ajournements }} fois</span>{% endif %}</td>

@@ -6,7 +6,7 @@
     <div>
       <p class="text-sm font-semibold uppercase tracking-wide text-blue-700">Adulte vulnérable · {{ situation.numero }}</p>
       <h1 class="text-3xl font-bold text-gray-900">{{ situation.libelle_personne }}</h1>
-      <p class="text-gray-600 mt-1">MDS compétente : {{ situation.mds.nom|default:"non renseignée" }} · reçue le {{ situation.date_reception|date:'d/m/Y' }}</p>
+      <p class="text-gray-600 mt-1">{{ vocab.structure }} {{ vocab.structure|genre:"compétente,compétent" }} : {{ situation.mds.nom|default:"non renseignée" }} · reçue le {{ situation.date_reception|date:'d/m/Y' }}</p>
     </div>
     <span class="rounded-full px-3 py-1 text-sm font-semibold self-start {{ situation.badge }}">{{ situation.get_statut_display }}</span>
   </div>

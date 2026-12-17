@@ -140,7 +140,7 @@ SECTIONS = [
         _c('CCAPEX', "Étude par la CCAPEX", R, ["non", "envisagée", "réalisée"])]),
     ("8 Rédacteur", [
         _c('Nom', "Nom"), _c('Prénom', "Prénom"), _c('Organisme de rattachement', "Organisme", largeur=3),
-        _c('Adresse mail_2', "Adresse mail (celle de la MDS)"), _c('Numéro de téléphone fixe ou mobile', "Téléphone")]),
+        _c('Adresse mail_2', "Adresse mail (celle de la structure, pas celle de l'agent)"), _c('Numéro de téléphone fixe ou mobile', "Téléphone")]),
 ]
 CHAMPS = {c['cle']: c for _, champs in SECTIONS for c in champs}
 TEXTES_LONGS = ('Evaluation sociale', 'Informations complémentaires', "Autres mesures d'apurement",

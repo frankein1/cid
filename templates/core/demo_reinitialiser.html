@@ -12,7 +12,7 @@
 
     <div class="bg-white rounded-lg shadow p-6 space-y-3 text-sm text-gray-700">
         <p><b>Ce qui est supprimé puis recréé :</b> les demandes d'aide (AFASE, chèques service, régies) et les recours des familles de démonstration, leurs informations préoccupantes (sauf celle d'init2), les rendez-vous de démonstration, les messages automatiques liés à ces dossiers et <b>tous les documents de la GED des usagers fictifs</b> (les fichiers sont effacés du stockage).</p>
-        <p><b>Ce qui est conservé :</b> les comptes, les MDS, les familles et leurs liens, le référentiel AFASE et tout ce qui ne concerne pas les familles de démonstration.</p>
+        <p><b>Ce qui est conservé :</b> les comptes, les {{ vocab.structure }}, les familles et leurs liens, le référentiel AFASE et tout ce qui ne concerne pas les familles de démonstration.</p>
         <p class="text-amber-800 bg-amber-50 border border-amber-200 rounded p-3"><i class="fas fa-triangle-exclamation mr-1"></i>Les essais faits sur les dossiers de démonstration (décisions, convocations, pièces ajoutées…) seront perdus. La liste des dossiers recréés est dans <code>docs/DONNEES_FICTIVES.md</code>.</p>
     </div>
 
@@ -29,7 +29,7 @@
 
     {# Démonstration uniquement : à supprimer avant la mise en service #}
     <div class="border-2 border-red-600 rounded-lg p-4 flex items-center justify-between gap-4">
-        <p class="text-sm text-red-900"><b>Zone dangereuse :</b> tout effacer (comptes, MDS, usagers, fichiers…) et réinstaller CID.</p>
+        <p class="text-sm text-red-900"><b>Zone dangereuse :</b> tout effacer (comptes, {{ vocab.structure }}, usagers, fichiers…) et réinstaller CID.</p>
         <a href="{% url 'core:remise_a_zero_totale' %}" class="shrink-0 px-4 py-2 rounded-md bg-red-700 text-white font-bold hover:bg-red-800"><i class="fas fa-bomb mr-1"></i>Remise à zéro totale</a>
     </div>
 

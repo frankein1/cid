@@ -14,7 +14,7 @@
   <p class="text-sm text-gray-600">{{ k.get_type_commission_display }}{% if k.lieu %} – {{ k.lieu }}{% endif %}{% if k.date_limite %} – actualisations attendues le <b>{{ k.date_limite|date:"d/m/Y" }}</b>{% endif %}{% if k.mds.all %} – {% for m in k.mds.all %}{{ m.nom }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% if k.tenue %} – <b>séance tenue</b>{% endif %}</p>
   <div class="bg-white rounded-xl border overflow-x-auto" id="commission-odj">
     <table class="min-w-full text-sm">
-      <thead class="bg-gray-50 text-left text-gray-600"><tr><th class="px-3 py-2">Ménage</th><th class="px-3 py-2">MDS, référent</th><th class="px-3 py-2">Étape</th><th class="px-3 py-2">Actualisation</th><th class="px-3 py-2">Avis</th></tr></thead>
+      <thead class="bg-gray-50 text-left text-gray-600"><tr><th class="px-3 py-2">Ménage</th><th class="px-3 py-2">{{ vocab.structure }}, référent</th><th class="px-3 py-2">Étape</th><th class="px-3 py-2">Actualisation</th><th class="px-3 py-2">Avis</th></tr></thead>
       <tbody class="divide-y">{% for p in passages %}
         <tr>
           <td class="px-3 py-2"><a href="{% url 'logement:passage_detail' p.pk %}" class="text-blue-700 font-semibold hover:underline">{{ p.dossier.nom_complet }}</a><div class="text-xs text-gray-500">{{ p.dossier.numero }} – {{ p.dossier.ville }}</div></td>

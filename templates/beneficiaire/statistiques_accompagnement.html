@@ -18,7 +18,7 @@
     <label>Du <input type="date" name="debut" value="{{ debut|date:'Y-m-d' }}" class="px-2 py-1 border rounded"></label>
     <label>au <input type="date" name="fin" value="{{ fin|date:'Y-m-d' }}" class="px-2 py-1 border rounded"></label>
     <select name="mds" class="px-2 py-1 border rounded">
-      <option value="">{% if direction %}Tout le département{% else %}Toutes mes MDS{% endif %}</option>
+      <option value="">{% if direction %}Tout le département{% else %}Toutes mes {{ vocab.structure }}{% endif %}</option>
       {% for m in choix %}<option value="{{ m.pk }}" {% if mds and mds.pk == m.pk %}selected{% endif %}>{{ m.nom }}</option>{% endfor %}
     </select>
     <button class="px-3 py-1 bg-indigo-600 text-white rounded">Afficher</button>
@@ -37,8 +37,8 @@
 
   {% if comparaison %}
   <div id="stats-comparaison" class="carte bg-white rounded-lg shadow p-4 mb-6 overflow-x-auto">
-    <h2 class="font-semibold text-gray-800 mb-2">Comparaison des MDS</h2>
-    <table class="min-w-full text-sm"><thead class="text-gray-500"><tr><th class="text-left py-1">MDS</th><th class="text-right">Entretiens</th><th class="text-right">Heures</th><th class="text-right">File active</th><th class="text-right">Légal</th><th class="text-right">RAV médian</th><th class="text-right">Foyers avec impayés</th><th class="text-right">Séances d'ateliers</th><th class="text-right">Présence</th></tr></thead>
+    <h2 class="font-semibold text-gray-800 mb-2">Comparaison des {{ vocab.structure }}</h2>
+    <table class="min-w-full text-sm"><thead class="text-gray-500"><tr><th class="text-left py-1">{{ vocab.structure }}</th><th class="text-right">Entretiens</th><th class="text-right">Heures</th><th class="text-right">File active</th><th class="text-right">Légal</th><th class="text-right">RAV médian</th><th class="text-right">Foyers avec impayés</th><th class="text-right">Séances d'ateliers</th><th class="text-right">Présence</th></tr></thead>
       <tbody class="divide-y">{% for l in comparaison %}<tr>{% for v in l %}<td class="py-1 {% if not forloop.first %}text-right{% endif %}">{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
     <p class="text-xs text-gray-500 mt-2">Aucun détail par agent au niveau de la direction.</p>
   </div>
@@ -61,7 +61,7 @@
 
   {% if par_agent and a.par_agent %}
   <div id="stats-agents" class="carte bg-white rounded-lg shadow p-4 mb-6 overflow-x-auto">
-    <h2 class="font-semibold text-gray-800 mb-2">Par agent <span class="text-xs font-normal text-gray-500">(pilotage de l'équipe : visible du cadre de la MDS seulement)</span></h2>
+    <h2 class="font-semibold text-gray-800 mb-2">Par agent <span class="text-xs font-normal text-gray-500">(pilotage de l'équipe : visible du cadre {{ vocab.structure.du }} seulement)</span></h2>
     <table class="min-w-full text-sm"><thead class="text-gray-500"><tr><th class="text-left py-1">Agent</th><th class="text-right">Entretiens</th><th class="text-right">Heures</th><th class="text-right">Personnes</th><th class="text-right">Suites en retard</th></tr></thead>
       <tbody class="divide-y">{% for l in a.par_agent %}<tr>{% for v in l %}<td class="py-1 {% if not forloop.first %}text-right{% endif %}">{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
   </div>
@@ -94,6 +94,6 @@
       <p class="text-xs text-gray-500 mt-2">La liste d'attente mesure un besoin non couvert.</p>
     </div>
   </div>
-  <p class="text-xs text-gray-500">Secret statistique : un effectif de 1 à 4 personnes ou foyers est affiché « &lt; 5 ». Seuls les champs structurés sont comptés : aucun texte libre, jamais la synthèse privée. Un entretien est compté dans la MDS actuelle de l'usager.</p>
+  <p class="text-xs text-gray-500">Secret statistique : un effectif de 1 à 4 personnes ou foyers est affiché « &lt; 5 ». Seuls les champs structurés sont comptés : aucun texte libre, jamais la synthèse privée. Un entretien est compté dans {{ vocab.structure.le }} {{ vocab.structure|genre:"actuelle,actuel" }} de l'usager.</p>
 </div>
 {% endblock %}

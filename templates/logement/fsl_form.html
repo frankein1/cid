@@ -154,7 +154,7 @@
 
   <section class="bg-white rounded-xl border p-5">
     <h2 class="font-bold text-gray-800 mb-1">Coordonnées {% if demande.est_fluides %}de l'agent instructeur{% else %}du travailleur social{% endif %}</h2>
-    <p class="text-xs text-gray-500 mb-3">Le courriel proposé est celui de la MDS.</p>
+    <p class="text-xs text-gray-500 mb-3">Le courriel proposé est celui {{ vocab.structure.du }}.</p>
     <div class="grid md:grid-cols-3 gap-3 text-sm">
       <label>Nom<input name="ts_nom" value="{{ ts.nom }}" class="{{ inp }}"></label>
       <label>Prénom<input name="ts_prenom" value="{{ ts.prenom }}" class="{{ inp }}"></label>
