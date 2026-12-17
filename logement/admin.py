@@ -11,6 +11,7 @@
 
 # logement/admin.py
 from django import forms
+from django.db import models
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse
@@ -25,6 +26,7 @@ from .models import (CommissionExpulsion, CommissionPublicsPrioritaires, Convoca
 from .models import OperateurASELL, OrientationASELL
 from .models import RecoursDALO
 from .models import ReglePagesEnvoi
+from .models import AideFSL, ReglementFSL
 from .services.envoi import importer_regles
 from .models import (DemarcheHebergement, DestinataireHebergement, DossierHebergement, FicheHebergement,
                      RappelHebergement, SignalementHabitatIndigne, StructureHebergement)
@@ -34,6 +36,40 @@ from .models import (DemarcheHebergement, DestinataireHebergement, DossierHeberg
 class GestionnaireFSLAdmin(admin.ModelAdmin):
     list_display = ['nom', 'par_defaut', 'actif']
     list_filter = ['actif']
+
+
+# --- Règlement du FSL (un par gestionnaire et par date d'effet) : voir logement/models/m_reglement_fsl.py
+class AideFSLInline(admin.TabularInline):
+    model = AideFSL
+    extra = 0
+    formfield_overrides = {models.JSONField: {'widget': forms.Textarea(attrs={'rows': 1, 'cols': 22})}}
+    fields = ['type_aide', 'ordre', 'code', 'libelle', 'plafond_mode', 'plafond_montant', 'plafond_mois',
+              'plafond_table', 'loyer_hors_charges', 'forme', 'part_subvention_pct', 'montant_min',
+              'delai_entre_mois', 'cumul_max', 'cumul_periode_mois']
+
+
+@admin.register(ReglementFSL)
+class ReglementFSLAdmin(admin.ModelAdmin):
+    formfield_overrides = {models.JSONField: {'widget': forms.Textarea(attrs={'rows': 3, 'cols': 70})}}
+    list_display = ['nom_fonds', 'gestionnaire', 'date_effet', 'version', 'actif']
+    list_filter = ['actif', 'gestionnaire']
+    inlines = [AideFSLInline]
+    save_as = True   # « Enregistrer en tant que nouveau » : nouvelle version à partir de l'actuelle
+    fieldsets = [
+        (None, {'fields': ['gestionnaire', 'nom_fonds', 'version', 'date_effet', 'actif']}),
+        ("Ressources", {'fields': ['methode_ressources', 'bareme_ressources', 'periode_ressources',
+                                   'ressources_exclues']}),
+        ("Taux d'effort et reste à vivre", {'fields': [
+            'taux_effort_avec_charges', 'taux_effort_max', 'taux_effort_max_chauffage_inclus',
+            'reste_a_vivre_mode', 'reste_a_vivre_min', 'reste_a_vivre_min_enfant']}),
+        ("Prêts, garanties, équipements", {'fields': ['pret_duree_max_mois', 'pret_mensualite_min', 'garanties',
+                                                      'equipements']}),
+        ("Délais", {'fields': ['delai_depot_acces_jours', 'delai_completer_jours']}),
+        ("Pièces (facultatif)", {'classes': ['collapse'], 'fields': ['pieces_acces', 'pieces_maintien',
+                                                                    'pieces_fluides']}),
+        ("Règles locales", {'fields': ['seuil_instruction_administrative', 'concordat',
+                                       'concordat_remise_min_pct']}),
+    ]
 
 
 class FormulaireOfficielForm(forms.ModelForm):

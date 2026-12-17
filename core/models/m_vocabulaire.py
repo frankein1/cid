@@ -42,6 +42,15 @@ class VocabulaireTerritoire(models.Model):
         "Service logement du Département", max_length=80, default="service logement",
         help_text="Ex. « Service Logement », « direction de l'habitat ».")
     service_logement_feminin = models.BooleanField("Féminin", default=False)
+    collectivite = models.CharField(
+        "Collectivité", max_length=80, default="Département",
+        help_text="Ex. « Département », « Métropole », « Collectivité de Corse », « Collectivité européenne d'Alsace ».")
+    collectivite_feminin = models.BooleanField("Féminin", default=False)
+    decideur = models.CharField(
+        "Qui décide (titre)", max_length=120, default="Président du Conseil départemental",
+        help_text="Ex. « Présidente du Conseil départemental », « Président de la Métropole », "
+                  "« Président du Conseil exécutif de Corse ».")
+    decideur_feminin = models.BooleanField("Féminin", default=False, help_text="Coché : « à la Présidente ».")
     reglement = models.CharField(
         "Nom du règlement d'aide sociale", max_length=120, default="règlement départemental d'aide sociale",
         help_text="Cité dans les rappels de l'administration (« voir votre … »).")

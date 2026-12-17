@@ -13,7 +13,7 @@
 """
 Recours contre un refus d'AFASE.
 
-Le recours est une procédure externe : l'usager écrit au Président du Département (recours gracieux)
+Le recours est une procédure externe : l'usager écrit à l'exécutif de la collectivité (recours gracieux)
 ou saisit le tribunal administratif (recours contentieux). CID n'instruit pas le recours : il en garde
 la trace (date, issue) pour les statistiques et la transparence en cas de contrôle.
 Si le recours aboutit, une NOUVELLE AFASE est créée à partir de la demande refusée : le premier refus
@@ -25,7 +25,7 @@ from django.db import models
 
 class RecoursAFASE(models.Model):
     TYPES = [
-        ("GRACIEUX", "Recours gracieux (Président du Département)"),
+        ("GRACIEUX", "Recours gracieux (auprès de l'exécutif de la collectivité)"),
         ("CONTENTIEUX", "Recours contentieux (tribunal administratif)"),
     ]
     ISSUES = [

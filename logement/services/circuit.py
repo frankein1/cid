@@ -84,10 +84,14 @@ def envoyer(demande, user, date_envoi=None, mode=None):
         raise CircuitError("La demande part avec le visa du cadre : demandez-le d'abord.")
     if demande.pieces_manquantes and not demande.note_cadre:
         raise CircuitError("Des pièces manquent : le cadre doit rédiger la note explicative (demandez son visa).")
-    from .fsl import SEUIL_INSTRUCTION_ADMINISTRATIVE
+    from .fsl_reglement import reglement, seuil_administratif
     if demande.est_fluides and demande.instruction_administrative:
-        if demande.montant_dette > SEUIL_INSTRUCTION_ADMINISTRATIVE:
-            raise CircuitError(f"Au-delà de {SEUIL_INSTRUCTION_ADMINISTRATIVE} €, l'avis d'un travailleur social est "
+        seuil = seuil_administratif(reglement(demande))
+        if seuil is None:
+            raise CircuitError("Le règlement de ce FSL ne prévoit pas d'instruction par un agent administratif : "
+                               "décochez « instruite par un agent administratif ».")
+        if demande.montant_dette > seuil:
+            raise CircuitError(f"Au-delà de {seuil:.0f} €, l'avis d'un travailleur social est "
                                f"nécessaire : décochez « instruite par un agent administratif ».")
     elif not demande.avis:
         raise CircuitError("Indiquez l'avis du travailleur social (favorable, réservé, défavorable).")

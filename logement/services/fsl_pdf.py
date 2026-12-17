@@ -24,8 +24,8 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 from logement.models import FormulaireOfficiel as F
 
 from . import placements_fsl
-from .fsl import (COLONNES, EQUIPEMENTS, GARANTIES, LOGEMENT_ANTERIEUR, LOGEMENT_NOUVEAU, PIECES, PROPOSITION,
-                  RESSOURCES_FSL, ROLES, SITUATIONS_FAMILIALES, d, montant, taux_effort, totaux_ressources)
+from .fsl import (COLONNES, LOGEMENT_ANTERIEUR, LOGEMENT_NOUVEAU, RESSOURCES_FSL, ROLES, SITUATIONS_FAMILIALES, d,
+                  montant, taux_effort, totaux_ressources)
 from .pdf_officiel import remplir
 
 
@@ -130,9 +130,11 @@ def trame_generique(demande):
     from AidFi.services.afase_pdf import draw_page_template, get_styles_cid
     st = get_styles_cid()
     dn = demande.donnees or {}
+    from . import fsl_reglement as R
+    reg = R.reglement(demande)
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=1.5 * cm, rightMargin=1.5 * cm, topMargin=3.5 * cm,
-                            bottomMargin=2 * cm, title="Demande FSL accès", author="CID")
+                            bottomMargin=2 * cm, title=f"Demande {R.nom_fonds(reg)}", author="CID")
     P = lambda texte, style="Normal": Paragraph(texte, st[style])  # noqa: E731
     COCHE = lambda ok: "[X]" if ok else "[  ]"  # noqa: E731
     titres = {'ACCES': "DEMANDE D'AIDE À L'ACCÈS AU LOGEMENT", 'EAU': "DEMANDE D'AIDE AUX IMPAYÉS D'EAU",
@@ -212,13 +214,13 @@ def trame_generique(demande):
     el += [Spacer(1, 6), _grille(lignes, [4.5 * cm, 4.5 * cm, 4.5 * cm, 4.5 * cm], fusion=(((0, 0), (1, 0)), ((2, 0), (3, 0))))]
     prop = dn.get('proposition') or {}
     el += [Spacer(1, 6), P("Proposition du travailleur social", "SectionHeader"),
-           P(f"<b>Garantie de paiement :</b> {dict(GARANTIES).get(dn.get('garantie', ''), '')}")]
+           P(f"<b>Garantie de paiement :</b> {dict(R.garanties(reg)).get(dn.get('garantie', ''), '')}")]
     lignes = [["Aide aux frais d'installation", "Proposition TS", "Réservé FSL"]]
-    for c, l in PROPOSITION:
+    for c, l in R.rubriques_acces(reg):
         lignes.append([l, montant(prop.get(c)), ""])
     lignes.append(["Total proposé", montant(sum((d(v) for v in prop.values()), d(0))), ""])
     el.append(_grille(lignes, [9 * cm, 4.5 * cm, 4.5 * cm]))
-    eq = [l for c, l in EQUIPEMENTS if c in (dn.get('equipements') or [])]
+    eq = [l for c, l, _ in R.equipements(reg) if c in (dn.get('equipements') or [])]
     if eq:
         el.append(P(f"<b>Équipements :</b> {_t(', '.join(eq))}"))
     ts = dn.get('ts') or {}
@@ -237,7 +239,7 @@ def trame_generique(demande):
     # pièces
     etats = demande.pieces or {}
     lignes = [["Pièce", "État"]]
-    for c, l, _ in PIECES:
+    for c, l, _ in R.pieces(reg, 'ACCES'):
         if c in etats:
             lignes.append([P(_t(l)), {'FOURNIE': "Fournie", 'MANQUANTE': "À fournir", 'SANS_OBJET': "Sans objet"}[etats[c]]])
     el += [Spacer(1, 6), P("Pièces du dossier", "SectionHeader"), _grille(lignes, [14 * cm, 4 * cm])]
@@ -254,7 +256,7 @@ def trame_generique(demande):
 
 def _fin_fluides(demande, dn, el, P, COCHE, doc):
     from AidFi.services.afase_pdf import draw_page_template
-    from .fsl import PIECES_FLUIDES
+    from .fsl_reglement import pieces, reglement
     el += [Spacer(1, 6), P("Dette", "SectionHeader")]
     if demande.type_aide == 'EAU':
         el.append(P(f"<b>Facture du :</b> {_t(dn.get('date_facture'))} &nbsp; <b>Montant :</b> {montant(dn.get('montant_facture'))} €"))
@@ -283,7 +285,7 @@ def _fin_fluides(demande, dn, el, P, COCHE, doc):
                     ["\n\n\n", "", ""]], [6 * cm, 6 * cm, 6 * cm])]
     etats = demande.pieces or {}
     lignes = [["Pièce", "État"]]
-    for c, l, _ in PIECES_FLUIDES:
+    for c, l, _ in pieces(reglement(demande), demande.type_aide):
         if c in etats:
             lignes.append([P(_t(l)), {'FOURNIE': "Fournie", 'MANQUANTE': "À fournir", 'SANS_OBJET': "Sans objet"}[etats[c]]])
     el += [Spacer(1, 6), P("Pièces du dossier", "SectionHeader"), _grille(lignes, [14 * cm, 4 * cm])]
@@ -300,7 +302,7 @@ def _fin_fluides(demande, dn, el, P, COCHE, doc):
 
 def _fin_maintien(demande, dn, el, P, COCHE, doc):
     from AidFi.services.afase_pdf import draw_page_template
-    from .fsl import PIECES_MAINTIEN
+    from .fsl_reglement import pieces, reglement
     ts = dn.get('ts') or {}
     el += [Spacer(1, 6), P("Coordonnées du travailleur social", "SectionHeader"),
            P(f"{_t(ts.get('prenom'))} {_t(ts.get('nom'))} – {_t(ts.get('qualite'))}<br/>"
@@ -314,7 +316,7 @@ def _fin_maintien(demande, dn, el, P, COCHE, doc):
                     ["\n\n\n", "", ""]], [6 * cm, 6 * cm, 6 * cm])]
     etats = demande.pieces or {}
     lignes = [["Pièce", "État"]]
-    for c, l, _ in PIECES_MAINTIEN:
+    for c, l, _ in pieces(reglement(demande), 'MAINTIEN'):
         if c in etats:
             lignes.append([P(_t(l)), {'FOURNIE': "Fournie", 'MANQUANTE': "À fournir", 'SANS_OBJET': "Sans objet"}[etats[c]]])
     el += [Spacer(1, 6), P("Pièces du dossier", "SectionHeader"), _grille(lignes, [14 * cm, 4 * cm])]
