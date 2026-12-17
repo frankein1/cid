@@ -24,6 +24,7 @@ from .audit import AuditLog
 from .modele_courrier import ModeleCourrier
 from .conservation import DureeConservation
 from .identite import IdentiteDepartement, ImportGeneralParametres
+from .m_vocabulaire import VocabulaireTerritoire
 
 # Export explicite pour star imports
 __all__ = [
@@ -47,6 +48,7 @@ __all__ = [
     'DureeConservation',
     'IdentiteDepartement',
     'ImportGeneralParametres',
+    'VocabulaireTerritoire',
     'IdentiteProConnect',
 ]
 from .proconnect import IdentiteProConnect  # noqa: E402,F401
