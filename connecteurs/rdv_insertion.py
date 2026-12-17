@@ -52,8 +52,15 @@ from django.utils.dateparse import parse_date, parse_datetime
 
 from core.phonetique import norme
 
-from .models import (AppelRdvInsertion, AvisRdvInsertion, InvitationRdvInsertion, LienUsagerRdvInsertion,
-                     MdsRdvInsertion, ParametresRdvInsertion, ParticipationRdvInsertion)
+from .models import (
+    AppelRdvInsertion,
+    AvisRdvInsertion,
+    InvitationRdvInsertion,
+    LienUsagerRdvInsertion,
+    MdsRdvInsertion,
+    ParametresRdvInsertion,
+    ParticipationRdvInsertion,
+)
 
 logger = logging.getLogger(__name__)
 

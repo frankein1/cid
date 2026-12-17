@@ -30,8 +30,15 @@ from django.urls import reverse
 
 from beneficiaire.models import Beneficiaire
 from connecteurs import rdv_insertion as rdvi
-from connecteurs.models import (AppelRdvInsertion, AvisRdvInsertion, InvitationRdvInsertion, LienUsagerRdvInsertion,
-                                MdsRdvInsertion, ParametresRdvInsertion, ParticipationRdvInsertion)
+from connecteurs.models import (
+    AppelRdvInsertion,
+    AvisRdvInsertion,
+    InvitationRdvInsertion,
+    LienUsagerRdvInsertion,
+    MdsRdvInsertion,
+    ParametresRdvInsertion,
+    ParticipationRdvInsertion,
+)
 from core.models import Profil, User
 from mds.models import MDS, UserMDSProfile
 

@@ -27,8 +27,14 @@ from django.views.decorators.http import require_POST
 from beneficiaire.models import Beneficiaire
 
 from . import rdv_insertion as rdvi
-from .models import (AppelRdvInsertion, AvisRdvInsertion, InvitationRdvInsertion, LienUsagerRdvInsertion,
-                     MdsRdvInsertion, ParticipationRdvInsertion)
+from .models import (
+    AppelRdvInsertion,
+    AvisRdvInsertion,
+    InvitationRdvInsertion,
+    LienUsagerRdvInsertion,
+    MdsRdvInsertion,
+    ParticipationRdvInsertion,
+)
 
 
 @csrf_exempt
