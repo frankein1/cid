@@ -1,0 +1,68 @@
+<!-- /templates/planning/referent_cadre.html -->
+{% extends "base.html" %}
+{% block title %}Référents : décisions du cadre{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+    <div class="flex flex-wrap justify-between items-center gap-2">
+        <h1 class="text-2xl font-bold text-gray-800"><i class="fas fa-user-shield text-blue-700 mr-2"></i>Référents : décisions du cadre{% if mds %} – {{ mds.nom }}{% endif %}</h1>
+        {% if user.is_superuser %}<a href="{% url 'admin:planning_parametresreferent_changelist' %}" class="text-sm text-blue-700 hover:underline">Règles du référent social</a>{% endif %}
+    </div>
+    <p class="text-sm text-gray-600">Règle en vigueur : {{ parametres.get_mode_display }}. Changement de référent : {{ parametres.get_qui_change_display|lower }}. Astreintes d'urgence : {% if parametres.astreintes %}oui{% else %}non{% endif %}.</p>
+
+    <section class="bg-white rounded-xl border p-5" id="file-cadre">
+        <h2 class="font-bold text-gray-800 mb-3">File d'attente ({{ demandes|length }})</h2>
+        {% for d in demandes %}
+        <div class="py-3 border-t first:border-t-0 {% if d.referent_revenu %}bg-green-50{% endif %}">
+            <div class="flex flex-wrap justify-between gap-2 text-sm">
+                <div>
+                    <a href="{% url 'beneficiaire:detail_beneficiaire' d.beneficiaire.code_interne %}" class="font-semibold text-blue-700 hover:underline">{{ d.beneficiaire }}</a>
+                    · {{ d.get_origine_display }} · {{ d.creee_le|date:"d/m/Y H:i" }}
+                    <br><span class="text-gray-600">Référent : {{ d.referent.get_full_name|default:"—" }}{% if d.creneau %} · RDV du {{ d.creneau.date|date:"d/m/Y" }} à {{ d.creneau.heure_debut|time:"H:i" }}{% if d.creneau.agent %} chez {{ d.creneau.agent.get_full_name }}{% else %} (sans agent){% endif %}{% endif %}{% if d.detail %} · {{ d.detail }}{% endif %}</span>
+                </div>
+                <span class="px-2 py-0.5 h-fit rounded-full text-xs font-semibold {% if d.statut == 'A_TRAITER' %}bg-amber-100 text-amber-800{% else %}bg-gray-100 text-gray-700{% endif %}">{{ d.get_statut_display }}{% if d.agent_designe %} : {{ d.agent_designe.get_full_name }}{% endif %}{% if d.referent_revenu %} · référent de retour{% endif %}</span>
+            </div>
+            <form method="post" action="{% url 'planning:referent_decider' d.pk %}" class="mt-2 flex flex-wrap gap-2 items-center text-sm">{% csrf_token %}
+                <select name="agent" class="px-2 py-1 border rounded"><option value="">Agent…</option>{% for a in agents %}<option value="{{ a.pk }}">{{ a.get_full_name|default:a.username }}</option>{% endfor %}</select>
+                <input name="decision" maxlength="255" placeholder="Décision (facultatif)" class="px-2 py-1 border rounded flex-1 min-w-[10rem]">
+                <button name="action" value="designer" class="px-3 py-1 rounded bg-blue-700 text-white">Désigner</button>
+                <button name="action" value="attendre" class="px-3 py-1 rounded bg-white border">Attendre le retour du référent</button>
+                <button name="action" value="clore" class="px-3 py-1 rounded bg-white border">Clore</button>
+            </form>
+        </div>
+        {% empty %}<p class="text-sm text-gray-500">Aucune demande en attente.</p>{% endfor %}
+    </section>
+
+    <section class="bg-white rounded-xl border p-5" id="absences-referents">
+        <h2 class="font-bold text-gray-800 mb-3">Absences longues</h2>
+        <ul class="text-sm space-y-1 mb-3">{% for a in absences %}
+            <li class="flex flex-wrap justify-between gap-2">{{ a }}{% if a.motif %} · {{ a.motif }}{% endif %}
+                <form method="post" action="{% url 'planning:referent_absence_fin' a.pk %}">{% csrf_token %}<button class="text-blue-700 hover:underline">Retour aujourd'hui</button></form></li>
+        {% empty %}<li class="text-gray-500">Aucune absence en cours.</li>{% endfor %}</ul>
+        <form method="post" action="{% url 'planning:referent_absence' %}" class="flex flex-wrap gap-2 items-center text-sm">{% csrf_token %}
+            <select name="agent" class="px-2 py-1 border rounded" required><option value="">Agent…</option>{% for a in agents %}<option value="{{ a.pk }}">{{ a.get_full_name|default:a.username }}</option>{% endfor %}</select>
+            <label>du <input type="date" name="debut" required class="px-2 py-1 border rounded"></label>
+            <label>retour prévu le <input type="date" name="retour_prevu" class="px-2 py-1 border rounded"></label>
+            <input name="motif" maxlength="150" placeholder="Motif (sans détail médical)" class="px-2 py-1 border rounded">
+            <button class="px-3 py-1 rounded bg-blue-700 text-white">Déclarer</button>
+        </form>
+    </section>
+
+    {% if parametres.astreintes %}
+    <section class="bg-white rounded-xl border p-5" id="astreintes">
+        <h2 class="font-bold text-gray-800 mb-3">Astreintes d'urgence</h2>
+        {% if parametres.criteres_urgence %}<p class="text-sm text-gray-600 mb-2">Critères : {{ parametres.criteres_urgence }}</p>{% endif %}
+        <ul class="text-sm space-y-1 mb-3">{% for a in astreintes %}
+            <li class="flex flex-wrap justify-between gap-2">{{ a }}
+                <form method="post" action="{% url 'planning:referent_astreinte_suppr' a.pk %}">{% csrf_token %}<button class="text-red-700 hover:underline">Retirer</button></form></li>
+        {% empty %}<li class="text-gray-500">Aucune astreinte à venir.</li>{% endfor %}</ul>
+        <form method="post" action="{% url 'planning:referent_astreinte' %}" class="flex flex-wrap gap-2 items-center text-sm">{% csrf_token %}
+            <select name="agent" class="px-2 py-1 border rounded" required><option value="">Agent…</option>{% for a in agents %}<option value="{{ a.pk }}">{{ a.get_full_name|default:a.username }}</option>{% endfor %}</select>
+            <input type="date" name="date" required class="px-2 py-1 border rounded">
+            <input type="time" name="heure_debut" value="09:00" required class="px-2 py-1 border rounded">
+            <input type="time" name="heure_fin" value="12:00" required class="px-2 py-1 border rounded">
+            <button class="px-3 py-1 rounded bg-blue-700 text-white">Ajouter</button>
+        </form>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

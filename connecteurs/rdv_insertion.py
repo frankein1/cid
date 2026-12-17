@@ -331,10 +331,16 @@ def inscrire_agenda(ligne):
     b = ligne.beneficiaire
     creneau = CreneauRdv.objects.filter(pk=ligne.creneau_id).first() if ligne.creneau_id else None
     statut = STATUTS_AGENDA.get(ligne.statut, "RESERVE")
+    nouveau = creneau is None
+    a_transmettre = False
     if creneau is None:
         referent = referent_de(b) if b else None
         if referent is None or statut != "RESERVE":
             return None
+        # Référent en absence longue (règles « exclusif ») : RDV sans agent, le cadre décide qui le traite
+        from planning import referent as regles
+        if regles.ParametresReferent.get().exclusif and regles.absence(referent, timezone.localdate(ligne.debut)):
+            referent, a_transmettre = None, True
         creneau = CreneauRdv(agent=referent, beneficiaire=b, mds=b.mds, statut="DISPONIBLE",
                              nature="PARTENAIRE", domaine="INSERTION", modalite="AUTRE",
                              date_reservation=timezone.now(), rappel_envoye_le=timezone.now())
@@ -355,6 +361,8 @@ def inscrire_agenda(ligne):
     if ligne.creneau_id != creneau.pk:
         ligne.creneau = creneau
         ParticipationRdvInsertion.objects.filter(pk=ligne.pk).update(creneau=creneau)
+    if nouveau and a_transmettre:
+        regles.transmettre(b, regles.DemandeCadre.RDV_INSERTION, creneau.description, creneau=creneau)
     return creneau
 
 

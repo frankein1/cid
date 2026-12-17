@@ -195,6 +195,12 @@
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-1">Référent Social</label>
                     {{ form.referent_mds }}
+                    {% if form.referent_mds.errors %}<p class="text-xs text-red-700 mt-1">{{ form.referent_mds.errors|join:" " }}</p>{% endif %}
+                    {% if peut_changer_referent %}
+                    <input type="text" name="motif_referent" id="motif-referent" maxlength="255" placeholder="Motif, si vous changez le référent" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                    {% else %}
+                    <p class="text-xs text-gray-500 mt-1">Le référent est changé par le cadre.</p>
+                    {% endif %}
                 </div>
             </div>
         </section>

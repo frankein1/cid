@@ -513,9 +513,25 @@ def traiter_rdv(data, evenement):
                 libre.save()
     lien.creneau = creneau
     lien.save()
+    if creneau is not None and lien.beneficiaire and statut_cid == "RESERVE":
+        _verifier_referent(lien.beneficiaire, agent, jour, creneau)
     if agent:
         transaction.on_commit(lambda: _plafond_sans_erreur(agent.pk, jour))
     return lien
+
+
+def _verifier_referent(b, agent, jour, creneau):
+    """Règles « exclusif » : RDV pris en ligne chez un autre agent que le référent, ou référent absent → le cadre décide."""
+    from planning import referent as regles
+    if not regles.ParametresReferent.get().exclusif or not b.referent_mds_id:
+        return
+    if agent and agent.pk == b.referent_mds_id and not regles.absence(b.referent_mds, jour):
+        return
+    if agent and regles.agent_designe(b) and regles.agent_designe(b).pk == agent.pk:
+        return
+    regles.transmettre(b, regles.DemandeCadre.RDV_SOCIAL,
+                       f"Réservé en ligne avec {agent.get_full_name() if agent else 'un agent inconnu'}",
+                       creneau=creneau)
 
 
 def _plafond_sans_erreur(agent_id, jour):

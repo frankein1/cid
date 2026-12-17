@@ -16,7 +16,7 @@ VERSION COMPLÈTE avec accueil et exports
 """
 
 from django.urls import path
-from . import views, views_agenda, views_mon_planning, views_permanences_jour
+from . import views, views_agenda, views_mon_planning, views_permanences_jour, views_referent
 
 app_name = 'planning'
 
@@ -76,6 +76,14 @@ urlpatterns = [
     path('permanences/externes/supprimer/<int:pk>/', views.supprimer_permanence_externe, name='supprimer_permanence_externe'),
     path('creer-rdv/<int:beneficiaire_id>/', views.creer_rdv_depuis_beneficiaire, name='creer_rdv_depuis_beneficiaire'),
     path('choisir-creneau/<int:beneficiaire_id>/', views.choisir_creneau, name='choisir_creneau'),
+    # Référent social : file du cadre, absences longues, astreintes (planning/referent.py)
+    path('referent/', views_referent.page_cadre, name='referent_cadre'),
+    path('referent/demande/<int:pk>/', views_referent.decider, name='referent_decider'),
+    path('referent/absence/', views_referent.absence_ajouter, name='referent_absence'),
+    path('referent/absence/<int:pk>/fin/', views_referent.absence_terminer, name='referent_absence_fin'),
+    path('referent/astreinte/', views_referent.astreinte_ajouter, name='referent_astreinte'),
+    path('referent/astreinte/<int:pk>/supprimer/', views_referent.astreinte_supprimer, name='referent_astreinte_suppr'),
+    path('referent/transmettre/<int:beneficiaire_id>/', views_referent.transmettre_cadre, name='transmettre_cadre'),
 
     
     # ==========================
