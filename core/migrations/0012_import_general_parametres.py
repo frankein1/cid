@@ -1,4 +1,4 @@
-# core/migrations/0011_import_general_parametres.py
+# core/migrations/0012_import_general_parametres.py
 """Entrée de menu « Import général des paramètres » (modèle proxy : aucune table)."""
 
 from django.db import migrations
@@ -7,7 +7,7 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("core", "0010_retrait_references_locales"),
+        ("core", "0011_retrait_references_locales"),
     ]
 
     operations = [

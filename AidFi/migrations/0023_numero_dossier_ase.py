@@ -1,4 +1,4 @@
-# AidFi/migrations/0022_numero_dossier_ase.py
+# AidFi/migrations/0023_numero_dossier_ase.py
 """« Numéro GENESIS » (nom d'un logiciel) devient « N° de dossier ASE » : même donnée, nom neutre."""
 
 from django.db import migrations
@@ -7,7 +7,7 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("AidFi", "0021_libelle_paierie"),
+        ("AidFi", "0022_aide_sociale_textes_generiques"),
     ]
 
     operations = [

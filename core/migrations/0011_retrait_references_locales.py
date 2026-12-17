@@ -1,4 +1,4 @@
-# core/migrations/0010_retrait_references_locales.py
+# core/migrations/0011_retrait_references_locales.py
 """Identité du Département : formule de signature, tribunaux judiciaires, adresse de l'ARS.
 Directions des services : codes neutres (plus de sigles propres à un Département)."""
 
@@ -22,7 +22,7 @@ def retablir_directions(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("core", "0009_identite_departement"),
+        ("core", "0010_vocabulaire_territoire"),
     ]
 
     operations = [

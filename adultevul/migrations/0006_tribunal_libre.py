@@ -1,4 +1,4 @@
-# adultevul/migrations/0005_tribunal_libre.py
+# adultevul/migrations/0006_tribunal_libre.py
 """Le parquet compétent devient un nom libre (« Tribunal judiciaire de … »), proposé d'après la liste
 de l'administration (Identité du Département). Les anciens codes sont convertis en noms."""
 
@@ -24,7 +24,7 @@ def retablir(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("adultevul", "0004_masp_rdas_2025"),
+        ("adultevul", "0005_aide_sociale_textes_generiques"),
     ]
 
     operations = [

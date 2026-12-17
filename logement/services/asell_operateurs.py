@@ -73,12 +73,12 @@ def couvre(op, code_postal, ville):
         return True
     cp, v = (code_postal or "").strip(), norme(ville)
     trouve = arrondissements.arrondissement(cp)
-    ville_arr = trouve[0] if trouve else (v if v in arrondissements.VILLES else None)
+    ville_arr = trouve.ville if trouve else arrondissements.ville_a_arrondissements(v)
     if ville_arr:                                    # Paris, Lyon, Marseille
         if ville_arr not in t:
             return False
         arr = _arrondissements(op.territoire)
-        return not arr or not trouve or trouve[1] in arr
+        return not arr or not trouve or trouve.numero in arr
     return bool(v) and v in _communes(op.territoire)
 
 

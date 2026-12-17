@@ -136,10 +136,10 @@ class MDS(AuditedMixin):
         from core.utils import arrondissements
         cp, v = (code_postal or "").strip(), self._norme(ville)
         cles = {cp, v} - {""}
-        arr = arrondissements.cles(cp)
+        arr = arrondissements.arrondissement(cp)
         if arr:                                          # une partie de la ville seulement, pas la ville entière
-            cles |= arr
-            cles.discard(arrondissements.arrondissement(cp)[0])
+            cles |= arr.libelles()
+            cles.discard(arr.ville)
         return any(self._norme(c) in cles for c in (self.communes or []))
 
     @classmethod

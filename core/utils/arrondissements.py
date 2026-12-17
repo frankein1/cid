@@ -11,39 +11,47 @@
 
 
 # core/utils/arrondissements.py
-"""
-Les trois villes découpées en arrondissements municipaux (règle nationale, valable pour tout Département) :
-Paris (75001 à 75020, plus 75116), Lyon (69001 à 69009) et Marseille (13001 à 13016).
+"""Paris, Lyon et Marseille sont découpées en arrondissements : un code postal = un arrondissement.
 
-Un code postal d'arrondissement désigne une partie de la ville : « 69003 » = « Lyon 3e » = INSEE 69383.
-CID s'en sert pour savoir quelle MDS ou quel opérateur couvre une adresse.
+Sert à rattacher une adresse au bon secteur (MDS, opérateur ASELL…) quand le secteur est décrit par arrondissement.
+Les codes INSEE des arrondissements sont différents des codes postaux : Marseille 1er = 13001 (postal) = 13201 (INSEE).
+Paris 16e a deux codes postaux (75016 et 75116).
 """
+
 import re
+from dataclasses import dataclass
 
-# ville (normée, en majuscules) : (motif du code postal, préfixe INSEE de l'arrondissement, nombre d'arrondissements)
+# ville (normée), motif du code postal, numéro d'arrondissement à partir du code postal, code INSEE
 VILLES = {
-    "PARIS": (r"75(0(0[1-9]|1\d|20)|116)", "751", 20),
-    "LYON": (r"6900[1-9]", "6938", 9),
-    "MARSEILLE": (r"130(0[1-9]|1[0-6])", "132", 16),
+    "PARIS": (re.compile(r"75(0(0[1-9]|1[0-9]|20)|116)"), lambda cp: 16 if cp == "75116" else int(cp[-2:]),
+              lambda n: f"751{n:02d}"),
+    "LYON": (re.compile(r"6900[1-9]"), lambda cp: int(cp[-1]), lambda n: f"6938{n}"),
+    "MARSEILLE": (re.compile(r"130(0[1-9]|1[0-6])"), lambda cp: int(cp[-2:]), lambda n: f"132{n:02d}"),
 }
 
 
+@dataclass(frozen=True)
+class Arrondissement:
+    ville: str      # « PARIS », « LYON », « MARSEILLE »
+    numero: int
+    insee: str
+
+    def libelles(self):
+        """Toutes les façons courantes de l'écrire (normées en majuscules) : « MARSEILLE 1ER », « MARSEILLE 1 »…"""
+        n = self.numero
+        return {f"{self.ville} {n}", f"{self.ville} {n}E", f"{self.ville} {n}ER", f"{self.ville} {n}EME", self.insee}
+
+
 def arrondissement(code_postal):
-    """(ville, numéro) pour un code postal d'arrondissement, sinon None. 75116 = Paris 16e."""
+    """Arrondissement d'un code postal de Paris, Lyon ou Marseille ; None ailleurs."""
     cp = (code_postal or "").strip()
-    for ville, (motif, _insee, _nb) in VILLES.items():
-        if re.fullmatch(motif, cp):
-            return ville, (16 if cp == "75116" else int(cp[-2:]))
+    for ville, (motif, numero, insee) in VILLES.items():
+        if motif.fullmatch(cp):
+            n = numero(cp)
+            return Arrondissement(ville, n, insee(n))
     return None
 
 
-def cles(code_postal):
-    """Toutes les façons d'écrire l'arrondissement d'un code postal (« LYON 3 », « LYON 3E », INSEE 69383…).
-    Vide si le code postal n'est pas celui d'un arrondissement."""
-    trouve = arrondissement(code_postal)
-    if not trouve:
-        return set()
-    ville, n = trouve
-    _motif, insee, _nb = VILLES[ville]
-    code_insee = f"{insee}{n:02d}" if len(insee) == 3 else f"{insee}{n}"
-    return {code_insee} | {f"{ville} {n}{s}" for s in ("", "E", "ER", "EME")}
+def ville_a_arrondissements(ville_normee):
+    """« PARIS », « LYON » ou « MARSEILLE » si la ville (normée) en est une, sinon ''."""
+    return ville_normee if ville_normee in VILLES else ""

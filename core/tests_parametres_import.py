@@ -81,13 +81,11 @@ class ImportGeneralTests(TestCase):
 
 class ArrondissementsTests(SimpleTestCase):
     def test_paris_lyon_marseille(self):
-        self.assertEqual(arrondissements.arrondissement("75116"), ("PARIS", 16))
-        self.assertEqual(arrondissements.arrondissement("69003"), ("LYON", 3))
-        self.assertEqual(arrondissements.arrondissement("13001"), ("MARSEILLE", 1))
+        a = arrondissements.arrondissement("75116")
+        self.assertEqual((a.ville, a.numero), ("PARIS", 16))
         self.assertIsNone(arrondissements.arrondissement("69100"))
-        self.assertIn("69383", arrondissements.cles("69003"))
-        self.assertIn("75116", arrondissements.cles("75116"))
-        self.assertIn("13201", arrondissements.cles("13001"))
+        self.assertIn("69383", arrondissements.arrondissement("69003").libelles())
+        self.assertIn("13201", arrondissements.arrondissement("13001").libelles())
 
 
 class AucuneDonneeLocaleTests(SimpleTestCase):
