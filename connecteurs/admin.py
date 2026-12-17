@@ -177,3 +177,56 @@ class EcartSituationAdmin(admin.ModelAdmin):
 class PrestationReleveeAdmin(admin.ModelAdmin):
     list_display = ('beneficiaire', 'prestation', 'montant', 'date_releve', 'saisi_par')
     raw_id_fields = ('beneficiaire',)
+
+
+# --- Passerelle rdv-insertion ---------------------------------------------------
+from .models import (AppelRdvInsertion, AvisRdvInsertion, InvitationRdvInsertion,  # noqa: E402
+                     LienUsagerRdvInsertion, MdsRdvInsertion, ParametresRdvInsertion, ParticipationRdvInsertion)
+
+
+@admin.register(ParametresRdvInsertion)
+class ParametresRdvInsertionAdmin(admin.ModelAdmin):
+    list_display = ('__str__', 'actif', 'invitations_actives', 'environnement', 'numero_departement')
+
+    def has_add_permission(self, request):
+        return not ParametresRdvInsertion.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(MdsRdvInsertion)
+class MdsRdvInsertionAdmin(admin.ModelAdmin):
+    list_display = ('mds', 'organisation_id')
+
+
+@admin.register(LienUsagerRdvInsertion)
+class LienUsagerRdvInsertionAdmin(admin.ModelAdmin):
+    list_display = ('beneficiaire', 'usager_id', 'date_creation')
+    search_fields = ('beneficiaire__nom', 'beneficiaire__code_interne', 'usager_id')
+    raw_id_fields = ('beneficiaire',)
+
+
+@admin.register(ParticipationRdvInsertion)
+class ParticipationRdvInsertionAdmin(_Lecture):
+    list_display = ('debut', 'categorie_nom', 'motif', 'beneficiaire', 'statut', 'a_rapprocher')
+    list_filter = ('statut', 'categorie', 'a_rapprocher')
+
+
+@admin.register(InvitationRdvInsertion)
+class InvitationRdvInsertionAdmin(_Lecture):
+    list_display = ('envoyee_le', 'format', 'categorie_nom', 'beneficiaire', 'statut_remise', 'cliquee',
+                    'a_rapprocher')
+    list_filter = ('format', 'a_rapprocher')
+
+
+@admin.register(AvisRdvInsertion)
+class AvisRdvInsertionAdmin(_Lecture):
+    list_display = ('recu_le', 'modele', 'evenement', 'objet_id', 'traite', 'erreur')
+    list_filter = ('traite', 'modele')
+
+
+@admin.register(AppelRdvInsertion)
+class AppelRdvInsertionAdmin(_Lecture):
+    list_display = ('date', 'action', 'utilisateur', 'beneficiaire', 'code_http', 'reussi', 'message')
+    list_filter = ('action', 'reussi')

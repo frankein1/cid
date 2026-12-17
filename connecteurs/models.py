@@ -549,3 +549,177 @@ class PrestationRelevee(models.Model):
     @classmethod
     def rubrique_budget(cls, code):
         return next((r for c, _, r in cls.PRESTATIONS if c == code), 'autres_prestations')
+
+
+# =============================================================================
+# Passerelle rdv-insertion (GIP Plateforme de l'inclusion) — connecteurs/rdv_insertion.py
+# Désactivée par défaut. Réception des avis signés (RDV, invitations) et, si le Département le décide,
+# invitation des allocataires depuis le parcours RSA. Pas de suivi social côté rdv-insertion : CID reste la
+# référence pour le dossier, rdv-insertion pour les convocations d'orientation et d'accompagnement.
+# =============================================================================
+class ParametresRdvInsertion(models.Model):
+    """Réglages de la passerelle rdv-insertion (une seule ligne). Les secrets restent dans l'environnement."""
+    DEMO, PRODUCTION = 'DEMO', 'PRODUCTION'
+    ENVIRONNEMENTS = [(DEMO, "Démonstration (demo.rdv-insertion.fr)"), (PRODUCTION, "Production (www.rdv-insertion.fr)")]
+    CATEGORIES = [('rsa_orientation', "RSA orientation"), ('rsa_accompagnement', "RSA accompagnement")]
+
+    actif = models.BooleanField(
+        "Recevoir les avis de rdv-insertion", default=False,
+        help_text="RDV et invitations envoyés par rdv-insertion, rattachés aux usagers de CID")
+    invitations_actives = models.BooleanField(
+        "Inviter depuis CID", default=False,
+        help_text="Bouton « Inviter via rdv-insertion » dans le parcours RSA : envoie l'identité et les coordonnées "
+                  "de l'usager à rdv-insertion, qui l'invite par SMS et courriel à prendre RDV")
+    environnement = models.CharField(max_length=12, choices=ENVIRONNEMENTS, default=DEMO)
+    numero_departement = models.CharField(
+        max_length=3, blank=True, help_text="Numéro du Département dans rdv-insertion (ex. 26), pour lire ses organisations")
+    organisation_defaut = models.PositiveIntegerField(
+        null=True, blank=True,
+        help_text="Identifiant RDV-Solidarités de l'organisation où inviter, si la structure de l'usager n'en a pas")
+    categorie_defaut = models.CharField(max_length=40, choices=CATEGORIES, default='rsa_orientation')
+    transmettre_code_interne = models.BooleanField(
+        default=True, help_text="Envoyer le code CID comme « identifiant interne au Département » : "
+                                "les avis reviennent alors rattachés sans doute possible")
+
+    class Meta:
+        verbose_name = "Réglages rdv-insertion"
+        verbose_name_plural = "Réglages rdv-insertion"
+
+    def __str__(self):
+        return "Réglages rdv-insertion"
+
+    @classmethod
+    def get(cls):
+        return cls.objects.get_or_create(pk=1)[0]
+
+
+class MdsRdvInsertion(models.Model):
+    """Une structure de CID = une organisation de rdv-insertion (identifiée par son numéro RDV-Solidarités)."""
+    mds = models.OneToOneField('mds.MDS', on_delete=models.CASCADE, related_name='rdv_insertion')
+    organisation_id = models.PositiveIntegerField(help_text="rdv_solidarites_organisation_id de l'organisation")
+
+    class Meta:
+        verbose_name = "Structure dans rdv-insertion"
+        verbose_name_plural = "Structures dans rdv-insertion"
+
+    def __str__(self):
+        return f"{self.mds} → organisation {self.organisation_id}"
+
+
+class LienUsagerRdvInsertion(models.Model):
+    """Correspondance usager CID ↔ usager rdv-insertion, posée à l'invitation ou au premier rapprochement."""
+    beneficiaire = models.OneToOneField('beneficiaire.Beneficiaire', on_delete=models.CASCADE,
+                                        related_name='lien_rdv_insertion')
+    usager_id = models.PositiveIntegerField(unique=True, help_text="Identifiant de l'usager dans rdv-insertion")
+    date_creation = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Lien usager ↔ rdv-insertion"
+        verbose_name_plural = "Liens usagers ↔ rdv-insertion"
+
+    def __str__(self):
+        return f"{self.beneficiaire} → usager rdv-insertion {self.usager_id}"
+
+
+STATUTS_PARTICIPATION_RDVI = [
+    ('unknown', "À venir / à renseigner"), ('seen', "Venu"), ('excused', "Excusé"),
+    ('revoked', "Annulé"), ('noshow', "Absent"),
+]
+
+
+class _RapprochementRdvi(models.Model):
+    """Partie commune : l'usager côté rdv-insertion et son rattachement (ou non) à une fiche CID."""
+    beneficiaire = models.ForeignKey('beneficiaire.Beneficiaire', on_delete=models.CASCADE, null=True, blank=True,
+                                     related_name='+')
+    usager_id = models.PositiveIntegerField(null=True, blank=True)
+    usager = models.JSONField(default=dict, blank=True,
+                              help_text="Nom, prénom, date de naissance tels que reçus (pour le rapprochement)")
+    a_rapprocher = models.BooleanField(default=False, help_text="Usager non retrouvé dans CID (ou plusieurs fiches)")
+    categorie = models.CharField(max_length=40, blank=True)
+    categorie_nom = models.CharField(max_length=100, blank=True)
+    date_maj = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        abstract = True
+
+    @property
+    def usager_libelle(self):
+        u = self.usager or {}
+        return f"{(u.get('last_name') or '').upper()} {u.get('first_name') or ''}".strip() or f"usager {self.usager_id}"
+
+
+class ParticipationRdvInsertion(_RapprochementRdvi):
+    """Participation d'un usager à un RDV de rdv-insertion (un RDV collectif = plusieurs lignes)."""
+    participation_id = models.PositiveIntegerField(unique=True)
+    rdv_id = models.PositiveIntegerField(db_index=True)
+    rdv_uuid = models.CharField(max_length=40, blank=True)
+    debut = models.DateTimeField()
+    duree_minutes = models.PositiveSmallIntegerField(default=30)
+    motif = models.CharField(max_length=150, blank=True)
+    lieu = models.CharField(max_length=255, blank=True)
+    agents = models.CharField(max_length=255, blank=True)
+    collectif = models.BooleanField(default=False)
+    statut = models.CharField(max_length=10, choices=STATUTS_PARTICIPATION_RDVI, default='unknown')
+    pris_par = models.CharField(max_length=20, blank=True, help_text="agent, user (l'usager lui-même), prescripteur")
+    annule_le = models.DateTimeField(null=True, blank=True)
+    supprime = models.BooleanField(default=False, help_text="RDV supprimé dans rdv-insertion")
+
+    class Meta:
+        ordering = ['-debut']
+        verbose_name = "RDV rdv-insertion"
+        verbose_name_plural = "RDV rdv-insertion"
+
+    def __str__(self):
+        return f"{self.categorie_nom or self.motif} – {self.debut:%d/%m/%Y %H:%M} – {self.get_statut_display()}"
+
+
+class InvitationRdvInsertion(_RapprochementRdvi):
+    """Invitation à prendre RDV envoyée par rdv-insertion (SMS, courriel ou courrier)."""
+    invitation_id = models.PositiveIntegerField(unique=True)
+    format = models.CharField(max_length=10, blank=True)
+    envoyee_le = models.DateTimeField(null=True, blank=True)
+    expire_le = models.DateTimeField(null=True, blank=True)
+    cliquee = models.BooleanField(default=False)
+    statut_remise = models.CharField(max_length=20, blank=True)
+    supprimee = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['-envoyee_le']
+        verbose_name = "Invitation rdv-insertion"
+        verbose_name_plural = "Invitations rdv-insertion"
+
+
+class AvisRdvInsertion(models.Model):
+    """Avis (webhook) reçu de rdv-insertion. Contenu effacé au bout de 30 jours."""
+    recu_le = models.DateTimeField(auto_now_add=True)
+    modele = models.CharField(max_length=40, blank=True)
+    evenement = models.CharField(max_length=20, blank=True)
+    objet_id = models.PositiveIntegerField(null=True, blank=True)
+    traite = models.BooleanField(default=False)
+    erreur = models.CharField(max_length=500, blank=True)
+    corps = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ['-recu_le']
+        verbose_name = "Avis reçu de rdv-insertion"
+        verbose_name_plural = "Avis reçus de rdv-insertion"
+
+
+class AppelRdvInsertion(models.Model):
+    """Traçabilité de chaque appel de CID à rdv-insertion (qui, quand, pour quel usager, résultat)."""
+    ACTIONS = [('CONNEXION', "Connexion du compte de service"), ('INVITATION', "Invitation d'un usager"),
+               ('DEPARTEMENT', "Lecture des organisations"), ('LECTURE_RDV', "Lecture d'un RDV")]
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                    related_name='+')
+    beneficiaire = models.ForeignKey('beneficiaire.Beneficiaire', on_delete=models.CASCADE, null=True, blank=True,
+                                     related_name='+')
+    action = models.CharField(max_length=12, choices=ACTIONS)
+    code_http = models.PositiveSmallIntegerField(null=True, blank=True)
+    reussi = models.BooleanField(default=False)
+    message = models.CharField(max_length=300, blank=True)
+    date = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-date']
+        verbose_name = "Journal des appels rdv-insertion"
+        verbose_name_plural = "Journal des appels rdv-insertion"

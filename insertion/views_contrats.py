@@ -70,7 +70,13 @@ def contrats_beneficiaire(request, code_interne):
         "reorientations": b.reorientations.exclude(statut='ANNULEE').select_related('commission', 'organisme_retenu',
                                                                                     'organisme_propose'),
         "reorientee": _reorientee(b),
+        "rdv_insertion": _rdv_insertion(b),
     })
+
+
+def _rdv_insertion(b):
+    from connecteurs.rdv_insertion import pour_beneficiaire
+    return pour_beneficiaire(b)
 
 
 def _reorientee(b):
