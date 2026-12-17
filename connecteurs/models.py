@@ -254,17 +254,19 @@ class MotifRDVSP(models.Model):
     def __str__(self):
         return self.nom
 
-    def reference(self, mds_sp):
-        return f"{prefixe_references()}-motif-{self.pk}-mds-{mds_sp.mds_id}"
+    def reference(self, mds_sp, suivi=False):
+        return f"{prefixe_references()}-motif-{self.pk}-mds-{mds_sp.mds_id}" + ("-suivi" if suivi else "")
 
 
 class MotifRDVSPPublie(models.Model):
     motif = models.ForeignKey(MotifRDVSP, on_delete=models.CASCADE, related_name='publications')
     mds_sp = models.ForeignKey(MdsRDVSP, on_delete=models.CASCADE, related_name='motifs')
     motif_sp_id = models.PositiveIntegerField()
+    suivi = models.BooleanField(
+        default=False, help_text="Version « avec votre référent » (motif de suivi : seuls les créneaux du référent)")
 
     class Meta:
-        unique_together = ('motif', 'mds_sp')
+        unique_together = ('motif', 'mds_sp', 'suivi')
 
 
 class PlageRDVSP(models.Model):
@@ -663,6 +665,9 @@ class ParticipationRdvInsertion(_RapprochementRdvi):
     pris_par = models.CharField(max_length=20, blank=True, help_text="agent, user (l'usager lui-même), prescripteur")
     annule_le = models.DateTimeField(null=True, blank=True)
     supprime = models.BooleanField(default=False, help_text="RDV supprimé dans rdv-insertion")
+    creneau = models.OneToOneField('planning.CreneauRdv', on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name='rdv_insertion',
+                                   help_text="Rendez-vous inscrit dans l'agenda CID du référent")
 
     class Meta:
         ordering = ['-debut']

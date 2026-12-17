@@ -115,25 +115,35 @@ def publier_lieu_et_motifs(c, mds_sp):
             lieu = _deja_cree(e, c.get("/lieux").get("lieux", []), mds_sp, mds.nom)
         mds_sp.lieu_sp_id = lieu["id"]
         mds_sp.save(update_fields=["lieu_sp_id"])
+    versions = [False, True] if suivi_referent_actif() else [False]
     for motif in MotifRDVSP.objects.filter(actif=True):
-        if MotifRDVSPPublie.objects.filter(motif=motif, mds_sp=mds_sp).exists():
-            continue
-        corps = {
-            "organisation_id": mds_sp.organisation_sp_id, "name": motif.nom, "color": motif.couleur,
-            "default_duration_in_min": motif.duree_minutes, "location_type": "public_office",
-            "min_public_booking_delay": motif.delai_min_heures * 3600,
-            "max_public_booking_delay": motif.delai_max_jours * 86400,
-            "bookable_by": "agents_and_prescripteurs_and_invited_users" if motif.sur_invitation else "everyone",
-            "external_reference": {"external_id": motif.reference(mds_sp)},
-        }
-        if p.service_sp_id:
-            corps["service_id"] = p.service_sp_id
-        try:
-            m = _corps(c.appel("POST", "/motifs", json=corps), "motif")
-        except api.RDVSPErreur as e:
-            existants = c.get(f"/organisations/{mds_sp.organisation_sp_id}/motifs").get("motifs", [])
-            m = _deja_cree(e, existants, mds_sp, motif.nom)
-        MotifRDVSPPublie.objects.create(motif=motif, mds_sp=mds_sp, motif_sp_id=m["id"])
+        for suivi in versions:
+            if MotifRDVSPPublie.objects.filter(motif=motif, mds_sp=mds_sp, suivi=suivi).exists():
+                continue
+            nom = f"{motif.nom} (avec votre référent)" if suivi else motif.nom
+            corps = {
+                "organisation_id": mds_sp.organisation_sp_id, "name": nom, "color": motif.couleur,
+                "default_duration_in_min": motif.duree_minutes, "location_type": "public_office",
+                "min_public_booking_delay": motif.delai_min_heures * 3600,
+                "max_public_booking_delay": motif.delai_max_jours * 86400,
+                "bookable_by": "agents_and_prescripteurs_and_invited_users" if motif.sur_invitation else "everyone",
+                "follow_up": suivi,
+                "external_reference": {"external_id": motif.reference(mds_sp, suivi)},
+            }
+            if p.service_sp_id:
+                corps["service_id"] = p.service_sp_id
+            try:
+                m = _corps(c.appel("POST", "/motifs", json=corps), "motif")
+            except api.RDVSPErreur as e:
+                existants = c.get(f"/organisations/{mds_sp.organisation_sp_id}/motifs").get("motifs", [])
+                m = _deja_cree(e, existants, mds_sp, nom)
+            MotifRDVSPPublie.objects.create(motif=motif, mds_sp=mds_sp, motif_sp_id=m["id"], suivi=suivi)
+
+
+def suivi_referent_actif():
+    """Mode « référent exclusif » : un usager connu ne voit en ligne que les créneaux de son référent."""
+    from planning.models_referent import ParametresReferent
+    return ParametresReferent.get().exclusif
 
 
 def _deja_cree(erreur, existants, mds_sp, nom):
@@ -195,7 +205,7 @@ def _publier_plage(c, dj, debut, semaines):
     externe = lieu_externe_de(dj) if dj.type_lieu == "EXTERNE" else None
     premier = _prochain(debut, dj.jour_semaine)
     dernier = premier + timedelta(weeks=semaines - 1)
-    motifs = [m.motif.reference(mds_sp) for m in mds_sp.motifs.select_related("motif").filter(motif__actif=True)]
+    motifs = [m.motif.reference(mds_sp, m.suivi) for m in mds_sp.motifs.select_related("motif").filter(motif__actif=True)]
     if not motifs:
         raise SynchroErreur(f"{dj.mds} : aucun motif en ligne publié.")
     recurrence = {"every": "week", "on": [JOURS[dj.jour_semaine]], "interval": 1,
@@ -513,9 +523,25 @@ def traiter_rdv(data, evenement):
                 libre.save()
     lien.creneau = creneau
     lien.save()
+    if creneau is not None and lien.beneficiaire and statut_cid == "RESERVE":
+        _verifier_referent(lien.beneficiaire, agent, jour, creneau)
     if agent:
         transaction.on_commit(lambda: _plafond_sans_erreur(agent.pk, jour))
     return lien
+
+
+def _verifier_referent(b, agent, jour, creneau):
+    """Règles « exclusif » : RDV pris en ligne chez un autre agent que le référent, ou référent absent → le cadre décide."""
+    from planning import referent as regles
+    if not regles.ParametresReferent.get().exclusif or not b.referent_mds_id:
+        return
+    if agent and agent.pk == b.referent_mds_id and not regles.absence(b.referent_mds, jour):
+        return
+    if agent and regles.agent_designe(b) and regles.agent_designe(b).pk == agent.pk:
+        return
+    regles.transmettre(b, regles.DemandeCadre.RDV_SOCIAL,
+                       f"Réservé en ligne avec {agent.get_full_name() if agent else 'un agent inconnu'}",
+                       creneau=creneau)
 
 
 def _plafond_sans_erreur(agent_id, jour):

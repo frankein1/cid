@@ -96,6 +96,10 @@ def transferer(beneficiaire, membres, mds_destination, demandeur, request=None):
         transferts.append(t)
         a_prevenir.setdefault((p.mds, p.referent_mds), []).append(p)
 
+        if p.referent_mds_id:
+            from planning.models_referent import HistoriqueReferent
+            HistoriqueReferent.objects.create(beneficiaire=p, ancien=p.referent_mds, nouveau=None, par=demandeur,
+                                              motif=f"Transfert vers {mds_destination}")
         p.mds = mds_destination
         p.referent_mds = None          # le référent appartenait à l'ancienne MDS
         p.save(update_fields=['mds', 'referent_mds'])

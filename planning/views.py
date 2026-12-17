@@ -40,7 +40,7 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
 
-from .models import CreneauRdv, JourBloque, PermanenceExterne
+from .models import CreneauRdv, HistoriqueCreneau, JourBloque, PermanenceExterne
 from .forms import RdvForm, GenererCreneauxForm, JourBloqueForm, PermanenceExterneForm 
 from .utils import generer_creneaux_permanences, est_jour_ferie
 
@@ -201,10 +201,20 @@ def reserver_rdv(request, creneau_id, beneficiaire_id=None):
         if form.is_valid():
             rdv = form.save(commit=False)
             target_beneficiaire = rdv.beneficiaire or beneficiaire
+            from .referent import apres_rdv_avec, verifier
+            urgence = request.POST.get('urgence') == '1'
+            permis, refus = verifier(target_beneficiaire, creneau.agent, creneau.date, creneau.heure_debut,
+                                     request.user, urgence) if target_beneficiaire else (True, "")
             if not target_beneficiaire:
                 messages.error(request, "Aucun bénéficiaire sélectionné.")
+            elif not permis:
+                messages.error(request, refus)
             else:
                 reserve = rdv.reserver(request.user, target_beneficiaire, rdv.description)
+                apres_rdv_avec(target_beneficiaire, creneau.agent)
+                if urgence:
+                    HistoriqueCreneau.objects.create(creneau=reserve, action='MODIFICATION', utilisateur=request.user,
+                                                     commentaire="Urgence : placé sur une astreinte")
                 # reserver() repart de la base : on y reporte les autres champs saisis
                 reserve.domaine = form.cleaned_data['domaine']
                 reserve.premiere_fois = form.cleaned_data['premiere_fois']
@@ -215,8 +225,8 @@ def reserver_rdv(request, creneau_id, beneficiaire_id=None):
                 # Gestion du premier RDV (référent)
                 est_premier_rdv = request.POST.get('est_premier_rdv', 'true') == 'true'
                 if est_premier_rdv and rdv.statut == 'VENU_RECU':
-                    target_beneficiaire.referent_mds = rdv.agent
-                    target_beneficiaire.save(update_fields=['referent_mds'])
+                    from .referent import changer
+                    changer(target_beneficiaire, rdv.agent, None, "1er rendez-vous reçu")
                 
                 messages.success(request, f"Rendez-vous confirmé pour le {creneau.date:%d/%m/%Y} à {creneau.heure_debut:%H:%M}")
                 return redirect('beneficiaire:detail_beneficiaire', code_interne=target_beneficiaire.code_interne)
@@ -230,6 +240,7 @@ def reserver_rdv(request, creneau_id, beneficiaire_id=None):
         'creneau': creneau,
         'beneficiaire': beneficiaire,
         'est_premier_rdv': est_premier_rdv,
+        'urgence': request.GET.get('urgence') == '1' or request.POST.get('urgence') == '1',
     })
 
 
@@ -597,42 +608,32 @@ def choisir_creneau(request, beneficiaire_id):
     start_date = date.today() + timedelta(days=2)
     end_date = start_date + timedelta(days=15)
     
-    # 2. Récupérer les agents qui ont des créneaux disponibles
-    agents_avec_creneaux = CreneauRdv.objects.filter(
-        date__gte=start_date,
-        date__lte=end_date,
-        agent__isnull=False,
-        statut='DISPONIBLE',
-        salle__mds=beneficiaire.mds
-    ).values_list('agent', flat=True).distinct()
-    
-    if not agents_avec_creneaux:
-        messages.warning(request, "Aucun agent n'a de créneaux disponibles dans les 15 jours.")
-        return redirect(f"{reverse('planning:calendrier_rdv')}")
-    
-    # 3. Si le bénéficiaire a déjà un référent et qu'il a des créneaux, on le met en priorité
+    # 2. Créneaux libres de la MDS (le référent en premier)
+    tous = list(CreneauRdv.objects.filter(
+        date__gte=start_date, date__lte=end_date, agent__isnull=False, statut='DISPONIBLE',
+        salle__mds=beneficiaire.mds).select_related('agent', 'salle').order_by('date', 'heure_debut'))
     referent_id = beneficiaire.referent_mds_id
-    if referent_id and referent_id in agents_avec_creneaux:
-        # On met le référent en premier dans l'ordre d'affichage
-        agents_liste = [referent_id] + [a for a in agents_avec_creneaux if a != referent_id]
-    else:
-        agents_liste = list(agents_avec_creneaux)
-    
-    # 4. Récupérer les créneaux dans l'ordre
-    creneaux = CreneauRdv.objects.filter(
-        date__gte=start_date,
-        date__lte=end_date,
-        agent__in=agents_liste,
-        statut='DISPONIBLE'
-    ).select_related('agent', 'salle').order_by('date', 'heure_debut')
-    
-    if not creneaux:
-        messages.warning(request, "Aucun créneau disponible dans les 15 jours.")
-        return redirect(f"{reverse('planning:calendrier_rdv')}")
-    
+    tous.sort(key=lambda c: (c.agent_id != referent_id, c.date, c.heure_debut))
+
+    # 3. Règles du référent social (planning/referent.py) : en mode exclusif, seuls ses créneaux,
+    #    les astreintes d'urgence (dès aujourd'hui) et la file du cadre s'il est absent
+    from .referent import creneaux_proposes
+    from .models_referent import ParametresReferent
+    urgences = CreneauRdv.objects.filter(
+        date__gte=date.today(), date__lt=start_date, agent__isnull=False, statut='DISPONIBLE',
+        salle__mds=beneficiaire.mds).select_related('agent', 'salle').order_by('date', 'heure_debut')
+    creneaux, astreintes, message_referent, file_cadre = creneaux_proposes(beneficiaire, tous, request.user)
+    if astreintes or message_referent:
+        _p, _a, _m, _f = creneaux_proposes(beneficiaire, list(urgences), request.user)
+        astreintes = sorted(_a + astreintes, key=lambda c: (c.date, c.heure_debut))
+
     return render(request, 'planning/choisir_creneau.html', {
         'creneaux': creneaux,
+        'astreintes': astreintes,
         'beneficiaire': beneficiaire,
+        'message_referent': message_referent,
+        'file_cadre': file_cadre,
+        'regles_referent': ParametresReferent.get(),
     })
 
 

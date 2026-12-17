@@ -35,7 +35,7 @@ from django.utils import timezone
 
 from . import rdv_service_public as api
 from . import rdvsp_synchro as sync
-from .models import (CampagneInvitations, InvitationRSA, LienUsagerRDVSP, MdsRDVSP, MotifRDVSP, ParametresRDVSP,
+from .models import (CampagneInvitations, CompteRDVSP, InvitationRSA, LienUsagerRDVSP, MdsRDVSP, MotifRDVSP, ParametresRDVSP,
                      RdvRDVSP, ReservationEnLigne)
 
 logger = logging.getLogger(__name__)
@@ -145,12 +145,63 @@ def courriel_reel():
     return settings.EMAIL_BACKEND.endswith("smtp.EmailBackend")
 
 
-def _lien(usager_sp_id, mds_sp, jeton):
+def _lien(usager_sp_id, mds_sp, jeton, referent_sp_id=None):
     conf = api.configuration()
     params = [("invitation_token", jeton), ("organisation_ids[]", mds_sp.organisation_sp_id)]
     if mds_sp.lieu_sp_id:
         params.append(("lieu_id", mds_sp.lieu_sp_id))
+    if referent_sp_id:
+        params.append(("referent_ids[]", referent_sp_id))
     return f"{conf['url']}/prendre_rdv?{urlencode(params)}"
+
+
+def _agent_sp(c, agent, mds_sp):
+    """Identifiant RDV-Solidarités d'un agent CID : son compte relié, sinon recherche par courriel dans l'organisation."""
+    compte = CompteRDVSP.objects.filter(utilisateur=agent).exclude(agent_id="").first()
+    if compte:
+        return str(compte.agent_id)
+    email = (agent.email or "").strip().lower()
+    if not email:
+        return None
+    for page in range(1, 21):
+        r = c.get("/agents", params={"organisation_id": mds_sp.organisation_sp_id, "page": page})
+        agents = r.get("agents", [])
+        for a in agents:
+            if (a.get("email") or "").strip().lower() == email:
+                return str(a["id"])
+        if not agents or not (r.get("meta") or {}).get("next_page"):
+            return None
+    return None
+
+
+def referent_en_ligne(c, b, mds_sp, jour=None):
+    """En mode référent exclusif : identifiant RDV-Solidarités du référent à placer dans le lien, ou None.
+
+    Le référent est déclaré comme tel dans RDV-Solidarités (sinon le lien n'a pas d'effet) et le motif
+    « avec votre référent » doit être publié pour la MDS. S'il est absent, lien ordinaire : un RDV pris
+    avec un autre agent part dans la file du cadre.
+    """
+    from planning import referent as regles
+    referent = getattr(b, "referent_mds", None)
+    if referent is None or not sync.suivi_referent_actif():
+        return None
+    if not mds_sp.motifs.filter(suivi=True, motif__actif=True).exists():
+        return None
+    if regles.absence(referent, jour or timezone.localdate()):
+        return None
+    try:
+        agent_id = _agent_sp(c, referent, mds_sp)
+        if not agent_id:
+            return None
+        usager = LienUsagerRDVSP.objects.filter(beneficiaire=b).first()
+        try:
+            c.appel("POST", "/referent_assignations", json={"agent_id": agent_id, "user_id": usager.usager_rdvsp_id})
+        except api.RDVSPErreur as e:
+            if "422" not in str(e):  # déjà référent : RDV-Solidarités refuse le doublon
+                raise
+        return agent_id
+    except api.RDVSPErreur:
+        return None
 
 
 def _usager_sp(c, b, mds_sp):
@@ -176,7 +227,7 @@ def envoyer(inv, c=None):
     jeton = c.appel("POST", f"/users/{usager}/rdv_invitation_token").get("invitation_token")
     if not jeton:
         raise sync.SynchroErreur("Lien d'invitation non délivré.")
-    inv.lien = _lien(usager, mds_sp, jeton)
+    inv.lien = _lien(usager, mds_sp, jeton, referent_en_ligne(c, b, mds_sp))
     pdf = courrier_invitation_pdf(inv).getvalue()
     if b.email:
         motif = MotifRDVSP.objects.filter(actif=True).first()

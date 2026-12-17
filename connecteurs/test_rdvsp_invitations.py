@@ -164,3 +164,52 @@ class InvitationsTests(_Base):
         self.assertTrue(inv.est_suspendu(self.benef))
         c.post(reverse("connecteurs:reservation_en_ligne", args=["T-RSA"]), {"suspendue": "0"})
         self.assertFalse(inv.est_suspendu(self.benef))
+
+
+class FauxMRSReferent(FauxMRSInvitations):
+    def __call__(self, client, methode, chemin, **kw):
+        if chemin == "/agents":
+            self.appels.append((methode, chemin, kw.get("params")))
+            return {"agents": [{"id": 55, "email": "INES.essai@cid.test"}], "meta": {}}
+        if chemin == "/referent_assignations":
+            self.appels.append((methode, chemin, kw.get("json")))
+            return {"referent_assignation": {}}
+        return super().__call__(client, methode, chemin, **kw)
+
+
+class LienReferentTests(InvitationsTests):
+    """Mode référent exclusif : le lien ne propose que les créneaux du référent (motif de suivi)."""
+    def setUp(self):
+        super().setUp()
+        from planning.models_referent import ParametresReferent
+        r = ParametresReferent.get()
+        r.mode = ParametresReferent.EXCLUSIF
+        r.save()
+        self.mrs.__class__ = FauxMRSReferent
+        Beneficiaire.objects.filter(pk=self.benef.pk).update(referent_mds=self.agent)
+        self.publier()                                     # version « avec votre référent » du motif
+
+    def test_motif_de_suivi_publie(self):
+        from connecteurs.models import MotifRDVSPPublie
+        self.assertEqual(sorted(MotifRDVSPPublie.objects.values_list("suivi", flat=True)), [False, True])
+        suivi = [a[2] for a in self.mrs.faits("POST", "/motifs") if a[2]["follow_up"]]
+        self.assertEqual(len(suivi), 1)
+        self.assertTrue(suivi[0]["external_reference"]["external_id"].endswith("-suivi"))
+
+    def test_lien_vers_le_referent(self):
+        campagne, _ = inv.preparer(prevenir=False)
+        inv.envoyer_campagne(campagne)
+        i = campagne.invitations.get(beneficiaire=self.benef)
+        self.assertIn("referent_ids%5B%5D=55", i.lien)
+        usager = LienUsagerRDVSP.objects.get(beneficiaire=self.benef).usager_rdvsp_id
+        self.assertIn({"agent_id": "55", "user_id": usager}, [a[2] for a in self.mrs.faits("POST", "/referent_assignations")])
+        # sans référent : lien ordinaire (1er créneau libre de la MDS)
+        self.assertNotIn("referent_ids", campagne.invitations.get(beneficiaire=self.sans_mail).lien)
+
+    def test_referent_absent_lien_ordinaire(self):
+        from planning.models_referent import AbsenceReferent
+        AbsenceReferent.objects.create(agent=self.agent, debut=timezone.localdate() - timedelta(days=1),
+                                       retour_prevu=timezone.localdate() + timedelta(days=30), motif="Congé")
+        campagne, _ = inv.preparer(prevenir=False)
+        inv.envoyer_campagne(campagne)
+        self.assertNotIn("referent_ids", campagne.invitations.get(beneficiaire=self.benef).lien)

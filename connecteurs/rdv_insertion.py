@@ -245,14 +245,15 @@ def traiter_rdv(data, evenement):
         ligne.supprime = supprime
         _rattacher(ligne, u)
         ligne.save()
+        inscrire_agenda(ligne)
         vus.append(pid)
-    if supprime:   # participations connues absentes de l'avis
-        ParticipationRdvInsertion.objects.filter(rdv_id=rdv_id).exclude(participation_id__in=vus).update(
-            statut="revoked", supprime=True)
-    elif data.get("participations") is not None:
-        # un participant retiré d'un RDV collectif n'apparaît plus : on le marque annulé
-        ParticipationRdvInsertion.objects.filter(rdv_id=rdv_id).exclude(participation_id__in=vus).update(
-            statut="revoked")
+    if supprime or data.get("participations") is not None:
+        # RDV supprimé, ou participant retiré d'un RDV collectif (il n'apparaît plus) : annulé
+        for ligne in ParticipationRdvInsertion.objects.filter(rdv_id=rdv_id).exclude(participation_id__in=vus):
+            ligne.statut = "revoked"
+            ligne.supprime = ligne.supprime or supprime
+            ligne.save(update_fields=["statut", "supprime", "date_maj"])
+            inscrire_agenda(ligne)
 
 
 def _rattacher(ligne, u):
@@ -307,6 +308,64 @@ def recevoir_avis(corps_brut):
     return avis
 
 
+# --- Agenda CID du référent ---------------------------------------------------------
+STATUTS_AGENDA = {"unknown": "RESERVE", "seen": "VENU_RECU", "noshow": "ABSENT",
+                  "excused": "ANNULE_USAGER", "revoked": "ANNULE_MDS"}
+
+
+def referent_de(b):
+    """Agent qui gère la personne : référent de la fiche, sinon référent de son dernier contrat RSA."""
+    if b.referent_mds_id:
+        return b.referent_mds
+    contrat = b.contrats_insertion.exclude(referent=None).select_related("referent").order_by("-pk").first()
+    return contrat.referent if contrat else None
+
+
+def inscrire_agenda(ligne):
+    """
+    Inscrit (ou met à jour) le RDV dans l'agenda CID du référent de la personne : date, heure, statut.
+    Rien tant que la personne n'est pas rattachée ou n'a pas de référent. Un RDV déjà annulé à sa première
+    réception n'est pas inscrit. rdv-insertion envoie lui-même ses rappels : CID n'en envoie pas un second.
+    """
+    from planning.models import CreneauRdv, HistoriqueCreneau
+    b = ligne.beneficiaire
+    creneau = CreneauRdv.objects.filter(pk=ligne.creneau_id).first() if ligne.creneau_id else None
+    statut = STATUTS_AGENDA.get(ligne.statut, "RESERVE")
+    nouveau = creneau is None
+    a_transmettre = False
+    if creneau is None:
+        referent = referent_de(b) if b else None
+        if referent is None or statut != "RESERVE":
+            return None
+        # Référent en absence longue (règles « exclusif ») : RDV sans agent, le cadre décide qui le traite
+        from planning import referent as regles
+        if regles.ParametresReferent.get().exclusif and regles.absence(referent, timezone.localdate(ligne.debut)):
+            referent, a_transmettre = None, True
+        creneau = CreneauRdv(agent=referent, beneficiaire=b, mds=b.mds, statut="DISPONIBLE",
+                             nature="PARTENAIRE", domaine="INSERTION", modalite="AUTRE",
+                             date_reservation=timezone.now(), rappel_envoye_le=timezone.now())
+    debut = timezone.localtime(ligne.debut)
+    fin = timezone.localtime(ligne.debut + timedelta(minutes=ligne.duree_minutes or 30))
+    ancien = creneau.statut
+    creneau.date, creneau.heure_debut, creneau.heure_fin = debut.date(), debut.time(), fin.time()
+    creneau.duree_minutes = ligne.duree_minutes or 30
+    creneau.statut = statut
+    creneau.lieu_precis = ligne.lieu[:200]
+    titre = ligne.categorie_nom or ligne.motif or "RDV"
+    creneau.description = (f"{titre} — rdv-insertion" + (f" · {ligne.motif}" if ligne.motif and ligne.motif != titre
+                                                        else "") + (f" · avec {ligne.agents}" if ligne.agents else ""))
+    creneau.save()
+    if ancien != creneau.statut:
+        HistoriqueCreneau.objects.create(creneau=creneau, action="MODIFICATION", utilisateur=None,
+                                         commentaire=f"rdv-insertion : {ancien} → {creneau.statut}")
+    if ligne.creneau_id != creneau.pk:
+        ligne.creneau = creneau
+        ParticipationRdvInsertion.objects.filter(pk=ligne.pk).update(creneau=creneau)
+    if nouveau and a_transmettre:
+        regles.transmettre(b, regles.DemandeCadre.RDV_INSERTION, creneau.description, creneau=creneau)
+    return creneau
+
+
 def rattacher_manuellement(ligne, beneficiaire):
     """Rapprochement fait par un administrateur : s'applique aussi aux autres lignes du même usager."""
     ligne.beneficiaire, ligne.a_rapprocher = beneficiaire, False
@@ -316,6 +375,8 @@ def rattacher_manuellement(ligne, beneficiaire):
         for modele in (ParticipationRdvInsertion, InvitationRdvInsertion):
             modele.objects.filter(usager_id=ligne.usager_id, beneficiaire__isnull=True).update(
                 beneficiaire=beneficiaire, a_rapprocher=False)
+    for p in ParticipationRdvInsertion.objects.filter(beneficiaire=beneficiaire, creneau__isnull=True):
+        inscrire_agenda(p)
 
 
 def purger_avis(jours=30):

@@ -45,6 +45,8 @@
     <div class="bg-white rounded-lg shadow p-6">
         <form method="POST">
             {% csrf_token %}
+            {% if urgence %}<input type="hidden" name="urgence" value="1">
+            <p class="mb-3 p-3 rounded bg-red-50 border border-red-200 text-sm text-red-800" id="rdv-urgence"><i class="fas fa-triangle-exclamation mr-1"></i>Rendez-vous d'urgence sur une astreinte.</p>{% endif %}
             
             {# Champ caché pour "premier RDV" (par défaut true) #}
             <input type="hidden" name="est_premier_rdv" value="{{ est_premier_rdv|default:'true' }}">

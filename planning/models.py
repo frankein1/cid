@@ -441,3 +441,7 @@ class PermanenceExterne(models.Model):
 
 # Ateliers collectifs (planning/models_ateliers.py)
 from .models_ateliers import Atelier, ParticipantAtelier, SeanceAtelier  # noqa: E402,F401
+
+# Référent social : règles, absences longues, astreintes, file du cadre (planning/models_referent.py)
+from .models_referent import (AbsenceReferent, Astreinte, DemandeCadre, HistoriqueReferent,  # noqa: E402,F401
+                              ParametresReferent)

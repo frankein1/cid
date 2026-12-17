@@ -66,7 +66,17 @@ def nouveau_rdv(request):
 
     if request.method == 'POST':
         form = RdvAgentForm(request.POST, mds=mds)
+        permis, refus = True, ""
         if form.is_valid():
+            d = form.cleaned_data
+            b = d.get('beneficiaire')
+            ref_present = b is not None and b.referent_mds_id in {a.pk for a in d['co_intervenants']}
+            if b is not None and not ref_present:
+                from .referent import verifier
+                permis, refus = verifier(b, d['agent'], d['date'], d['heure_debut'], request.user)
+            if not permis:
+                form.add_error('agent', refus)
+        if form.is_valid() and permis:
             d = form.cleaned_data
             rdv = CreneauRdv.objects.create(
                 salle=d.get('salle'), mds=mds, agent=d['agent'], beneficiaire=d['beneficiaire'],
@@ -144,14 +154,14 @@ def issue_rdv(request, creneau_id):
     b = rdv.beneficiaire
     if (b and statut == 'VENU_RECU' and rdv.premiere_fois and b.referent_mds_id is None
             and rdv.agent and rdv.agent.a_la_capacite('peut_instruire')):
-        b.referent_mds = rdv.agent
-        b.save(update_fields=['referent_mds'])
+        from .referent import changer
+        changer(b, rdv.agent, None, "1er rendez-vous reçu")
     # Venu non reçu ou absent : si l'agent n'a jamais reçu l'usager, il n'est plus désigné référent
     if (b and statut in ('VENU_NON_RECU', 'ABSENT') and b.referent_mds_id and rdv.agent_id == b.referent_mds_id
             and not CreneauRdv.objects.filter(beneficiaire=b, agent_id=rdv.agent_id, statut='VENU_RECU')
             .exclude(pk=rdv.pk).exists()):
-        b.referent_mds = None
-        b.save(update_fields=['referent_mds'])
+        from .referent import changer
+        changer(b, None, None, "1er rendez-vous non tenu : l'agent n'a jamais reçu la personne")
     messages.success(request, f"Rendez-vous du {rdv.date:%d/%m/%Y} : {rdv.get_statut_display().lower()}.")
     return redirect(_retour(request))
 

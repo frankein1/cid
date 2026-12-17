@@ -85,3 +85,46 @@ class SeanceAtelierAdmin(admin.ModelAdmin):
     list_filter = ('statut', 'mds', 'atelier')
     date_hierarchy = 'date'
     inlines = [ParticipantInline]
+
+
+# Référent social (planning/models_referent.py)
+from .models_referent import (AbsenceReferent, Astreinte, DemandeCadre, HistoriqueReferent,  # noqa: E402
+                              ParametresReferent)
+
+
+@admin.register(ParametresReferent)
+class ParametresReferentAdmin(admin.ModelAdmin):
+    list_display = ('__str__', 'mode', 'qui_change', 'astreintes')
+
+    def has_add_permission(self, request):
+        return not ParametresReferent.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(HistoriqueReferent)
+class HistoriqueReferentAdmin(admin.ModelAdmin):
+    list_display = ('date', 'beneficiaire', 'ancien', 'nouveau', 'motif', 'par')
+    raw_id_fields = ('beneficiaire',)
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(AbsenceReferent)
+class AbsenceReferentAdmin(admin.ModelAdmin):
+    list_display = ('agent', 'debut', 'retour_prevu', 'motif', 'declaree_par')
+
+
+@admin.register(Astreinte)
+class AstreinteAdmin(admin.ModelAdmin):
+    list_display = ('date', 'heure_debut', 'heure_fin', 'agent', 'mds')
+    list_filter = ('mds',)
+
+
+@admin.register(DemandeCadre)
+class DemandeCadreAdmin(admin.ModelAdmin):
+    list_display = ('creee_le', 'beneficiaire', 'origine', 'statut', 'referent', 'agent_designe')
+    list_filter = ('statut', 'origine')
+    raw_id_fields = ('beneficiaire', 'creneau')

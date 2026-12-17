@@ -166,22 +166,40 @@ def modifier_beneficiaire(request, code_interne):
         messages.warning(request, "Modification impossible : hors secteur MDS.")
         return redirect("beneficiaire:detail_beneficiaire", code_interne=beneficiaire.code_interne)
 
+    from planning import referent as regles_referent
+    peut_changer_referent = regles_referent.peut_changer(request.user)
+    ancien_referent = beneficiaire.referent_mds
     if request.method == "POST":
         form = BeneficiaireForm(request.POST, instance=beneficiaire)
         form.fields.pop('mds', None)   # changement de MDS : uniquement via « Transférer » (tracé)
+        if not peut_changer_referent:
+            form.fields['referent_mds'].disabled = True   # réservé au cadre (Règles du référent social)
+        motif_referent = request.POST.get('motif_referent', '').strip()
         if form.is_valid():
-            form.save()
-            messages.success(request, f"Mise à jour de {beneficiaire.nom} effectuée.")
-            return redirect("beneficiaire:detail_beneficiaire", code_interne=beneficiaire.code_interne)
+            nouveau = form.cleaned_data.get('referent_mds')
+            change = (nouveau.pk if nouveau else None) != (ancien_referent.pk if ancien_referent else None)
+            if change and not motif_referent:
+                form.add_error('referent_mds', "Indiquez le motif du changement de référent.")
+            else:
+                form.save()
+                if change:
+                    regles_referent.HistoriqueReferent.objects.create(
+                        beneficiaire=beneficiaire, ancien=ancien_referent, nouveau=nouveau,
+                        motif=motif_referent[:255], par=request.user)
+                messages.success(request, f"Mise à jour de {beneficiaire.nom} effectuée.")
+                return redirect("beneficiaire:detail_beneficiaire", code_interne=beneficiaire.code_interne)
     else:
         form = BeneficiaireForm(instance=beneficiaire)
         form.fields.pop('mds', None)
+        if not peut_changer_referent:
+            form.fields['referent_mds'].disabled = True
 
     # VOICI LA CORRECTION : Ajouter "action" dans le dictionnaire
     return render(request, "beneficiaire/modifier_beneficiaire.html", {
         "form": form, 
         "beneficiaire": beneficiaire,
-        "action": "Modifier le bénéficiaire"  # ← AJOUTE CETTE LIGNE
+        "action": "Modifier le bénéficiaire",  # ← AJOUTE CETTE LIGNE
+        "peut_changer_referent": peut_changer_referent,
     })
 
 def _situation_reseau(beneficiaire, user):
