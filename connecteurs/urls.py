@@ -12,7 +12,7 @@
 # connecteurs/urls.py
 from django.urls import path
 
-from . import views, views_invitations, views_rdvsp_synchro, views_simulation
+from . import views, views_invitations, views_rdv_insertion, views_rdvsp_synchro, views_simulation
 
 app_name = 'connecteurs'
 
@@ -39,4 +39,10 @@ urlpatterns = [
     path('usager/<str:code_interne>/reservation-en-ligne/', views_invitations.reservation_en_ligne,
          name='reservation_en_ligne'),
     path('usager/<str:code_interne>/rdv-service-public/', views.rdvsp_planifier, name='rdvsp_planifier'),
+    # Passerelle rdv-insertion (désactivée par défaut)
+    path('rdv-insertion/', views_rdv_insertion.etat, name='rdvi_etat'),
+    path('rdv-insertion/avis/', views_rdv_insertion.avis, name='rdvi_avis'),
+    path('rdv-insertion/tester/', views_rdv_insertion.tester, name='rdvi_tester'),
+    path('rdv-insertion/<str:nature>/<int:pk>/rapprocher/', views_rdv_insertion.rapprocher, name='rdvi_rapprocher'),
+    path('usager/<str:code_interne>/rdv-insertion/inviter/', views_rdv_insertion.inviter, name='rdvi_inviter'),
 ]

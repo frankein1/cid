@@ -1,0 +1,41 @@
+<!-- /templates/connecteurs/_rdv_insertion_parcours.html -->
+{# Bloc du parcours RSA : convocations venues de rdv-insertion (connecteurs/rdv_insertion.py) #}
+<div class="flex flex-wrap justify-between items-center gap-3 pt-2" id="rdv-insertion">
+    <h2 class="text-lg font-semibold text-gray-800">Convocations rdv-insertion</h2>
+    {% if peut_rediger and rdv_insertion.peut_inviter %}
+    <form method="post" action="{% url 'connecteurs:rdvi_inviter' beneficiaire.code_interne %}" class="flex gap-2 items-center" id="rdvi-inviter"
+          onsubmit="return confirm('Envoyer l\'identité et les coordonnées de la personne à rdv-insertion, qui l\'invitera par SMS et/ou courriel ?');">
+        {% csrf_token %}
+        <select name="categorie" class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+            {% for code, libelle in rdv_insertion.categories %}<option value="{{ code }}"{% if code == rdv_insertion.categorie_defaut %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+        </select>
+        <button class="px-4 py-2 rounded-lg bg-blue-700 text-white text-sm font-semibold hover:bg-blue-800"><i class="fas fa-paper-plane mr-1"></i>Inviter via rdv-insertion</button>
+    </form>
+    {% endif %}
+</div>
+<div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden" id="rdvi-rdvs">
+    <table class="min-w-full text-sm">
+        <thead class="bg-gray-50 text-xs uppercase text-gray-500"><tr>
+            <th class="px-4 py-2 text-left">Date</th><th class="px-4 py-2 text-left">Catégorie · motif</th><th class="px-4 py-2 text-left">Lieu · agent</th><th class="px-4 py-2 text-left">Statut</th></tr></thead>
+        <tbody class="divide-y divide-gray-100">
+        {% for r in rdv_insertion.rdvs %}
+        <tr>
+            <td class="px-4 py-2">{{ r.debut|date:"d/m/Y H:i" }}<br><span class="text-xs text-gray-500">{{ r.duree_minutes }} min{% if r.pris_par == "user" %} · pris par la personne{% endif %}{% if r.collectif %} · collectif{% endif %}</span></td>
+            <td class="px-4 py-2">{{ r.categorie_nom|default:"—" }}<br><span class="text-xs text-gray-500">{{ r.motif }}</span></td>
+            <td class="px-4 py-2">{{ r.lieu|default:"—" }}<br><span class="text-xs text-gray-500">{{ r.agents }}</span></td>
+            <td class="px-4 py-2"><span class="px-2 py-0.5 rounded-full text-xs font-semibold {% if r.statut == 'seen' %}bg-green-100 text-green-800{% elif r.statut == 'noshow' %}bg-red-100 text-red-800{% elif r.statut == 'unknown' %}bg-blue-100 text-blue-800{% else %}bg-gray-100 text-gray-700{% endif %}">{{ r.get_statut_display }}</span></td>
+        </tr>
+        {% empty %}<tr><td colspan="4" class="px-4 py-6 text-center text-gray-500">Aucun RDV reçu de rdv-insertion.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+    {% if rdv_insertion.invitations %}
+    <div class="px-4 py-3 border-t border-gray-100 text-sm text-gray-700" id="rdvi-invitations">
+        <p class="font-semibold text-gray-800 mb-1">Invitations</p>
+        <ul class="space-y-0.5">
+        {% for i in rdv_insertion.invitations %}
+            <li>{{ i.envoyee_le|date:"d/m/Y" }} · {{ i.format|upper }} · {{ i.categorie_nom|default:i.categorie }}{% if i.cliquee %} · <span class="text-green-700">lien ouvert</span>{% endif %}{% if i.statut_remise and i.statut_remise != "delivered" %} · <span class="text-red-700">non remise ({{ i.statut_remise }})</span>{% endif %}{% if i.expire_le %} · expire le {{ i.expire_le|date:"d/m/Y" }}{% endif %}</li>
+        {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+</div>

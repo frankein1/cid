@@ -1,0 +1,60 @@
+<!-- /templates/connecteurs/rdv_insertion_etat.html -->
+{% extends "base.html" %}
+{% block title %}Passerelle rdv-insertion{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-6 space-y-6">
+    <div class="flex flex-wrap justify-between items-center gap-2">
+        <h1 class="text-2xl font-bold text-gray-800"><i class="fas fa-envelope-circle-check text-blue-600 mr-2"></i>Passerelle rdv-insertion</h1>
+        <a href="{% url 'admin:connecteurs_parametresrdvinsertion_changelist' %}" class="text-sm text-blue-700 hover:underline">Réglages</a>
+    </div>
+    <p class="text-sm text-gray-600">rdv-insertion (GIP Plateforme de l'inclusion) convoque les allocataires du RSA à leurs RDV d'orientation et d'accompagnement. CID garde le dossier ; la passerelle rapporte les RDV et invitations dans le parcours RSA, et peut inviter depuis CID. Environnement : <strong>{{ p.get_environnement_display }}</strong> — {{ conf.url }}</p>
+
+    <div class="grid md:grid-cols-2 gap-4">
+        <div id="rdvi-reception" class="rounded-xl border p-5 {% if manques_reception %}bg-amber-50 border-amber-200{% else %}bg-green-50 border-green-200{% endif %}">
+            <p class="font-semibold {% if manques_reception %}text-amber-800{% else %}text-green-800{% endif %}">Réception des avis : {% if manques_reception %}désactivée{% else %}active{% endif %}</p>
+            {% if manques_reception %}<ul class="list-disc ml-6 text-sm text-amber-900 mt-1">{% for m in manques_reception %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+            <p class="text-sm text-gray-700 mt-3">Adresse à donner à l'équipe rdv-insertion (avec le secret partagé), abonnements <code>rdv</code> et <code>invitation</code>, signature <code>hmac</code> :<br><code class="bg-white px-1 rounded break-all">{{ adresse_avis }}</code></p>
+        </div>
+        <div id="rdvi-invitations-etat" class="rounded-xl border p-5 {% if manques_invitations %}bg-amber-50 border-amber-200{% else %}bg-green-50 border-green-200{% endif %}">
+            <p class="font-semibold {% if manques_invitations %}text-amber-800{% else %}text-green-800{% endif %}">Invitations depuis CID : {% if manques_invitations %}désactivées{% else %}actives{% endif %}</p>
+            {% if manques_invitations %}<ul class="list-disc ml-6 text-sm text-amber-900 mt-1">{% for m in manques_invitations %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+            <p class="text-sm text-gray-700 mt-3">Compte de service : {{ conf.email|default:"—" }}. Il doit s'être connecté une fois à rdv-insertion et avoir autorisé l'application sur RDV-Solidarités.</p>
+            <p class="text-sm text-gray-700 mt-1">Organisations : {% for s in structures %}{{ s.mds.nom }} → {{ s.organisation_id }}{% if not forloop.last %}, {% endif %}{% empty %}par défaut {{ p.organisation_defaut|default:"aucune" }}{% endfor %} — <a href="{% url 'admin:connecteurs_mdsrdvinsertion_changelist' %}" class="text-blue-700 hover:underline">gérer</a></p>
+            <form method="post" action="{% url 'connecteurs:rdvi_tester' %}" class="mt-3">{% csrf_token %}
+                <button class="px-3 py-1.5 rounded-lg bg-white border border-gray-300 text-sm hover:bg-gray-50"><i class="fas fa-plug mr-1"></i>Tester le compte de service</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl border p-4"><p class="text-xs text-gray-500">Usagers reliés</p><p class="text-2xl font-bold">{{ nb_liens }}</p></div>
+        <div class="bg-white rounded-xl border p-4"><p class="text-xs text-gray-500">RDV reçus</p><p class="text-2xl font-bold">{{ nb_rdvs }}</p></div>
+        <div class="bg-white rounded-xl border p-4"><p class="text-xs text-gray-500">Invitations reçues</p><p class="text-2xl font-bold">{{ nb_invitations }}</p></div>
+    </div>
+
+    {% if rdvs_a_rapprocher or invitations_a_rapprocher %}
+    <div class="bg-white rounded-xl border p-5" id="rdvi-a-rapprocher">
+        <h2 class="font-bold text-gray-800 mb-2">À rapprocher</h2>
+        <p class="text-sm text-gray-600 mb-3">Personnes non retrouvées dans CID (ou plusieurs fiches possibles). Saisir le code CID de la bonne fiche : les autres avis de la même personne suivent.</p>
+        <ul class="divide-y divide-gray-100 text-sm">
+        {% for r in rdvs_a_rapprocher %}
+            <li class="py-2 flex flex-wrap items-center justify-between gap-2"><span>RDV du {{ r.debut|date:"d/m/Y H:i" }} · {{ r.categorie_nom|default:r.motif }} · <strong>{{ r.usager_libelle }}</strong> {{ r.usager.birth_date|default:"" }}</span>
+                <form method="post" action="{% url 'connecteurs:rdvi_rapprocher' 'rdv' r.pk %}" class="flex gap-1">{% csrf_token %}<input name="code_interne" placeholder="Code CID" class="px-2 py-1 border rounded text-sm w-32"><button class="px-2 py-1 rounded bg-blue-700 text-white text-xs">Rattacher</button></form></li>
+        {% endfor %}
+        {% for i in invitations_a_rapprocher %}
+            <li class="py-2 flex flex-wrap items-center justify-between gap-2"><span>Invitation du {{ i.envoyee_le|date:"d/m/Y" }} ({{ i.format }}) · <strong>{{ i.usager_libelle }}</strong> {{ i.usager.birth_date|default:"" }}</span>
+                <form method="post" action="{% url 'connecteurs:rdvi_rapprocher' 'invitation' i.pk %}" class="flex gap-1">{% csrf_token %}<input name="code_interne" placeholder="Code CID" class="px-2 py-1 border rounded text-sm w-32"><button class="px-2 py-1 rounded bg-blue-700 text-white text-xs">Rattacher</button></form></li>
+        {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if avis_erreur %}
+    <div class="bg-white rounded-xl border p-5"><h2 class="font-bold text-gray-800 mb-2">Avis non traités</h2>
+        <ul class="text-sm text-red-800 space-y-1">{% for a in avis_erreur %}<li>{{ a.recu_le|date:"d/m/Y H:i" }} · {{ a.modele }} {{ a.evenement }} {{ a.objet_id|default:"" }} : {{ a.erreur }}</li>{% endfor %}</ul></div>
+    {% endif %}
+
+    <div class="bg-white rounded-xl border p-5"><h2 class="font-bold text-gray-800 mb-2">Derniers appels</h2>
+        <ul class="text-sm text-gray-700 space-y-1">{% for a in appels %}<li>{{ a.date|date:"d/m/Y H:i" }} · {{ a.get_action_display }} · {{ a.utilisateur|default:"—" }}{% if a.beneficiaire %} · {{ a.beneficiaire }}{% endif %} · {% if a.reussi %}<span class="text-green-700">réussi</span>{% else %}<span class="text-red-700">échec {{ a.code_http|default:"" }}</span>{% endif %}{% if a.message %} · {{ a.message }}{% endif %}</li>{% empty %}<li class="text-gray-500">Aucun appel.</li>{% endfor %}</ul></div>
+</div>
+{% endblock %}
