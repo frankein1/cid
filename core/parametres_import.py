@@ -38,6 +38,7 @@ MODELES = {
     'ParametresAides': 'AidFi.ParametresAides',
     'ParametresRSA': 'insertion.ParametresRSA',
     'ParametresRDVSP': 'connecteurs.ParametresRDVSP',
+    'VocabulaireTerritoire': 'core.VocabulaireTerritoire',
 }
 COLONNES = ['modele', 'champ', 'valeur', 'libelle']
 

@@ -13,7 +13,7 @@
 """
 Vocabulaire du Département : comment il appelle ses structures et ses services.
 
-Au CD13 on dit « MDS », « UAGAF », « paierie », « Service Logement ». Ailleurs on dit « CMS », « CDAS », « EDS »,
+Selon les Départements on dit « MDS », « UAGAF », « paierie », « Service Logement », ou « CMS », « CDAS », « EDS »,
 « service financier »… Une seule fiche, saisie en administration. Les écrans et les courriers lisent ces mots
 au lieu de les avoir écrits en dur. Le genre sert aux articles : « la MDS », « le CMS », « l'EDS ».
 """

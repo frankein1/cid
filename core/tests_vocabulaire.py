@@ -19,7 +19,7 @@ from django.test import SimpleTestCase, TestCase
 
 from core.context_processors import vocabulaire
 from core.models import VocabulaireTerritoire
-from core.utils.arrondissements import arrondissement
+from core.utils.arrondissements import arrondissement, cles
 from core.vocabulaire import DEFAUT, Terme, oublier_vocabulaire, vocab
 
 
@@ -80,15 +80,15 @@ class VocabulaireFicheTests(TestCase):
 
 class ArrondissementsTests(SimpleTestCase):
     def test_trois_villes(self):
-        self.assertEqual(arrondissement("13001").insee, "13201")
-        self.assertEqual(arrondissement("75116").numero, 16)
-        self.assertEqual(arrondissement("75020").insee, "75120")
-        self.assertEqual(arrondissement("69003").insee, "69383")
+        self.assertIn("13201", cles("13001"))
+        self.assertEqual(arrondissement("75116"), ("PARIS", 16))
+        self.assertIn("75120", cles("75020"))
+        self.assertIn("69383", cles("69003"))
         self.assertIsNone(arrondissement("69100"))   # Villeurbanne
         self.assertIsNone(arrondissement("13100"))   # Aix-en-Provence
 
     def test_libelles(self):
-        self.assertIn("LYON 3E", arrondissement("69003").libelles())
+        self.assertIn("LYON 3E", cles("69003"))
 
     def test_secteur_mds_par_arrondissement(self):
         from mds.models import MDS
