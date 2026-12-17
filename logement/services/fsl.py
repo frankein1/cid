@@ -317,21 +317,24 @@ def liste_pieces(type_aide):
 
 
 def pieces_attendues(demande):
-    """Pièces qui concernent cette demande (bailleur privé, garantie, équipements…)."""
+    """Pièces qui concernent cette demande (bailleur privé, garantie, équipements…), d'après le règlement du
+    gestionnaire s'il en donne la liste."""
+    from .fsl_reglement import pieces, reglement
+    liste = pieces(reglement(demande), demande.type_aide)
     donnees = demande.donnees or {}
     if demande.est_fluides:
-        return [(c, l, cond == 'facultatif') for c, l, cond in PIECES_FLUIDES
+        return [(c, l, cond == 'facultatif') for c, l, cond in liste
                 if not (cond == 'ts' and demande.instruction_administrative)]
     if demande.type_aide == 'MAINTIEN':
         conditions = {'prive': donnees.get('bailleur_type') == 'PRIVE', 'concordat': demande.est_concordat,
                       'surendettement': donnees.get('saisine_surendettement') == 'OUI',
-                      'ccapex': donnees.get('saisine_ccapex') == 'OUI'}
-        return [(c, l, False) for c, l, cond in PIECES_MAINTIEN if cond is None or conditions.get(cond)]
+                      'ccapex': donnees.get('saisine_ccapex') == 'OUI', 'facultatif': True}
+        return [(c, l, False) for c, l, cond in liste if cond is None or conditions.get(cond)]
     prive = donnees.get('bailleur_type') == 'PRIVE'
     garantie = bool(donnees.get('garantie'))
     equipements = bool(d((donnees.get('proposition') or {}).get('equipements')))
     out = []
-    for code, libelle, cond in PIECES:
+    for code, libelle, cond in liste:
         if cond == 'prive' and not prive:
             continue
         if cond == 'garantie' and not garantie:
@@ -344,28 +347,47 @@ def pieces_attendues(demande):
 
 def alertes(demande):
     """Plafonds du règlement intérieur (paramétrés sur le gestionnaire) : CID prévient, le FSL décide."""
+    from . import fsl_reglement
+    reg = fsl_reglement.reglement(demande)
+    out = _alertes_formulaire(demande, reg)
+    return out + [a for a in fsl_reglement.alertes(demande) if a not in out]
+
+
+def _alertes_formulaire(demande, reg):
     g = demande.gestionnaire
     p = (g.parametres if g else {}) or {}
     donnees = demande.donnees or {}
     prop = donnees.get('proposition') or {}
     out = []
     if demande.est_fluides:
-        if demande.instruction_administrative and demande.montant_dette > SEUIL_INSTRUCTION_ADMINISTRATIVE:
+        from .fsl_reglement import seuil_administratif
+        seuil = seuil_administratif(reg)
+        if demande.instruction_administrative and seuil is None:
+            out.append("Instruction par un agent administratif : ce règlement ne la prévoit pas. "
+                       "Un travailleur social doit donner son avis.")
+        elif demande.instruction_administrative and demande.montant_dette > seuil:
             out.append(f"Instruction par un agent administratif : réservée aux factures de moins de "
-                       f"{SEUIL_INSTRUCTION_ADMINISTRATIVE} € (ici {montant(demande.montant_dette)} €). "
+                       f"{montant(seuil)} € (ici {montant(demande.montant_dette)} €). "
                        f"Un travailleur social doit donner son avis.")
         if not donnees.get('distributeur'):
             out.append("Indiquez le " + ("distributeur d'eau." if demande.type_aide == 'EAU' else "fournisseur d'énergie."))
         return out
     if demande.type_aide == 'MAINTIEN':
+        from .fsl_reglement import concordat
         if not donnees.get('bailleur_type'):
             out.append("Indiquez si le bailleur est social ou privé.")
         dette = demande.montant_dette
-        if demande.est_concordat and dette and donnees.get('remise_dette') == 'OUI' and d(donnees.get('montant_remise')) * 3 < dette:
-            out.append(f"Concordat : la remise du bailleur ({montant(donnees.get('montant_remise'))} €) est inférieure au "
-                       f"tiers de la dette ({montant(dette)} €), alors que la convention prévoit au moins un tiers.")
-        if demande.est_concordat and donnees.get('remise_dette') != 'OUI':
-            out.append("Concordat : la convention prévoit une remise de dette du bailleur d'au moins un tiers.")
+        prevu, remise_min = concordat(reg)
+        if demande.est_concordat and not prevu:
+            out.append("Concordat : ce règlement ne prévoit pas de convention de résorption de dette.")
+        elif demande.est_concordat and remise_min:
+            part = "au moins un tiers" if abs(remise_min - Decimal(100) / 3) < 1 else f"au moins {remise_min:.0f} %"
+            if dette and donnees.get('remise_dette') == 'OUI' and d(donnees.get('montant_remise')) * 100 < dette * remise_min:
+                out.append(f"Concordat : la remise du bailleur ({montant(donnees.get('montant_remise'))} €) est inférieure "
+                           f"{'au tiers' if part == 'au moins un tiers' else f'à {remise_min:.0f} %'} de la dette "
+                           f"({montant(dette)} €), alors que la convention prévoit {part}.")
+            if donnees.get('remise_dette') != 'OUI':
+                out.append(f"Concordat : la convention prévoit une remise de dette du bailleur d'{part}.")
         return out
     total = sum((d(v) for v in prop.values()), Decimal(0))
     if p.get('plafond_acces') and total > d(p['plafond_acces']):

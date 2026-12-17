@@ -91,7 +91,7 @@ class Command(BaseCommand):
             # Peut décider et remettre les CAP en l'absence du cadre (autres droits à définir)
             {"code": "MDS_SECRETARIAT_GENERAL", "nom": "Secrétariat général", "capacites": ['peut_valider_cheque_aidfi']},
 
-            # ---------------- DIRECTIONS (DEF, DITAS, PMI...) : droits à définir ----------------
+            # ---------------- DIRECTIONS (enfance-famille, action sociale, PMI...) : droits à définir ----------------
             {"code": "DIR_DIRECTION", "nom": "Direction (directions centrales)", "capacites": ['stats_departement']},
             {"code": "DIR_CADRE", "nom": "Cadre de direction", "capacites": ['stats_departement']},
             {"code": "DIR_SECRETARIAT", "nom": "Secrétariat de direction", "capacites": []},

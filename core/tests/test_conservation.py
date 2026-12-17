@@ -93,8 +93,8 @@ class ExpulsionsConservationTests(TestCase):
     def setUp(self):
         from logement.models import DossierExpulsion as D, EtapeExpulsion
         from mds.models import MDS
-        self.mds = MDS.objects.create(code_mds="CO1", nom="MDS ESSAI", adresse="1 rue A", code_postal="13110",
-                                      ville="Port-de-Bouc")
+        self.mds = MDS.objects.create(code_mds="CO1", nom="MDS ESSAI", adresse="1 rue A", code_postal="13815",
+                                      ville="Bourg-Littoral")
         j = timezone.localdate()
         self.vieux = D.objects.create(nom="ESSAI", prenom="Clara", adresse="3 rue C", mds=self.mds, dette=Decimal("900"),
                                       numero_allocataire="0000001", statut=D.CLOS, date_cloture=j - timedelta(days=800),

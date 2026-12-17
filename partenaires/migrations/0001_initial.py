@@ -31,7 +31,7 @@ class Migration(migrations.Migration):
                 (
                     "organisme",
                     models.CharField(
-                        help_text="Ex. : CMP de Martigues, 13 Habitat, CCAS de Port-de-Bouc",
+                        help_text="Ex. : CMP de Ville Centre, Office HLM Exemple, CCAS de Adminville",
                         max_length=150,
                     ),
                 ),

@@ -229,14 +229,14 @@ Demande AFASE — {{ beneficiaire.nom }} {{ beneficiaire.prenom }}
                         </p>
                     </div>
                     
-                    <!-- N° Genesis -->
+                    <!-- N° de dossier ASE -->
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">
-                            <i class="fas fa-hashtag mr-2"></i>Numéro GENESIS
+                            <i class="fas fa-hashtag mr-2"></i>N° de dossier ASE
                         </label>
-                        {{ form.numero_genesis }}
-                        {% if form.numero_genesis.errors %}
-                        <p class="mt-1 text-sm text-red-600">{{ form.numero_genesis.errors }}</p>
+                        {{ form.numero_dossier_ase }}
+                        {% if form.numero_dossier_ase.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.numero_dossier_ase.errors }}</p>
                         {% endif %}
                     </div>
                 </div>
@@ -380,7 +380,7 @@ Demande AFASE — {{ beneficiaire.nom }} {{ beneficiaire.prenom }}
                 </script>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6 text-sm">
                     <div><label class="block font-medium text-gray-700 mb-1">{{ form.historique_aides.label }}</label>{{ form.historique_aides }}
-                        <p class="text-xs text-gray-500 mt-1">Les aides de CID des 12 derniers mois sont reprises : complétez avec celles d'autres logiciels (SRS, SAP, GENESIS…).</p></div>
+                        <p class="text-xs text-gray-500 mt-1">Les aides de CID des 12 derniers mois sont reprises : complétez avec celles d'autres logiciels du Département.</p></div>
                     <div><label class="block font-medium text-gray-700 mb-1">{{ form.autres_aides_sollicitees.label }}</label>{{ form.autres_aides_sollicitees }}
                         <p class="text-xs text-gray-500 mt-1">L'AFASE est subsidiaire : les aides de droit commun doivent avoir été sollicitées au préalable.</p></div>
                 </div>

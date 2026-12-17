@@ -116,8 +116,8 @@ CID_DEPARTEMENT_DIRECTION = get_env('CID_DEPARTEMENT_DIRECTION', "Direction de l
 # Chemin d'une image (PNG ou JPEG) ; vide : un cadre « Espace logo » est réservé sur les courriers.
 CID_DEPARTEMENT_LOGO = get_env('CID_DEPARTEMENT_LOGO', '')
 # Code du département (alerte « demandeur hors département », import data·inclusion).
-# 13 : département des données fictives de démonstration.
-CID_DEPARTEMENT_CODE = get_env('CID_DEPARTEMENT_CODE', '13')
+# Vide par défaut : chaque Département le règle (Administration → Identité du Département).
+CID_DEPARTEMENT_CODE = get_env('CID_DEPARTEMENT_CODE', '')
 # Adresse du support informatique, affichée sur la page de connexion (rien si vide).
 CID_SUPPORT_EMAIL = get_env('CID_SUPPORT_EMAIL', '')
 

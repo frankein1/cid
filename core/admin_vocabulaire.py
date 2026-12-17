@@ -27,6 +27,7 @@ class VocabulaireTerritoireAdmin(admin.ModelAdmin):
         ("Structures de proximité", {"fields": ["structure", "structure_long", "structure_feminin"]}),
         ("Services", {"fields": [("controle", "controle_feminin"), ("payeur", "payeur_feminin"),
                                  ("service_logement", "service_logement_feminin")]}),
+        ("Collectivité", {"fields": [("collectivite", "collectivite_feminin"), ("decideur", "decideur_feminin")]}),
         ("Règlement", {"fields": ["reglement", "date_maj"]}),
     ]
 

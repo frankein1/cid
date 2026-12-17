@@ -35,7 +35,7 @@ class AnonymisationTests(TestCase):
         self.agent = User.objects.create_user("jessai", password="x", first_name="Inès", last_name="ESSAI",
                                               email="ines.essai@cid.test", matricule="M123")
         self.su = User.objects.create_superuser("admin", password="x", matricule="SU", email="admin@cid.test")
-        commun = dict(adresse="12 avenue Réelle", code_postal="13110", ville="Port-de-Bouc", mds=self.mds)
+        commun = dict(adresse="12 avenue Réelle", code_postal="13815", ville="Bourg-Littoral", mds=self.mds)
         self.mere = Beneficiaire.objects.create(code_interne="T-M", civilite="MME", nom="DURANDEAU", prenom="Lucie",
                                                 date_naissance=date(1990, 6, 15), nir="290061312345678",
                                                 email="lucie@exemple.test", telephone_mobile="0611223344", **commun)
@@ -81,7 +81,7 @@ class AnonymisationTests(TestCase):
         self.assertNotEqual(m.nom_phonetique, cle("DURANDEAU"))        # la clé de l'annuaire suit le nom fictif
         self.assertEqual((m.nom_phonetique, m.telephone_mobile_cle), (cle(m.nom), ""))
         self.assertNotIn("Réelle", m.adresse)
-        self.assertEqual(m.ville, "Port-de-Bouc")                        # la commune reste (statistiques)
+        self.assertEqual(m.ville, "Bourg-Littoral")                        # la commune reste (statistiques)
         self.assertLessEqual(abs((m.date_naissance - date(1990, 6, 15)).days), 45)
         self.assertNotIn("DURANDEAU", CreneauRdv.objects.get(pk=self.rdv.pk).description)
         self.assertNotIn("Réel", LienFamilial.objects.get().commentaire)

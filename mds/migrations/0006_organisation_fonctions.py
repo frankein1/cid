@@ -77,7 +77,7 @@ class Migration(migrations.Migration):
             name="role_specifique",
             field=models.CharField(
                 blank=True,
-                help_text="Proposé d'après la fonction (ex. « Directrice de la MDS de territoire de Martigues ») : à corriger (féminin, précision) si besoin.",
+                help_text="Proposé d'après la fonction (ex. « Directrice de la MDS de territoire de Ville Centre ») : à corriger (féminin, précision) si besoin.",
                 max_length=150,
                 verbose_name="Intitulé de la fonction (sur les courriers)",
             ),

@@ -6,11 +6,27 @@
 <div class="max-w-5xl mx-auto px-4 py-8 space-y-5" id="fsl-detail">
   <a href="{% url 'beneficiaire:detail_beneficiaire' b.code_interne %}" class="text-sm text-gray-500 hover:underline"><i class="fas fa-arrow-left mr-1"></i>Fiche de {{ b.prenom }} {{ b.nom }}</a>
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-2xl font-bold text-gray-900"><i class="fas {% if demande.est_fluides %}fa-bolt{% else %}fa-key{% endif %} text-amber-600 mr-2"></i>FSL – {{ demande.get_type_aide_display|lower }}</h1>
+    <h1 class="text-2xl font-bold text-gray-900"><i class="fas {% if demande.est_fluides %}fa-bolt{% else %}fa-key{% endif %} text-amber-600 mr-2"></i>{{ reglement.nom_fonds|default:"FSL" }} – {{ demande.get_type_aide_display|lower }}</h1>
     <span class="px-3 py-1 rounded-full text-sm font-semibold {% if demande.statut == 'ACCORDEE' %}bg-green-100 text-green-800{% elif demande.statut == 'REFUSEE' or demande.statut == 'ABANDONNEE' %}bg-gray-200 text-gray-700{% elif demande.statut == 'A_VALIDER_CADRE' or demande.statut == 'AJOURNEE' %}bg-amber-100 text-amber-800{% else %}bg-blue-100 text-blue-800{% endif %}">{{ demande.get_statut_display }}</span>
   </div>
 
   {% for a in alertes %}<div class="p-3 bg-amber-50 border border-amber-200 rounded text-sm text-amber-900"><i class="fas fa-triangle-exclamation mr-1"></i>{{ a }}</div>{% endfor %}
+
+  {% if reglement %}
+  <section class="bg-white rounded-xl border p-5" id="reperes-reglement">
+    <h2 class="font-semibold text-gray-900 mb-1"><i class="fas fa-scale-balanced text-indigo-600 mr-2"></i>Repères du règlement</h2>
+    <p class="text-xs text-gray-500 mb-3">{{ reglement.nom_fonds }} – {{ reglement.gestionnaire }}, en vigueur depuis le {{ reglement.date_effet|date:"d/m/Y" }}{% if reglement.version %} ({{ reglement.version }}){% endif %}. CID compare, l'instance du {{ reglement.nom_fonds }} décide.</p>
+    <ul class="divide-y text-sm">
+      {% for r in reperes %}
+      <li class="py-2 flex gap-3"><span class="w-5 text-center">{% if r.etat == 'ok' %}<i class="fas fa-circle-check text-green-600"></i>{% elif r.etat == 'alerte' %}<i class="fas fa-triangle-exclamation text-amber-600"></i>{% else %}<i class="fas fa-circle-info text-gray-400"></i>{% endif %}</span>
+        <span class="w-44 shrink-0 text-gray-600">{{ r.libelle }}</span><span class="{% if r.etat == 'alerte' %}text-amber-900{% else %}text-gray-900{% endif %}">{{ r.texte }}</span></li>
+      {% empty %}
+      <li class="py-2 text-gray-500">Rien à comparer pour l'instant : complétez les ressources, le logement et la proposition.</li>
+      {% endfor %}
+    </ul>
+    {% if repartition %}<p class="text-sm mt-3 text-gray-700"><i class="fas fa-calculator mr-1 text-gray-400"></i>Selon le règlement : prêt {{ repartition.0|floatformat:2 }} €, subvention {{ repartition.1|floatformat:2 }} €.</p>{% endif %}
+  </section>
+  {% endif %}
 
   <div class="bg-white rounded-xl border p-5 grid md:grid-cols-3 gap-4 text-sm">
     <div><div class="text-xs text-gray-500">Gestionnaire</div>{{ demande.gestionnaire|default:"à préciser" }}{% if demande.gestionnaire.transmission %}<div class="text-xs text-gray-500">Envoi : {{ demande.gestionnaire.transmission }}</div>{% endif %}</div>

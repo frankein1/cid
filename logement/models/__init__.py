@@ -21,3 +21,4 @@ from .m_hebergement import (RappelHebergement, DemarcheHebergement, Destinataire
 from .m_asell import OperateurASELL, OrientationASELL  # noqa: F401
 from .m_indigne import SignalementHabitatIndigne  # noqa: F401
 from .m_dalo import RecoursDALO  # noqa: F401
+from .m_reglement_fsl import AideFSL, ReglementFSL  # noqa: F401

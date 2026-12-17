@@ -16,6 +16,7 @@
       {% for erreur in champ.errors %}<p class="text-sm text-red-700 mt-1">{{ erreur }}</p>{% endfor %}
     </div>
     {% endfor %}
+    {% if form.tribunaux %}<datalist id="tribunaux-departement">{% for t in form.tribunaux %}<option value="{{ t }}">{% endfor %}</datalist>{% endif %}
     <div class="flex items-center gap-3 pt-2">
       <button class="px-5 py-2 rounded-lg bg-blue-700 text-white font-semibold hover:bg-blue-800">{{ bouton }}</button>
       <a href="{{ retour }}" class="text-gray-600 hover:underline">Annuler</a>

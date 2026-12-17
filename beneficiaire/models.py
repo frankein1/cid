@@ -145,7 +145,7 @@ class Beneficiaire(models.Model):
         "N° de dossier PMI", max_length=50, blank=True,
         help_text="Numéro du dossier dans le logiciel de la PMI. Le suivi médical reste dans ce logiciel : "
                   "CID n'en garde aucun contenu.")
-    numero_genesis = models.CharField(max_length=50, blank=True, null=True, verbose_name="Numéro GENESIS", help_text="Numéro d'identification externe (GENESIS)")
+    numero_dossier_ase = models.CharField(max_length=50, blank=True, null=True, verbose_name="N° de dossier ASE", help_text="Numéro du dossier dans le logiciel de protection de l'enfance du Département")
 
     # Contact
     adresse = models.TextField()

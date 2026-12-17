@@ -16,7 +16,7 @@
 {% if demande.statut == "REFUSEE" and recours or demande.statut == "REFUSEE" and can_recours %}
 <div class="mb-6 bg-white rounded-2xl shadow p-5 text-sm">
     <h2 class="font-bold text-gray-800 mb-1"><i class="fas fa-scale-balanced mr-2 text-gray-500"></i>Recours de l'usager</h2>
-    <p class="text-xs text-gray-500 mb-3">Le recours est adressé par l'usager au Président du Département (ou au tribunal administratif) : CID n'en garde que la trace, pour le suivi et les statistiques. Ce refus et son courrier ne sont pas modifiés.</p>
+    <p class="text-xs text-gray-500 mb-3">Le recours est adressé par l'usager {{ vocab.decideur.au }} (ou au tribunal administratif) : CID n'en garde que la trace, pour le suivi et les statistiques. Ce refus et son courrier ne sont pas modifiés.</p>
     {% if recours %}
     <p><b>{{ recours.get_type_recours_display }}</b> du {{ recours.date_recours|date:"d/m/Y" }}
         {% if recours.enregistre_par %}<span class="text-gray-500">– enregistré par {{ recours.enregistre_par.get_full_name|default:recours.enregistre_par.username }}</span>{% endif %}</p>
@@ -49,7 +49,7 @@
         {% csrf_token %}<input type="hidden" name="action" value="enregistrer">
         <label class="block">Type de recours
             <select name="type_recours" class="w-full border rounded px-2 py-1 mt-1">
-                <option value="GRACIEUX">Recours gracieux (Président du Département)</option>
+                <option value="GRACIEUX">Recours gracieux ({{ vocab.decideur }})</option>
                 <option value="CONTENTIEUX">Recours contentieux (tribunal administratif)</option>
             </select></label>
         <label class="block">Date du recours

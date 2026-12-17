@@ -20,6 +20,7 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
+from core.identite import identite
 from core.pdf_identite import direction_departement, nom_departement
 
 from .models import ELEMENTS, PROPOSITIONS
@@ -48,10 +49,16 @@ PROPOSITION_POUR_ANNEXE = {
     '7': 'PSYCHIATRIE', '7bis': 'PSYCHIATRIE', '8': 'ARS', '8bis': 'ARS',
     '9': 'PROTECTION_JURIDIQUE', '9bis': 'PROTECTION_JURIDIQUE',
 }
-COURRIER_TGI = [
-    "Monsieur le Procureur de la République, près le tribunal judiciaire,",
-    "Objet : signalement en vue d'une mesure de protection juridique d'un majeur.",
-]
+
+
+def _pres_tribunal(situation):
+    """« près le Tribunal judiciaire de … » d'après le parquet saisi, sinon « près le tribunal judiciaire »."""
+    nom = (situation.tribunal or "").strip()
+    if not nom:
+        return "près le tribunal judiciaire"
+    if nom.lower().startswith("tribunal"):
+        return f"près le {nom[0].lower()}{nom[1:]}"
+    return f"près le tribunal judiciaire ({nom})"
 
 
 def _texte(valeur):
@@ -202,7 +209,7 @@ def _signalement_contenu(situation, numero, st):
               ("Prénom", situation.personne_prenom), ("Date de naissance", situation.personne_naissance),
               ("Adresse", situation.personne_adresse)]
     if numero == '9':
-        lignes += [("Parquet", situation.get_tribunal_display()), ("Mesure demandée", situation.get_mesure_protection_display())]
+        lignes += [("Parquet", situation.tribunal), ("Mesure demandée", situation.get_mesure_protection_display())]
     contenu = [_p(destinataire, st["section"]), _tableau(lignes, [48 * mm, 130 * mm]),
                _p("Origine et nature de l'information préoccupante", st["section"]),
                _p(situation.faits, st["cellule"]),
@@ -240,20 +247,20 @@ def _courrier_contenu(situation, numero, st):
                  "– à un refus de soins de sa part ;",
                  "– à l'impossibilité de mettre en place une prise en charge médicale.",
                  "Je vous serais obligé de bien vouloir me faire connaître la suite à donner à ce signalement."]
-        destinataire = ["Monsieur le Médecin inspecteur de l'Agence régionale de santé",
-                        "Immeuble M'Square, 132 bd de Paris, 13003 Marseille"]
+        destinataire = ["Monsieur le Médecin inspecteur de l'Agence régionale de santé"] + (
+            identite().adresse_ars.splitlines() or ["Délégation départementale (adresse à compléter)"])
     else:
         objet = "Objet : signalement en vue d'une mesure de protection juridique d'un majeur."
         corps = ["J'ai l'honneur de vous faire parvenir : le rapport d'évaluation sociale, la fiche de "
                  "renseignements dûment remplie, la copie d'un justificatif d'état civil, le certificat médical "
                  "circonstancié.",
                  "Je vous serais obligé de bien vouloir me faire connaître votre décision."]
-        destinataire = ["Monsieur le Procureur de la République", "près le tribunal judiciaire"]
+        destinataire = ["Monsieur le Procureur de la République", _pres_tribunal(situation)]
     contenu = [Paragraph("<br/>".join(_texte(d) for d in destinataire), st["texte"]),
                _p(objet, st["texte"]), _p(f"Concernant : {situation.libelle_personne}, domicilié(e) : "
                                           f"{situation.personne_adresse or '—'}", st["texte"])]
     contenu += [_p(c, st["texte"]) for c in corps]
-    contenu += [Spacer(1, 12), _p("Pour la Présidente du Conseil départemental, et par délégation,", st["cellule"]),
+    contenu += [Spacer(1, 12), _p(identite().signature_delegation, st["cellule"]),
                 _p("Le directeur de la Maison départementale de la solidarité", st["cellule"]),
                 Spacer(1, 16), _p("Signature :", st["cellule"])]
     return contenu
@@ -289,14 +296,14 @@ def rendre_annexe(situation, numero, destination):
         histoire += _courrier_contenu(situation, numero, st)
     elif numero == '3bis':
         histoire += [
-            _p("Monsieur le Procureur de la République, près le tribunal judiciaire,", st["texte"]),
+            _p(f"Monsieur le Procureur de la République, {_pres_tribunal(situation)},", st["texte"]),
             _p("Objet : signalement en vue de l'intervention des services de police.", st["texte"]),
             _p("J'ai l'honneur de vous faire parvenir un rapport d'évaluation concernant le signalement de "
                f"{situation.libelle_personne}, domicilié(e) : {situation.personne_adresse or '—'}.", st["texte"]),
             _p("Je vous serais obligé de bien vouloir me faire connaître la suite que vous réserverez à ma demande.",
                st["texte"]),
             Spacer(1, 14),
-            _p("Pour la Présidente du Conseil départemental, et par délégation,", st["cellule"]),
+            _p(identite().signature_delegation, st["cellule"]),
             _p("Le directeur de la Maison départementale de la solidarité", st["cellule"]),
             Spacer(1, 18), _p("Signature :", st["cellule"]),
         ]

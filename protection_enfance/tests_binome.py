@@ -32,7 +32,7 @@ class BinomeTests(TestCase):
     def setUp(self):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        self.mds = MDS.objects.create(code_mds="TI1", nom="MDS ESSAI", adresse="1 rue A", code_postal="13110", ville="Port-de-Bouc")
+        self.mds = MDS.objects.create(code_mds="TI1", nom="MDS ESSAI", adresse="1 rue A", code_postal="13815", ville="Bourg-Littoral")
         self.referente = self.agent("clara", "MDS_AGENTS_SOCIAUX")
         self.as2 = self.agent("sarah", "MDS_AGENTS_SOCIAUX")
         self.as3 = self.agent("ines", "MDS_AGENTS_SOCIAUX")
@@ -52,8 +52,8 @@ class BinomeTests(TestCase):
 
     def usager(self, code, prenom, naissance, **extra):
         return Beneficiaire.objects.create(code_interne=code, civilite="MME", nom="ESSAI", prenom=prenom,
-                                           date_naissance=naissance, adresse="3 rue C", code_postal="13110",
-                                           ville="Port-de-Bouc", mds=self.mds, **extra)
+                                           date_naissance=naissance, adresse="3 rue C", code_postal="13815",
+                                           ville="Bourg-Littoral", mds=self.mds, **extra)
 
     def test_qui_suit_la_famille(self):
         from beneficiaire.models import EntretienSocial

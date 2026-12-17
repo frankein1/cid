@@ -244,7 +244,7 @@ def controles(d, type_fiche):
     return out
 
 
-NOTE_SOURCE = "fiche méthodologique hébergement d'urgence du 27/05/2024 (DGAS – DITAS)"
+NOTE_SOURCE = "fiche méthodologique hébergement d'urgence du Département"
 RAPPELS_DEFAUT = {
     'OQTF': "Vérifiez si la personne n'est pas sous OQTF (obligation de quitter le territoire français) : les publics "
             "ayant une OQTF ne sont pas pris en charge par la DDETS, leur seule possibilité reste un appel direct au 115.",

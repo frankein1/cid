@@ -89,7 +89,7 @@ def liste(request):
     if recherche:
         queryset = queryset.filter(
             Q(nom_usager__icontains=recherche) | Q(prenom_usager__icontains=recherche)
-            | Q(objet__icontains=recherche) | Q(reference_sap__icontains=recherche)
+            | Q(objet__icontains=recherche) | Q(reference_accueil__icontains=recherche)
             | Q(emetteur__icontains=recherche)
         )
     if statut:

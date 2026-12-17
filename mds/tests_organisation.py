@@ -29,12 +29,12 @@ class OrganisationTests(TestCase):
     def setUp(self):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        self.t = MDS.objects.create(code_mds="TT1", nom="MDS TERRE", adresse="1 rue A", code_postal="13110",
-                                    ville="Port-de-Bouc")
-        self.p = MDS.objects.create(code_mds="TP1", nom="MDS PROCHE", adresse="1 rue B", code_postal="13500",
-                                    ville="Martigues", type_mds=MDS.PROXIMITE, mds_territoire=self.t)
-        self.autre = MDS.objects.create(code_mds="TT2", nom="MDS AILLEURS", adresse="1 rue C", code_postal="13001",
-                                        ville="Marseille")
+        self.t = MDS.objects.create(code_mds="TT1", nom="MDS TERRE", adresse="1 rue A", code_postal="13815",
+                                    ville="Bourg-Littoral")
+        self.p = MDS.objects.create(code_mds="TP1", nom="MDS PROCHE", adresse="1 rue B", code_postal="13814",
+                                    ville="Ville Centre", type_mds=MDS.PROXIMITE, mds_territoire=self.t)
+        self.autre = MDS.objects.create(code_mds="TT2", nom="MDS AILLEURS", adresse="1 rue C", code_postal="69001",
+                                        ville="Lyon")
 
     def agent(self, login, mds, profil="MDS_CADRES", fonction=""):
         u = User.objects.create_user(login, password="x", matricule=login.upper(), first_name="Test",
@@ -128,8 +128,8 @@ class DemoOrganisationTests(TestCase):
         from core.management.commands.init_demo import organiser_mds_demo
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        m1 = MDS.objects.create(code_mds="MDSTEST1", nom="MDS TEST 01", adresse="a", code_postal="13110", ville="v")
-        m2 = MDS.objects.create(code_mds="MDSTEST2", nom="MDS TEST 02", adresse="b", code_postal="13500", ville="w")
+        m1 = MDS.objects.create(code_mds="MDSTEST1", nom="MDS TEST 01", adresse="a", code_postal="13815", ville="v")
+        m2 = MDS.objects.create(code_mds="MDSTEST2", nom="MDS TEST 02", adresse="b", code_postal="13814", ville="w")
         comptes = {}
         for login, mds, profil, nom in (("chef_mds1", m1, "MDS_CADRES", "de service (propriétaire)"),
                                         ("cadre_mds1", m1, "MDS_CADRES", "MDS 1"),
@@ -158,8 +158,8 @@ class DemoOrganisationTests(TestCase):
 class FormulaireMDSTests(TestCase):
     def test_modifier_la_mds_garde_configuration_et_communes(self):
         from mds.forms import MDSForm
-        m = MDS.objects.create(code_mds="TC1", nom="MDS CONF", adresse="a", code_postal="13110", ville="v",
-                               configuration={"cle": 1}, communes=["13077"], latitude=43.4, longitude=4.98)
+        m = MDS.objects.create(code_mds="TC1", nom="MDS CONF", adresse="a", code_postal="13815", ville="v",
+                               configuration={"cle": 1}, communes=["13915"], latitude=43.4, longitude=4.98)
         data = {k: getattr(m, k) for k in ("code_mds", "nom", "adresse", "code_postal", "ville", "telephone", "email",
                                            "nb_agents_max", "type_mds")}
         data["active"] = True
@@ -167,4 +167,4 @@ class FormulaireMDSTests(TestCase):
         self.assertTrue(f.is_valid(), f.errors)
         f.save()
         m.refresh_from_db()
-        self.assertEqual((m.configuration, m.communes, float(m.latitude)), ({"cle": 1}, ["13077"], 43.4))
+        self.assertEqual((m.configuration, m.communes, float(m.latitude)), ({"cle": 1}, ["13915"], 43.4))

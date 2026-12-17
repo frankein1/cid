@@ -31,7 +31,6 @@ from .m_generique import generate_numero
 DELAI_MOIS = 3                    # l'évaluation doit être terminée dans les 3 mois suivant la réception par la CRIP
 DELAI_INTERMEDIAIRE_JOURS = 60    # point de rappel : le cadre relance le binôme, réunion de point si besoin
 AGE_PMI = 5                       # enfant de 5 ans ou moins : CID propose un professionnel de PMI dans le binôme
-DEPARTEMENT = '13'                # au-delà : enquête conjointe avec l'autre département
 
 # Capacités
 CAP_CRIP = 'ip_crip'              # CRIP : réception et transmission aux MDS (voit toutes les IP)
@@ -182,7 +181,7 @@ class InformationPreoccupante(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.numero:
-            self.numero = generate_numero('D13')
+            self.numero = generate_numero()
         if self.date_reception_crip:
             self.date_echeance = self.date_reception_crip + relativedelta(months=DELAI_MOIS)
             self.date_intermediaire = self.date_reception_crip + timedelta(days=DELAI_INTERMEDIAIRE_JOURS)
@@ -344,7 +343,11 @@ class AdulteIP(models.Model):
 
     @property
     def hors_departement(self):
-        return bool(self.departement) and self.departement != DEPARTEMENT
+        # Code du Département réglé dans Administration → Identité du Département ; au-delà :
+        # enquête conjointe avec l'autre département. Code non réglé : pas d'alerte.
+        from core.identite import identite
+        code = (identite().code or '').strip()
+        return bool(self.departement) and bool(code) and self.departement != code
 
     def save(self, *args, **kwargs):
         if self._state.adding and (self.autorite_parentale or self.heberge_enfants):

@@ -76,7 +76,7 @@ class _Base(TestCase):
     def setUpTestData(cls):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        cls.mds = MDS.objects.create(code_mds="T1", nom="MDS Essai", adresse="1 rue A", code_postal="13110", ville="Port-de-Bouc")
+        cls.mds = MDS.objects.create(code_mds="T1", nom="MDS Essai", adresse="1 rue A", code_postal="13815", ville="Bourg-Littoral")
         cls.autre = MDS.objects.create(code_mds="T2", nom="MDS Fermée", adresse="2 rue B", code_postal="13000", ville="Exemple")
         cls.agent = User.objects.create_user("as1", password="x", first_name="Inès", last_name="ESSAI",
                                              email="ines.essai@cid.test", matricule="AS1")
@@ -97,7 +97,7 @@ class _Base(TestCase):
                                             heure_debut=time(9), heure_fin=time(12))     # MDS non ouverte en ligne
         cls.benef = Beneficiaire.objects.create(code_interne="T-RSA", civilite="MME", nom="ESSAI", prenom="Lucie",
                                                 date_naissance=date(1990, 1, 1), adresse="3 rue C",
-                                                code_postal="13110", ville="Port-de-Bouc", mds=cls.mds)
+                                                code_postal="13815", ville="Bourg-Littoral", mds=cls.mds)
         LienUsagerRDVSP.objects.create(beneficiaire=cls.benef, usager_rdvsp_id="55")
 
     def setUp(self):
@@ -318,8 +318,8 @@ class ReprisesTests(_Base):
         self.assertEqual(MotifRDVSPPublie.objects.get().motif_sp_id, 43)
 
     def test_prefixe(self):
-        with mock.patch.dict(os.environ, {"RDVSP_PREFIXE": "cid13-demo"}):
-            self.assertEqual(MdsRDVSP.objects.get(mds=self.mds).reference_lieu, f"cid13-demo-mds-{self.mds.pk}")
+        with mock.patch.dict(os.environ, {"RDVSP_PREFIXE": "cid-essai"}):
+            self.assertEqual(MdsRDVSP.objects.get(mds=self.mds).reference_lieu, f"cid-essai-mds-{self.mds.pk}")
 
 
 @mock.patch.dict(os.environ, ENV)
@@ -328,21 +328,21 @@ class LieuxExternesTests(_Base):
         super().setUp()
         self.mardi = DemiJourneeReception.objects.create(
             agent=self.agent, mds=self.mds, jour_semaine=1, type_demi_journee="APRES_MIDI", heure_debut=time(14),
-            heure_fin=time(16, 30), type_lieu="EXTERNE", lieu_externe="CCAS de Port-de-Bouc")
+            heure_fin=time(16, 30), type_lieu="EXTERNE", lieu_externe="CCAS de Bourg-Littoral")
 
     def test_non_publie_sans_adresse_puis_publie(self):
         self.publier()
         self.assertEqual(PlageRDVSP.objects.count(), 1)                        # seulement le lundi en MDS
-        self.assertEqual(sync.lieux_externes_non_declares(), [("MDS Essai", "CCAS de Port-de-Bouc")])
+        self.assertEqual(sync.lieux_externes_non_declares(), [("MDS Essai", "CCAS de Bourg-Littoral")])
         from connecteurs.models import LieuExterneRDVSP
-        lieu = LieuExterneRDVSP.objects.create(mds_sp=self.mds_sp, nom="ccas de port-de-bouc",
-                                               adresse="1 place de la Mairie, 13110 Port-de-Bouc")
+        lieu = LieuExterneRDVSP.objects.create(mds_sp=self.mds_sp, nom="ccas de bourg-littoral",
+                                               adresse="1 place de la Mairie, 13815 Bourg-Littoral")
         self.publier()
         self.assertEqual(sync.lieux_externes_non_declares(), [])
         p = PlageRDVSP.objects.get(demi_journee=self.mardi)
         self.assertEqual(p.lieu_externe, lieu)
-        envoi = [a for a in self.mrs.faits("POST", "/lieux") if a[2]["name"] == "ccas de port-de-bouc"][0][2]
-        self.assertEqual(envoi["address"], "1 place de la Mairie, 13110 Port-de-Bouc")
+        envoi = [a for a in self.mrs.faits("POST", "/lieux") if a[2]["name"] == "ccas de bourg-littoral"][0][2]
+        self.assertEqual(envoi["address"], "1 place de la Mairie, 13815 Bourg-Littoral")
         plage = self.mrs.faits("POST", "/plage_ouvertures")[-1][2]
         self.assertEqual(plage["lieu_external_id"], f"cid-lieu-{lieu.pk}")
         # L'agent change de lieu : la permanence est retirée puis republiée en MDS

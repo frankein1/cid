@@ -32,13 +32,13 @@ class AnnuaireCreationTests(TestCase):
     def setUp(self):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        self.mds = MDS.objects.create(code_mds="TA1", nom="MDS ESSAI", adresse="1 rue A", code_postal="13110",
-                                      ville="Port-de-Bouc")
+        self.mds = MDS.objects.create(code_mds="TA1", nom="MDS ESSAI", adresse="1 rue A", code_postal="13815",
+                                      ville="Bourg-Littoral")
         self.accueil = self.agent("accueil", self.mds)
         self.ts = self.agent("ts", self.mds)
         self.b = Beneficiaire.objects.create(code_interne="AN-1", civilite="MME", nom="DUPONT", prenom="Jade",
-                                             date_naissance=date(1988, 3, 1), adresse="3 rue C", code_postal="13110",
-                                             ville="Port-de-Bouc", mds=self.mds)
+                                             date_naissance=date(1988, 3, 1), adresse="3 rue C", code_postal="13815",
+                                             ville="Bourg-Littoral", mds=self.mds)
 
     def agent(self, login, mds):
         u = User.objects.create_user(login, password="x", matricule=login.upper(), first_name=login.title())
@@ -73,7 +73,7 @@ class AnnuaireCreationTests(TestCase):
         c = self.client_de(self.accueil)
         self.chercher(c, nom="Martin", prenom="Luc", date_naissance="1990-05-05")
         r = c.post(CREATION, {"nom": "Martin", "prenom": "Luc", "date_naissance": "05/05/1990",
-                              "civilite": "MME", "mds": self.mds.pk, "adresse": "1 rue D", "code_postal": "13110", "ville": "Port-de-Bouc"})
+                              "civilite": "MME", "mds": self.mds.pk, "adresse": "1 rue D", "code_postal": "13815", "ville": "Bourg-Littoral"})
         self.assertEqual(r.status_code, 200)  # pas de création sans case cochée
         self.assertFalse(Beneficiaire.objects.filter(nom="Martin").exists())
 
@@ -81,7 +81,7 @@ class AnnuaireCreationTests(TestCase):
         c = self.client_de(self.accueil)
         self.chercher(c, nom="Martin", prenom="Luc", date_naissance="1990-05-05")
         r = c.post(CREATION, {"nom": "Martin", "prenom": "Luc", "date_naissance": "05/05/1990", "civilite": "MME", "mds": self.mds.pk,
-                              "adresse": "1 rue D", "code_postal": "13110", "ville": "Port-de-Bouc",
+                              "adresse": "1 rue D", "code_postal": "13815", "ville": "Bourg-Littoral",
                               "confirme_creation": "oui"})
         self.assertEqual(r.status_code, 302)
         self.assertTrue(Beneficiaire.objects.filter(nom="Martin", mds=self.mds).exists())
@@ -92,7 +92,7 @@ class AnnuaireCreationTests(TestCase):
         c = self.client_de(self.accueil)
         self.chercher(c, nom="Martin", prenom="Luc", date_naissance="1990-05-05")
         r = c.post(CREATION, {"nom": "Martin", "prenom": "Luc", "date_naissance": "05/05/1990", "civilite": "MME", "mds": self.mds.pk,
-                              "adresse": "1 rue D", "code_postal": "13110", "ville": "Port-de-Bouc",
+                              "adresse": "1 rue D", "code_postal": "13815", "ville": "Bourg-Littoral",
                               "confirme_creation": "oui", "suite": "message"})
         benef = Beneficiaire.objects.get(nom="Martin")
         self.assertRedirects(r, f"/messagerie/nouveau/{benef.pk}/?prise=1", fetch_redirect_response=False)
@@ -135,13 +135,13 @@ class RechercheToleranteTests(TestCase):
     def setUpTestData(cls):
         from datetime import date
         from mds.models import MDS
-        mds = MDS.objects.create(code_mds="TST01", nom="MDS TEST 01", adresse="1 rue A", code_postal="13110", ville="Port-de-Bouc")
+        mds = MDS.objects.create(code_mds="TST01", nom="MDS TEST 01", adresse="1 rue A", code_postal="13815", ville="Bourg-Littoral")
         cls.monop = Beneficiaire.objects.create(
             nom="MONOP", prenom="Jean", date_naissance=date(1977, 3, 2), mds=mds,
-            ville="Port-de-Bouc", adresse="12 rue de la Mer", code_postal="13110")
+            ville="Bourg-Littoral", adresse="12 rue de la Mer", code_postal="13815")
         Beneficiaire.objects.create(
             nom="DUPONT", prenom="Jeanne", date_naissance=date(1990, 1, 1), mds=mds,
-            ville="Marseille", adresse="3 avenue du Prado", code_postal="13008")
+            ville="Lyon", adresse="3 rue de l'Exemple", code_postal="69002")
 
     def test_faute_de_frappe_sur_le_nom(self):
         from beneficiaire.views_annuaire import rechercher
@@ -163,7 +163,7 @@ class RechercheToleranteTests(TestCase):
 
     def test_ville_sans_tirets_ni_espaces(self):
         from beneficiaire.views_annuaire import rechercher
-        for ville in ("port de bouc", "portdebouc", "Port-de-Bouc", "Port-De-Bouc"):
+        for ville in ("bourg littoral", "bourglittoral", "Bourg-Littoral", "Bourg-LITTORAL"):
             resultats, _ = rechercher(nom="monop", adresse=ville)
             self.assertIn(self.monop, resultats, ville)
 

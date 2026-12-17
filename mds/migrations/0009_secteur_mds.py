@@ -16,7 +16,7 @@ class Migration(migrations.Migration):
             field=models.JSONField(
                 blank=True,
                 default=list,
-                help_text="Villes, arrondissements ou codes postaux couverts (ex. « Port-de-Bouc », « 13001 », « Marseille 3e ») ; les codes INSEE sont aussi reconnus. Sert à proposer la MDS d'après une adresse.",
+                help_text="Villes, arrondissements ou codes postaux couverts (ex. « Adminville », « 13813 », « Grande-Cité 3e ») ; les codes INSEE sont aussi reconnus. Sert à proposer la MDS d'après une adresse.",
                 verbose_name="Secteur",
             ),
         ),

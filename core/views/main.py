@@ -14,6 +14,20 @@
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
+
+from core.vocabulaire import vocab
+
+
+def _perimetre(tout, mds_ids):
+    """« ma MDS », « mon CMS », « mes MDS »… selon le vocabulaire réglé en admin."""
+    s = vocab().structure
+    if tout:
+        return f"{'toutes les' if s.feminin else 'tous les'} {s.mot}"
+    if len(mds_ids) == 1:
+        return f"{'ma' if s.feminin else 'mon'} {s.mot}"
+    return f"mes {s.mot}"
+
+
 try:
     from mds.models import UserMDSProfile
 except ImportError:
@@ -62,7 +76,7 @@ def accueil(request):
             rdv = rdv.filter(mds_id__in=mds_ids)
             agents = agents.filter(profils_mds__mds_id__in=mds_ids, profils_mds__actif=True).distinct()
         stats = {
-            'perimetre': "toutes les MDS" if tout else ("ma MDS" if len(mds_ids) == 1 else "mes MDS"),
+            'perimetre': _perimetre(tout, mds_ids),
             'total_beneficiaires': benefs.count(),
             'total_mds': MDS.objects.filter(active=True).count() if tout else len(mds_ids),
             'rdv_aujourdhui': rdv.count(),

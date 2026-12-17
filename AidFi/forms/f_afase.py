@@ -26,7 +26,7 @@ class DemandeAFASEForm(forms.ModelForm):
     class Meta:
         model = DemandeAFASE
         fields = (
-            "numero_genesis",
+            "numero_dossier_ase",
             "premiere_demande",
             "avis_ts",
             "montant_sollicite",

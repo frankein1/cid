@@ -168,7 +168,7 @@ class Migration(migrations.Migration):
                     "tribunal",
                     models.CharField(
                         blank=True,
-                        help_text="Ex. « Tribunal judiciaire de Martigues »",
+                        help_text="Ex. « Tribunal judiciaire de Ville Centre »",
                         max_length=150,
                     ),
                 ),

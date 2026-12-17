@@ -17,7 +17,7 @@ Trois verrous empêchent l'erreur :
 ## Ce qui est fait
 | Données | Traitement |
 |---|---|
-| Usagers | Nom et prénom fictifs, et une même famille garde un même nom. Date de naissance décalée de ± 45 jours, pour que l'âge reste réaliste. Adresse fictive dans la **même commune**. Téléphones, courriel, NIR, n° CAF, France Travail, fiscal, GENESIS et PMI effacés |
+| Usagers | Nom et prénom fictifs, et une même famille garde un même nom. Date de naissance décalée de ± 45 jours, pour que l'âge reste réaliste. Adresse fictive dans la **même commune**. Téléphones, courriel, NIR, n° CAF, France Travail, fiscal, dossier ASE et PMI effacés |
 | Textes libres | Remplacés par « [texte anonymisé] » partout : RDV, aides, contrats, IP, messages, liens familiaux… |
 | Noms, téléphones et courriels ailleurs | Effacés ou remplacés (signalants, tiers, contacts…) |
 | Données reçues des API | Vidées |

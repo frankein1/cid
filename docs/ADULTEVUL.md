@@ -1,6 +1,6 @@
 # Adultes vulnérables (`adultevul`)
 
-Module de l'information préoccupante concernant un adulte vulnérable (note MDS n°19 du 10 janvier 2011, toujours en vigueur). Il remplace le suivi qui se faisait dans SAP. Le module est séparé de l'information préoccupante enfance (`protection_enfance`) mais reprend sa logique : journal, visas, capacités, génération PDF.
+Module de l'information préoccupante concernant un adulte vulnérable (note MDS n°19 du 10 janvier 2011, toujours en vigueur). Il remplace un suivi tenu jusque-là hors de CID. Le module est séparé de l'information préoccupante enfance (`protection_enfance`) mais reprend sa logique : journal, visas, capacités, génération PDF.
 
 ## Circuit
 
@@ -29,7 +29,7 @@ Les propositions sont : classement sans suite, signalement police, accompagnemen
 
 Une annexe n'est proposée que si la cellule retient la proposition correspondante. Les signatures se font à la main après impression.
 
-**Fiches de renseignements des parquets** (Aix 9.1, Marseille 9.2, Tarascon) : saisies dans CID (page « Fiche » du dossier, masque de saisie par rubriques), puis téléchargées en PDF **remplissable** (formulaire AcroForm, prérempli avec l'identité et les données saisies). Règle : on n'imprime qu'en cas de nécessité absolue. Les rubriques reproduites sont des reconstructions à faire valider.
+**Fiche de renseignements pour le parquet** (modèle commun à tous les tribunaux, rubriques 1 à 10, puis « Autres renseignements ») : saisie dans CID (page « Fiche » du dossier, masque de saisie par rubriques), puis téléchargées en PDF **remplissable** (formulaire AcroForm, prérempli avec l'identité et les données saisies). Règle : on n'imprime qu'en cas de nécessité absolue. Le tribunal judiciaire est saisi librement ; la liste proposée se règle dans Administration → Identité du Département (avec l'adresse de l'ARS et la formule de signature).
 
 ## Protection juridique
 

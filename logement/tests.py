@@ -50,16 +50,16 @@ class FSLTests(TestCase):
     def setUp(self):
         for cmd in ("init_capacites", "init_profils"):
             call_command(cmd, stdout=StringIO())
-        self.mds = MDS.objects.create(code_mds="TL1", nom="MDS ESSAI", adresse="1 rue A", code_postal="13110",
-                                      ville="Port-de-Bouc", email="mds@exemple.fr")
-        self.autre = MDS.objects.create(code_mds="TL2", nom="MDS AUTRE", adresse="1 rue B", code_postal="13500",
-                                        ville="Martigues")
+        self.mds = MDS.objects.create(code_mds="TL1", nom="MDS ESSAI", adresse="1 rue A", code_postal="13815",
+                                      ville="Bourg-Littoral", email="mds@exemple.fr")
+        self.autre = MDS.objects.create(code_mds="TL2", nom="MDS AUTRE", adresse="1 rue B", code_postal="13814",
+                                        ville="Ville Centre")
         self.ts = self.agent("amina", self.mds, "MDS_AGENTS_SOCIAUX")
         self.cadre = self.agent("hugo", self.mds, "MDS_RESPONSABLE")
         self.mds.responsable = self.cadre
         self.mds.save()
         self.dehors = self.agent("ines", self.autre, "MDS_AGENTS_SOCIAUX")
-        self.metro = GestionnaireFSL.objects.create(nom="Gestionnaire A (fictif)", codes_postaux="13110, 13500",
+        self.metro = GestionnaireFSL.objects.create(nom="Gestionnaire A (fictif)", codes_postaux="13815, 13814",
                                                     parametres={"plafond_acces": 1000})
         self.dep = GestionnaireFSL.objects.create(nom="Gestionnaire B (fictif)", par_defaut=True)
         self.b = self.usager("FL-1", "Clara", date(1990, 1, 1))
@@ -83,8 +83,8 @@ class FSLTests(TestCase):
 
     def usager(self, code, prenom, naissance):
         return Beneficiaire.objects.create(code_interne=code, civilite="MME", nom="ESSAI", prenom=prenom,
-                                           date_naissance=naissance, adresse="3 rue C", code_postal="13110",
-                                           ville="Port-de-Bouc", mds=self.mds, numero_caf="1234567")
+                                           date_naissance=naissance, adresse="3 rue C", code_postal="13815",
+                                           ville="Bourg-Littoral", mds=self.mds, numero_caf="1234567")
 
     def client_de(self, u):
         c = Client(HTTP_HOST="localhost")
@@ -111,7 +111,7 @@ class FSLTests(TestCase):
 
     def test_gestionnaire_par_defaut(self):
         self.assertEqual(GestionnaireFSL.pour_code_postal("13200"), self.dep)
-        self.assertEqual(GestionnaireFSL.pour_code_postal("13500"), self.metro)
+        self.assertEqual(GestionnaireFSL.pour_code_postal("13814"), self.metro)
 
     def test_circuit_pieces_manquantes(self):
         d = self.creer()

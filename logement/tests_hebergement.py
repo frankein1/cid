@@ -32,13 +32,13 @@ class HebergementTests(_Base):
         super().setUp()
         j = timezone.localdate()
         self.bebe = Beneficiaire.objects.create(code_interne="EX-2", civilite="M.", nom="ESSAI", prenom="Noam",
-                                                date_naissance=j - timedelta(days=400), lieu_naissance="Martigues",
-                                                adresse="3 rue C", code_postal="13110", ville="Port-de-Bouc", mds=self.mds)
+                                                date_naissance=j - timedelta(days=400), lieu_naissance="Ville Centre",
+                                                adresse="3 rue C", code_postal="13815", ville="Bourg-Littoral", mds=self.mds)
         LienFamilial.objects.create(personne_a=self.b, personne_b=self.bebe, type_lien="ENFANT", vit_au_foyer=True)
         self.b.telephone_mobile = "0600000001"
         self.b.save()
         self.ts_c, self.cadre_c = self.client_de(self.ts), self.client_de(self.cadre)
-        self.structure = StructureHebergement.objects.create(nom="Accueil fictif", ville="Martigues",
+        self.structure = StructureHebergement.objects.create(nom="Accueil fictif", ville="Ville Centre",
                                                              duree_initiale_jours=30, duree_renouvellement_jours=30)
         DestinataireHebergement.objects.create(nom="Service d'appui (fictif)", email="appui@example.com")
 
@@ -88,7 +88,7 @@ class HebergementTests(_Base):
         f = self.fiche(d)
         v = f.donnees
         self.assertEqual([(p["qualite"], p["prenom"]) for p in v["personnes"]], [("Mère", "Clara"), ("Enfant", "Noam")])
-        self.assertEqual((v["telephone"], v["personnes"][1]["lieu"]), ("0600000001", "Martigues"))
+        self.assertEqual((v["telephone"], v["personnes"][1]["lieu"]), ("0600000001", "Ville Centre"))
         self.assertNotIn("ip", v)                                        # jamais prérempli
         donnees = {"p0_qualite": "Mère", "p0_autorite": "oui", "p0_nom": "ESSAI", "p0_prenom": "Clara",
                    "rev_rsa": "560", "rev_caf": "190", "rev_caf_detail": "PAJE", "ip": "non",

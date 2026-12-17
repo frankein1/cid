@@ -11,6 +11,8 @@
 
 # ru/forms.py
 from django import forms
+
+from core.vocabulaire import vocab
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.utils import timezone
@@ -34,7 +36,7 @@ class DemandeRUForm(forms.ModelForm):
         model = DemandeRelationUsager
         fields = [
             "canal", "priorite", "circuit", "date_reception",
-            "date_cloture_souhaitee", "mds", "reference_sap", "emetteur", "reference_externe",
+            "date_cloture_souhaitee", "mds", "reference_accueil", "emetteur", "reference_externe",
             "nom_usager", "prenom_usager", "adresse_usager", "coordonnees_usager", "objet",
             "resume_demande", "situation_familiale", "nombre_enfants", "revenu_principal", "age_usager",
             "usager_informe_transmission", "date_information_usager", "accompagnement_autre_service",
@@ -57,7 +59,7 @@ class DemandeRUForm(forms.ModelForm):
         self.user = user
         self.gestionnaire_sas = user.is_superuser or user.a_la_capacite("ru_gerer_sas")
         if not self.gestionnaire_sas:
-            self.fields["circuit"].choices = [(DemandeRelationUsager.Circuit.MDS, "Évaluation par ma MDS")]
+            self.fields["circuit"].choices = [(DemandeRelationUsager.Circuit.MDS, f"Évaluation par {'ma' if vocab().structure.feminin else 'mon'} {vocab().structure.mot}")]
             self.fields["circuit"].initial = DemandeRelationUsager.Circuit.MDS
             self.fields["mds"].queryset = MDS.objects.filter(
                 id__in=UserMDSProfile.objects.filter(user=user, actif=True).values_list("mds_id", flat=True)
@@ -71,7 +73,7 @@ class DemandeRUForm(forms.ModelForm):
         if not self.instance.pk:
             self.initial.setdefault("date_reception", timezone.localdate())
         if self.instance.pk:
-            for name in ("circuit", "date_reception", "reference_sap"):
+            for name in ("circuit", "date_reception", "reference_accueil"):
                 if name in self.fields:
                     self.fields[name].disabled = True
             if not (self.gestionnaire_sas and self.instance.statut == DemandeRelationUsager.Statut.A_TRAITER_SAS):

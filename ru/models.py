@@ -62,7 +62,7 @@ class DemandeRelationUsager(AuditedMixin):
         "mds.MDS", on_delete=models.PROTECT, null=True, blank=True,
         related_name="demandes_relation_usager", verbose_name="Maison départementale de la solidarité choisie",
     )
-    reference_sap = models.CharField("N° SAP", max_length=80, blank=True)
+    reference_accueil = models.CharField("N° du logiciel d'accueil", max_length=80, blank=True)
     emetteur = models.CharField("Service / organisme émetteur", max_length=200, blank=True)
     reference_externe = models.CharField("Référence externe", max_length=100, blank=True)
     nom_usager = models.CharField("Nom de l'usager", max_length=150)
