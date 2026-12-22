@@ -8,25 +8,25 @@ CID est une application web Django pour les agents des Maisons départementales 
 - **Pour qui ?** Les équipes sociales d'une collectivité, et les développeurs qui veulent comprendre ou reprendre le logiciel.
 - **Données :** le dépôt ne contient que des données **fictives**, pour la démonstration et l'apprentissage. Ne pas y déposer de données réelles.
 - **Présentation détaillée des modules :** `docs/PRESENTATION.md`.
+- **Reprendre le projet :** `docs/RESTE_A_FAIRE.md` (état du code, travaux à terminer).
 - **Contribuer :** `CONTRIBUTING.md`. **Sécurité :** `SECURITY.md` et `docs/SECURITE.md`. **Licence :** AGPL v3 (`LICENCE.md`).
 
-## Installation (développement local)
+## Installation rapide
 
-Prérequis : Python 3.10 ou plus récent (`runtime.txt`), PostgreSQL.
+Prérequis : Python 3.12 ou plus récent, PostgreSQL. Procédure complète, base de données et déploiement compris : **`docs/INSTALLATION.md`**.
 
 ```bash
-python -m venv .venv && . .venv/bin/activate
+python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
-# créer un fichier .env avec les variables ci-dessous
-python manage.py migrate
-python manage.py install --no-input   # profils, MDS fictives, types de données
+# créer la base et le fichier .env (voir docs/INSTALLATION.md)
+python manage.py install --no-input   # migrations, profils, MDS fictives, types de données
 python manage.py init_demo            # données de démonstration (facultatif)
 python manage.py runserver
 ```
 
-Variables utiles : `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, base PostgreSQL : 'NAME','USER','PASSWORD','HOST' ou `DATABASE_URL` (hébergement type Render). Les valeurs par défaut ne servent qu'au développement.
+Variables utiles : `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `ADMIN_PASSWORD`. Base PostgreSQL : `ALWAYSDATA_NAME`, `ALWAYSDATA_USER`, `ALWAYSDATA_PASSWORD`, `ALWAYSDATA_HOST` en local, `DATABASE_URL` sur Render. Les valeurs par défaut ne servent qu'au développement.
 
-Identité du Département (aucun nom ni logo de collectivité n'est publié dans le dépôt) : **Administration → Identité du Département** (nom, direction, logo, code du département, courriel du support). Sans logo, les courriers réservent un cadre « Espace logo ». Valeurs par défaut, si la fiche est vide : variables `CID_DEPARTEMENT_NOM` (« Département d… »), `CID_DEPARTEMENT_DIRECTION`, `CID_DEPARTEMENT_LOGO` (chemin d'une image), `CID_DEPARTEMENT_CODE` (13, département des données fictives), `CID_SUPPORT_EMAIL`.
+Identité du Département (aucun nom ni logo de collectivité n'est publié dans le dépôt) : **Administration → Identité du Département** (nom, direction, logo, code du département, courriel du support). Sans logo, les courriers réservent un cadre « Espace logo ». Valeurs par défaut, si la fiche est vide : variables `CID_DEPARTEMENT_NOM` (« Département d… »), `CID_DEPARTEMENT_DIRECTION`, `CID_DEPARTEMENT_LOGO` (chemin d'une image), `CID_DEPARTEMENT_CODE` (vide), `CID_SUPPORT_EMAIL`.
 
 ## Architecture
 

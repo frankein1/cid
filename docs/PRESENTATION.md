@@ -38,4 +38,4 @@ La démonstration ne contient que des données fictives (voir `DONNEES_FICTIVES.
 
 ## Licence
 
-AGPL v3, réutilisation commerciale interdite (`../LICENCE.md`). Les parties reprises de Mon Suivi Social v2 (ANCT) le sont sous licence MIT.
+AGPL v3 (`../LICENCE.md`). Les parties reprises de Mon Suivi Social v2 (ANCT) le sont sous licence MIT.
