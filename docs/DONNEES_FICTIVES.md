@@ -20,7 +20,7 @@ Sur Render, `render_start.py` lance `init2` puis `init_demo` à chaque démarrag
 ## Comptes de test
 
 **Mot de passe de tous les comptes de démonstration : `demo123&`** (ou celui de la variable d'environnement `DEMO_PASSWORD`, si elle est définie). Il est remis à chaque création ou réinitialisation du jeu de démonstration ; le super-administrateur n'est jamais concerné.
-⚠️ Le dépôt est public : sur une instance accessible depuis Internet, définissez `DEMO_PASSWORD` sur Render, ou changez ces mots de passe.
+⚠️ Le dépôt est public : avec ce mot de passe, n'importe qui peut entrer. C'est voulu sur la démonstration en ligne : le bandeau « données fictives » (`CID_DEMO=1`) prévient les visiteurs, et la base peut être remise à zéro régulièrement. Pour une instance en ligne à accès restreint, définissez `DEMO_PASSWORD`.
 
 | Identifiant | Nom affiché | Profil | MDS | Sert à tester |
 |---|---|---|---|---|
