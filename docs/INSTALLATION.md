@@ -96,7 +96,9 @@ Variables à définir dans *Environment* :
 | `DEBUG` | `False` |
 | `ALLOWED_HOSTS` | Nom de domaine de l'instance |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_EMAIL` | Compte administrateur. **À toujours définir** : le script contient une valeur de secours publique |
-| `DEMO_PASSWORD` | Mot de passe des comptes de démonstration. **À définir** sur une instance en ligne |
+| `CID_DEMO` | `1` sur une démonstration ouverte à tous : affiche sur chaque page un bandeau « données fictives » |
+| `DEMO_PASSWORD` | Facultatif : remplace le mot de passe public des comptes de démonstration, à la prochaine réinitialisation du jeu |
+| `CID_REMISE_A_ZERO_TOTALE` | `1` autorise la remise à zéro totale par un super-administrateur. **Démonstration seulement** |
 | `PYTHON_VERSION` | Version de Python, 3.12 ou plus |
 
 `ADMIN_PASSWORD` ne sert qu'à la création du compte : pour un administrateur qui existe déjà, changer le mot de passe dans l'administration.

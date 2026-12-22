@@ -120,6 +120,9 @@ CID_DEPARTEMENT_LOGO = get_env('CID_DEPARTEMENT_LOGO', '')
 CID_DEPARTEMENT_CODE = get_env('CID_DEPARTEMENT_CODE', '')
 # Adresse du support informatique, affichée sur la page de connexion (rien si vide).
 CID_SUPPORT_EMAIL = get_env('CID_SUPPORT_EMAIL', '')
+# Instance de démonstration ouverte à tous : « 1 » affiche un bandeau « données fictives » sur chaque page.
+# Vide par défaut : jamais de bandeau chez une collectivité qui met CID en service.
+CID_DEMO = get_env('CID_DEMO', '').strip().lower() in ('1', 'true', 'oui')
 
 # ============================================================
 # APPLICATIONS
@@ -200,6 +203,7 @@ TEMPLATES = [
                 'django.template.context_processors.static',
                 'core.context_processors.identite',
                 'core.context_processors.vocabulaire',
+                'core.context_processors.demonstration',
             ],
             'libraries': {
                 'ged_tags': 'ged.ged_tags',

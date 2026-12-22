@@ -481,6 +481,14 @@
         </div>
     </nav>
 
+    {% if instance_demo %}
+    {# Instance de démonstration (variable CID_DEMO) #}
+    <div id="bandeau-demo" role="note" class="bg-amber-50 border-b border-amber-200 text-amber-800 text-sm text-center px-4 py-2 print:hidden">
+        <i class="fas fa-flask mr-1"></i><b>Démonstration : données fictives.</b>
+        Ne saisissez aucune donnée réelle : tout le monde peut voir ce que vous tapez, et tout peut être effacé le dimanche soir.
+    </div>
+    {% endif %}
+
     {% if messages %}
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
         {% for message in messages %}

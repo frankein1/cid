@@ -12,6 +12,7 @@
 # core/context_processors.py
 """Identité et vocabulaire du Département (Administration) disponibles dans tous les gabarits."""
 
+from django.conf import settings
 from django.utils.functional import SimpleLazyObject
 
 from core.identite import identite as lire_identite
@@ -26,3 +27,8 @@ def identite(request):
 def vocabulaire(request):
     # {{ vocab.structure }}, {{ vocab.structure.le }}… (voir core/vocabulaire.py)
     return {"vocab": SimpleLazyObject(lire_vocabulaire)}
+
+
+def demonstration(request):
+    # bandeau « données fictives » (variable d'environnement CID_DEMO, voir templates/base.html)
+    return {"instance_demo": settings.CID_DEMO}
