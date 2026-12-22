@@ -1,7 +1,7 @@
 <!-- docs/PRESENTATION.md -->
 # CID — présentation
 
-CID est une application web destinée aux agents des Maisons départementales de la solidarité (MDS). Elle réunit le dossier de l'usager, les rendez-vous, les documents et les circuits propres au Département.
+CID est une application web de gestion des dossiers sociaux numériques, destinée aux agents des structures sociales des Départements (MDS, CMS, CDAS…). Elle réunit le dossier de l'usager, les rendez-vous, les documents et les circuits propres au Département.
 
 La démonstration ne contient que des données fictives (voir `DONNEES_FICTIVES.md`).
 

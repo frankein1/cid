@@ -3,7 +3,7 @@
 
 # CID — espace social des Départements
 
-CID est une application web Django pour les agents des Maisons départementales de la solidarité (MDS) : dossier de l'usager, rendez-vous, documents, circuits propres au Département.
+CID est une application web Django de gestion des dossiers sociaux numériques, pour les agents des structures sociales des Départements (MDS, CMS, CDAS…) : dossier de l'usager, rendez-vous, documents, circuits propres au Département.
 
 - **Pour qui ?** Les équipes sociales d'une collectivité, et les développeurs qui veulent comprendre ou reprendre le logiciel.
 - **Données :** le dépôt ne contient que des données **fictives**, pour la démonstration et l'apprentissage. Ne pas y déposer de données réelles.
