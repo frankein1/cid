@@ -172,6 +172,7 @@ def rendre_fiche_retour_sas(fiche, destination):
 def rendre_courrier_rdv(demande, rang, destination):
     styles = _styles()
     largeur = A4[0] - 32*mm
+    mds = demande.mds
     date_rdv = demande.date_premier_rendez_vous if rang == 1 else demande.date_second_rendez_vous
     heure_rdv = demande.heure_premier_rendez_vous if rang == 1 else demande.heure_second_rendez_vous
     numero = "premier" if rang == 1 else "second"
