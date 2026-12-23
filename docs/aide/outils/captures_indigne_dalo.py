@@ -21,7 +21,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _commun import B, page, shot, pdf_en_image  # noqa: E402
+from _commun import B, lancer, page, pdf_en_image, shot  # noqa: E402
 
 FI = "logement-indigne"
 FD = "dalo-recours"
@@ -35,21 +35,20 @@ def ouvrir_signalement(pg, texte):
     return href
 
 with sync_playwright() as p:
-    nav = p.chromium.launch()
+    nav = lancer(p)
     ts = page(nav, "as1_mds1")
     cadre = page(nav, "chef_mds1")
 
     # Logement indigne
     ts.goto(B + "/logement/indigne/")
     shot(ts, FI, "01", "button:has-text('Nouveau signalement')", top=True)
-    ts.goto(B + "/logement/indigne/nouveau/")
-    shot(ts, FI, "02", top=True)
+    shot(ts, FI, "02", "form[action$='/indigne/nouveau/']", top=True)
     adresse = ouvrir_signalement(ts, "RECOMP")
     shot(ts, FI, "03", top=True)
     shot(ts, FI, "04", "text=Signatures")
     pdf_en_image(ts.context.request.get(B + adresse + "note-vad.pdf").body(), FI, "05")
     cadre.goto(B + adresse)
-    shot(cadre, FI, "06", "text=Suivi")
+    shot(cadre, FI, "06", "h2:has-text('Suivi')")
     shot(cadre, FI, "07", "button:has-text('Clore le signalement')")
     cadre.goto(B + "/logement/indigne/statistiques/")
     shot(cadre, FI, "08", top=True)

@@ -1238,7 +1238,7 @@ class Command(BaseCommand):
         HistoriqueRU.objects.create(demande=valide, action="VALIDATION_CADRE_MDS", acteur=cadre, detail="Signature CM")
         # 5. Réponse directe du SAS, clôturée
         clos = creer("GIRAUD", "Paule", "Question sur une aide ponctuelle", D.Statut.CLOTUREE, D.Circuit.SAS,
-                     j - timedelta(days=20), canal="PLATEFORME_13", date_reponse_transmise=timezone.now(),
+                     j - timedelta(days=20), canal="COURRIER", date_reponse_transmise=timezone.now(),
                      reponse_transmise_par=sas, usager_informe_transmission=True)
         FicheRetourSAS.objects.create(demande=clos, type_reponse=FicheRetourSAS.REPONSE_DIRECTE,
                                       synthese_reponse="Réponse fictive transmise à l'usager.",

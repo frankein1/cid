@@ -22,10 +22,10 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _commun import B, page, pdf_en_image, shot  # noqa: E402
+from _commun import B, lancer, page, pdf_en_image, shot  # noqa: E402
 
 with sync_playwright() as p:
-    nav = p.chromium.launch()
+    nav = lancer(p)
     ts = page(nav, "as1_mds1")
     ts.goto(B + "/beneficiaire/FAM2-SOP/")
     shot(ts, "fsl-acces", "01", "#fsl-usager form")
@@ -35,9 +35,9 @@ with sync_playwright() as p:
     shot(ts, "fsl-acces", "03", "#pieces")
     # demande de FAM5 : pièces manquantes, avis du cadre demandé
     ts.goto(B + "/beneficiaire/FAM5-SAR/")
-    ts.click("#fsl-usager li a:has-text('Accès')")
+    ts.click("#fsl-usager li a:has-text('FSL – Accès')")
     ts.wait_for_load_state()
-    fsl = re.search(r"/fsl/(\d+)/", ts.url).group(1)
+    ts.wait_for_url(re.compile(r"/fsl/\d+/")); fsl = re.search(r"/fsl/(\d+)/", ts.url).group(1)
     shot(ts, "fsl-acces", "04", "#fsl-pdf", top=True)
     pdf_en_image(ts.request.get(f"{B}/logement/fsl/{fsl}/dossier.pdf").body(), "fsl-acces", "05")
     ca = page(nav, "chef_mds1")
@@ -52,7 +52,7 @@ with sync_playwright() as p:
     shot(ad, "fsl-acces", "07", None, top=True)
     # maintien / concordat (FAM3-CLA)
     ts.goto(B + "/beneficiaire/FAM3-CLA/")
-    ts.click("#fsl-usager li a:has-text('Maintien')")
+    ts.click("#fsl-usager li a:has-text('FSL – Maintien')")
     ts.wait_for_load_state()
     ts.goto(ts.url.rstrip("/") + "/modifier/")
     shot(ts, "fsl-acces", "08", "#maintien")

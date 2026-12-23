@@ -21,10 +21,10 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _commun import B, page, shot, soumettre  # noqa: E402
+from _commun import B, lancer, page, shot, soumettre  # noqa: E402
 
 with sync_playwright() as p:
-    nav = p.chromium.launch()
+    nav = lancer(p)
     ts = page(nav, "as1_mds1")
     ts.goto(f"{B}/beneficiaire/FAM5-SAR/")
     ts.goto(f"{B}/beneficiaire/FAM5-SAR/modifier/")
