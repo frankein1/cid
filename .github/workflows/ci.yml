@@ -71,14 +71,13 @@ jobs:
       - name: Appliquer les migrations sur PostgreSQL
         run: python manage.py migrate
 
-      - name: Lint (ruff, non bloquant au début)
-        run: ruff check . || true
-
-      - name: Tests (aucun pour l'instant — palier 2 à venir)
+      - name: Lint (ruff, bloquant)
         run: |
-          if find . -name "test_*.py" -o -name "*_test.py" | grep -q .; then
-            pip install pytest pytest-django
-            pytest -v
-          else
-            echo "Aucun test écrit pour l'instant — palier 1 seulement."
-          fi
+          pip install ruff
+          ruff check .
+          ruff format --check .
+
+      - name: Tests
+        run: |
+          pip install pytest pytest-django
+          pytest -v
