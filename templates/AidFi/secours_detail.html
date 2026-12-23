@@ -24,6 +24,8 @@
         {% endif %}
     </dl>
 
+    {% include "AidFi/includes/_reperes_plafonds.html" %}
+
     {% if can_decider %}
     <form method="post" action="{% url 'AidFi:secours_decision' demande.pk %}" class="space-y-4 bg-white border rounded-lg p-4">
         {% csrf_token %}

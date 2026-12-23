@@ -1,0 +1,13 @@
+<!-- templates/AidFi/includes/_reperes_plafonds.html -->
+{% if reperes %}
+<section class="bg-white rounded-xl border p-5 mb-6" id="reperes-reglement">
+    <h2 class="font-semibold text-gray-900 mb-1"><i class="fas fa-scale-balanced text-indigo-600 mr-2"></i>Repères du règlement</h2>
+    <p class="text-xs text-gray-500 mb-3">CID compare la demande aux plafonds saisis en administration et aux aides déjà accordées. La décision reste au cadre.</p>
+    <ul class="divide-y text-sm">
+        {% for r in reperes %}
+        <li class="py-2 flex gap-3"><span class="w-5 text-center">{% if r.etat == 'ok' %}<i class="fas fa-circle-check text-green-600"></i>{% elif r.etat == 'alerte' %}<i class="fas fa-triangle-exclamation text-amber-600"></i>{% else %}<i class="fas fa-circle-info text-gray-400"></i>{% endif %}</span>
+            <span class="w-44 shrink-0 text-gray-600">{{ r.libelle }}</span><span class="{% if r.etat == 'alerte' %}text-amber-900{% else %}text-gray-900{% endif %}">{{ r.texte }}</span></li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}

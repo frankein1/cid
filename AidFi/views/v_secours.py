@@ -27,6 +27,7 @@ from beneficiaire.models import Beneficiaire
 from AidFi.forms.f_secours import DecisionSecoursForm, DemandeSecoursForm
 from AidFi.models.m_generique import TypeAide
 from AidFi.models.m_secours import DemandeSecoursAdulte
+from AidFi.services import plafonds_aides
 from AidFi.services.secours_adultes import controle_demande, eligibilite, montant_urgence, total_accorde_annee
 
 DECIDER = 'peut_valider_cheque_aidfi'
@@ -79,7 +80,7 @@ def secours_detail(request, demande_id):
     if not _peut_voir(request.user, d):
         return HttpResponseForbidden("Accès refusé")
     return render(request, "AidFi/secours_detail.html", {
-        "demande": d, "beneficiaire": d.beneficiaire,
+        "demande": d, "beneficiaire": d.beneficiaire, "reperes": plafonds_aides.reperes(d),
         "can_decider": d.statut == 'DEPOSEE' and request.user.peut_agir_sur_objet(d, DECIDER),
         "decision_form": DecisionSecoursForm(initial={'decision': 'ACCORD', 'montant_accorde': d.montant_sollicite}),
     })
@@ -106,5 +107,6 @@ def secours_decision(request, demande_id):
         d.statut = 'REFUSEE'
     d._acteur = request.user
     d.save()
+    plafonds_aides.prevenir(request, d)
     messages.success(request, "Décision enregistrée.")
     return redirect("AidFi:secours_detail", demande_id=d.pk)

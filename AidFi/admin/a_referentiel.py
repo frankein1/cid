@@ -19,7 +19,8 @@ from django.template.response import TemplateResponse
 from django.urls import path
 
 from AidFi.models.m_referentiel import (
-    DestinataireUAGAF, MontantIndicatifAFASE, MotifRefusAFASE, ParametresAides, ReferentielMotifAFASE
+    DestinataireUAGAF, MontantIndicatifAFASE, MotifRefusAFASE, ParametresAides, PlafondAide,
+    ReferentielMotifAFASE
 )
 from AidFi.services.destinataires_uagaf import importer_destinataires
 
@@ -47,6 +48,15 @@ class ReferentielMotifAdmin(admin.ModelAdmin):
 @admin.register(MotifRefusAFASE)
 class MotifRefusAdmin(admin.ModelAdmin):
     list_display = ['code', 'libelle']
+
+
+@admin.register(PlafondAide)
+class PlafondAideAdmin(admin.ModelAdmin):
+    list_display = ['nom', 'aide', 'motif', 'plafond_montant', 'delai_entre_mois', 'cumul_max', 'cumul_periode_mois',
+                    'actif']
+    list_filter = ['aide', 'actif']
+    fields = ['aide', 'motif', 'libelle', 'plafond_montant', 'montant_min', 'delai_entre_mois',
+              ('cumul_max', 'cumul_periode_mois'), 'actif']
 
 
 from AidFi.models.m_recours import RecoursAFASE   # noqa: E402

@@ -30,6 +30,7 @@ from beneficiaire.models import Beneficiaire
 from AidFi.forms.f_regie import DecisionRegieForm, DemandeRegieForm
 from AidFi.models.m_generique import PieceJustificative, TypeAide
 from AidFi.models.m_regie import DELAI_VERSEMENT_HEURES, DemandeRegie
+from AidFi.services import plafonds_aides
 
 DECIDER = 'peut_valider_cheque_aidfi'      # cadre, adjoints, secrétaire générale (comme les CAP)
 REGIE_CENTRALE = 'cap_regie_centrale'
@@ -108,6 +109,7 @@ def regie_detail(request, demande_id):
         "decision_form": DecisionRegieForm(initial={'decision': 'ACCORD', 'montant_accorde': d.montant_sollicite}),
         "delai": DELAI_VERSEMENT_HEURES,
         "regie_max": _regie_max(),
+        "reperes": plafonds_aides.reperes(d),
     })
 
 
@@ -136,6 +138,7 @@ def regie_decision(request, demande_id):
     if plafond is not None and d.montant_accorde and d.montant_accorde > plafond:
         messages.warning(request, f"Montant supérieur au maximum renseigné pour la régie ({plafond} €) : "
                                   "vérifiez la note de service en vigueur.")
+    plafonds_aides.prevenir(request, d)
     messages.success(request, f"Décision enregistrée : {d.get_statut_display()}.")
     return redirect("AidFi:regie_detail", demande_id=d.pk)
 
