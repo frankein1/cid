@@ -91,7 +91,7 @@ jobs:
           curl -s -o /dev/null -w "API : %{http_code}\n" http://localhost:3000/api/v1/agents/me
 
       - name: Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.13'
 
