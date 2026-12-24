@@ -31,7 +31,7 @@ tzdata==2026.6
 # Chiffrement des fichiers de la GED (AES-256-GCM, ged/chiffrement.py)
 cryptography==50.0.2
 cffi==2.1.1
-pycparser==3.0
+pycparser==3.12
 
 # Génération de PDF
 reportlab==5.1.0
