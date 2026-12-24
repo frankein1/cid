@@ -38,7 +38,7 @@ from AidFi.forms.f_cap import (
 )
 from AidFi.models.m_generique import TypeAide
 from AidFi.models.m_cap import DemandeCAP, ReceptionCAP, TitreCAP, InventaireCAP, valeurs_cap, est_regisseur
-from AidFi.services import cap as svc
+from AidFi.services import cap as svc, plafonds_aides
 
 logger = logging.getLogger(__name__)
 
@@ -137,6 +137,7 @@ def _render_detail(request, demande, **extra):
         "decision_form": DecisionCAPForm(initial={'decision': 'ACCORD',
                                                   'montant_accorde': demande.montant_sollicite}),
         "cloture_form": ClotureCAPForm(),
+        "reperes": plafonds_aides.reperes(demande),
     }
     if demande.mds and peut_decider and demande.statut in ('DEPOSEE', 'ACCORDEE') and not demande.remise_paierie:
         montant = demande.montant_accorde or int(demande.montant_sollicite or 0)
@@ -190,6 +191,7 @@ def cap_decision(request, demande_id):
     demande._acteur = request.user      # journal + message à l'AS (+ régisseur central)
     demande.save()
 
+    plafonds_aides.prevenir(request, demande)
     if demande.statut == 'ACCORDEE' and not svc.proposer_composition(demande.mds, demande.montant_accorde):
         messages.warning(request, "Demande accordée, mais le coffre ne permet pas actuellement de composer ce montant.")
     else:

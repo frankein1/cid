@@ -21,7 +21,8 @@ from .m_generique import (
 from .m_regie import DemandeRegie
 from .m_secours import DemandeSecoursAdulte
 from .m_referentiel import (
-    ParametresAides, ReferentielMotifAFASE, MontantIndicatifAFASE, MotifRefusAFASE, DestinataireUAGAF
+    ParametresAides, ReferentielMotifAFASE, MontantIndicatifAFASE, MotifRefusAFASE, DestinataireUAGAF,
+    PlafondAide
 )
 from .m_recours import RecoursAFASE
 from .m_cap import ReceptionCAP, TitreCAP, DemandeCAP, InventaireCAP

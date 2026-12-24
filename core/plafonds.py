@@ -11,7 +11,7 @@
 
 
 # core/plafonds.py
-"""Moteur commun « plafonds et fréquence » des aides (FSL aujourd'hui, aides financières ensuite).
+"""Moteur commun « plafonds et fréquence » des aides (FSL et aides financières).
 
 Les règlements disent tous la même chose avec d'autres chiffres :
   - un montant maximum par demande (« 230 € ») et parfois un minimum (« pas d'aide sous 50 € ») ;
@@ -98,3 +98,21 @@ def reste_disponible(regle, historique=(), aujourd_hui=None):
     debut = mois_avant(aujourd_hui or date.today(), regle.cumul_periode_mois)
     deja = sum((montant(m) for j, m in historique if j and j > debut), Decimal(0))
     return max(regle.cumul_max - deja, Decimal(0))
+
+
+def repere(regle, demande, historique=(), aujourd_hui=None, complement=""):
+    """Une ligne de l'encart « Repères du règlement » : {libelle, texte, etat} ; état ok, alerte ou info (rien demandé)."""
+    demande = montant(demande)
+    alertes = controler(regle, demande, historique, aujourd_hui)
+    details = [f"{euros(demande)} €" if demande else "rien de demandé"]
+    if regle.plafond is not None:
+        details.append(f"maximum {euros(regle.plafond)} €")
+    dispo = reste_disponible(regle, historique, aujourd_hui)
+    if dispo is not None:
+        details.append(f"reste {euros(dispo)} € sur {regle.cumul_periode_mois} mois")
+    if complement:
+        details.append(complement)
+    # le dépassement du maximum se lit déjà dans « maximum … » : on n'ajoute que les autres raisons
+    autres = [a.split(" : ", 1)[-1] for a in alertes if "demandés pour un maximum" not in a]
+    return {"libelle": regle.libelle, "texte": " · ".join(details) + (" — " + " ".join(autres) if autres else ""),
+            "etat": "info" if not demande else ("alerte" if alertes else "ok")}

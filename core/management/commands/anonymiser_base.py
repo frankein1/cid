@@ -48,7 +48,7 @@ APPS = ["core", "beneficiaire", "ged", "messagerie", "planning", "AidFi", "conne
 # Paramétrage et référentiels (pas de données personnelles) : jamais modifiés
 EXCLUS = {"core.Configuration", "core.ModeleCourrier", "core.DureeConservation", "core.Profil", "core.Capacite", "ged.DocumentType",
           "AidFi.ParametresAides", "AidFi.ReferentielMotifAFASE", "AidFi.MontantIndicatifAFASE",
-          "AidFi.MotifRefusAFASE", "protection_enfance.TypeDanger", "insertion.TypeActionInsertion",
+          "AidFi.MotifRefusAFASE", "AidFi.PlafondAide", "protection_enfance.TypeDanger", "insertion.TypeActionInsertion",
           "insertion.ActionInsertion", "insertion.QuestionAction", "insertion.ParametresRSA",
           "insertion.OrganismeOrientation", "insertion.PoleInsertion", "beneficiaire.ValeurListe", "beneficiaire.TypeAccompagnement",
           "connecteurs.MotifRDVSP", "connecteurs.ParametresRDVSP", "connecteurs.MdsRDVSP",

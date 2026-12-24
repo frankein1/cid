@@ -54,6 +54,8 @@
     </div>
     {{ referentiel|json_script:"referentiel-afase" }}
 
+    {% include "AidFi/includes/_reperes_plafonds.html" %}
+
     <h2 class="text-xl font-semibold mb-4">Décision</h2>
     
     {% include "AidFi/includes/_delais_afase.html" %}

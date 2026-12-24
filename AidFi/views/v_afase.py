@@ -24,7 +24,7 @@ from AidFi.forms.f_afase import EvaluationSocialeAFASEForm, DecisionAFASEForm
 from AidFi.models.m_afase import DemandeAFASE
 from AidFi.models.m_generique import PieceJustificative
 from AidFi.services.afase_pdf import generer_pdf_afase
-from AidFi.services import afase_circuit as circuit
+from AidFi.services import afase_circuit as circuit, plafonds_aides
 from ged.services import stocker_pdf_afase
 from ged.forms import DocumentGEDForm
 from beneficiaire.models import Beneficiaire
@@ -164,6 +164,7 @@ def afase_detail(request, demande_id):
             "decision": decision,
             "alertes": (alertes(demande) + [('attention', a) for a in analyse_decision(demande)['alertes']])
                        if not decision else [],
+            "reperes": plafonds_aides.reperes(demande),
             "beneficiaire": demande.beneficiaire,
             "can_modifier": demande.est_modifiable and request.user.peut_agir_sur_objet(demande, "peut_modifier"),
             "can_decider": demande.peut_etre_decidee_par(request.user),
@@ -383,6 +384,8 @@ def afase_decision(request, demande_id):
                 buffer = generer_pdf_afase(demande)
                 stocker_pdf_afase(demande, buffer, request.user)
 
+                if decision.type_decision == "ACCORD":
+                    plafonds_aides.prevenir(request, demande)
                 messages.success(request, "Décision enregistrée.")
                 return redirect("AidFi:afase_detail", demande_id=demande.id)
     else:
@@ -408,6 +411,7 @@ def afase_decision(request, demande_id):
             "beneficiaire": demande.beneficiaire,
             "form": form,
             "aide": aide_decision.analyse(demande),
+            "reperes": plafonds_aides.reperes(demande),
             "referentiel": aide_decision.referentiel(),
         },
     )

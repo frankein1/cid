@@ -23,6 +23,8 @@
         <span class="px-3 py-1 rounded-full text-sm font-semibold {{ demande.statut_badge_classes }}">{{ demande.get_statut_display }}</span>
     </div>
 
+    {% include "AidFi/includes/_reperes_plafonds.html" %}
+
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
         <!-- COLONNE PRINCIPALE -->

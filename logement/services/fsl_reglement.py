@@ -26,7 +26,7 @@ from decimal import Decimal
 from django.utils import timezone
 from django.utils.text import slugify
 
-from core.plafonds import Regle, controler, euros, montant, reste_disponible
+from core.plafonds import Regle, euros, montant, repere
 
 from . import fsl
 
@@ -231,18 +231,7 @@ def reperes(demande, aujourd_hui=None):
 
     # Plafonds et fréquence de chaque aide
     for ligne in lignes_aides(demande, jour):
-        alertes = controler(ligne["regle"], ligne["montant"], ligne["historique"], jour)
-        details = [f"{euros(ligne['montant'])} €" if ligne["montant"] else "rien de demandé"]
-        if ligne["regle"].plafond is not None:
-            details.append(f"maximum {euros(ligne['regle'].plafond)} €")
-        dispo = reste_disponible(ligne["regle"], ligne["historique"], jour)
-        if dispo is not None:
-            details.append(f"reste {euros(dispo)} € sur {ligne['regle'].cumul_periode_mois} mois")
-        details.append(ligne["forme"])
-        # le dépassement du maximum se lit déjà dans « maximum … » : on n'ajoute que les autres raisons
-        autres = [a.split(" : ", 1)[-1] for a in alertes if "demandés pour un maximum" not in a]
-        out.append(_repere(ligne["regle"].libelle, " · ".join(details) + ("" if not autres else " — " + " ".join(autres)),
-                           bool(alertes) if ligne["montant"] else None))
+        out.append(repere(ligne["regle"], ligne["montant"], ligne["historique"], jour, ligne["forme"]))
     return out
 
 

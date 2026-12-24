@@ -17,7 +17,10 @@ Rien n'est écrit en dur dans le code : les seuils, montants indicatifs et condi
 de service en vigueur et sont saisis (ou importés) dans l'administration de CID. Tant qu'un paramètre
 est vide, l'alerte ou l'indication correspondante n'est simplement pas affichée.
 """
+from django.core.exceptions import ValidationError
 from django.db import models
+
+from core.plafonds import Regle
 
 
 class ParametresAides(models.Model):
@@ -169,3 +172,54 @@ class DestinataireUAGAF(models.Model):
 
     def __str__(self):
         return f"{self.nom} <{self.email}>"
+
+
+class PlafondAide(models.Model):
+    """Une règle « plafonds et fréquence » d'une aide financière (moteur commun core/plafonds.py).
+
+    CID compare et prévient, il ne bloque pas. Sans règle saisie, rien ne s'affiche.
+    """
+    AFASE, REGIE, SECOURS, CAP = "AFASE", "REGIE", "SECOURS_ADULTES", "CAP"
+    AIDES = [(AFASE, "AFASE"), (REGIE, "Régie d'urgence"), (SECOURS, "Secours aux adultes"),
+             (CAP, "Chèques service (CAP)")]
+
+    aide = models.CharField("Aide", max_length=20, choices=AIDES, default=AFASE)
+    motif = models.ForeignKey(
+        ReferentielMotifAFASE, on_delete=models.CASCADE, null=True, blank=True, related_name="plafonds",
+        verbose_name="Motif AFASE",
+        help_text="Pour une règle propre à un motif (cantine, colonies…). Vide : toutes les demandes de cette aide.")
+    libelle = models.CharField("Libellé", max_length=120, blank=True,
+                               help_text="Affiché dans les repères. Vide : le nom de l'aide ou du motif.")
+    plafond_montant = models.DecimalField(
+        "Maximum par demande (€)", max_digits=9, decimal_places=2, null=True, blank=True,
+        help_text="Pour une AFASE : montant mensuel × durée.")
+    montant_min = models.DecimalField("Montant minimum (€)", max_digits=9, decimal_places=2, null=True, blank=True)
+    delai_entre_mois = models.PositiveSmallIntegerField("Une aide au plus tous les … mois", null=True, blank=True)
+    cumul_max = models.DecimalField("Cumul maximum (€)", max_digits=9, decimal_places=2, null=True, blank=True)
+    cumul_periode_mois = models.PositiveSmallIntegerField("… sur … mois glissants", null=True, blank=True)
+    actif = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["aide", "motif", "pk"]
+        verbose_name = "Plafond d'une aide financière"
+        verbose_name_plural = "Plafonds et fréquence des aides financières"
+
+    def __str__(self):
+        return self.nom
+
+    @property
+    def nom(self):
+        return self.libelle or (self.motif.libelle if self.motif else self.get_aide_display())
+
+    def clean(self):
+        if self.motif_id and self.aide != self.AFASE:
+            raise ValidationError({"motif": "Le motif ne concerne que les AFASE."})
+        if (self.cumul_max is None) != (not self.cumul_periode_mois):
+            raise ValidationError({"cumul_max": "Indiquez à la fois le cumul maximum et sa période en mois."})
+        if not (self.plafond_montant is not None or self.montant_min is not None or self.delai_entre_mois
+                or self.cumul_max is not None):
+            raise ValidationError("Renseignez au moins un maximum, un minimum, un délai ou un cumul.")
+
+    def regle(self):
+        return Regle(self.nom, self.plafond_montant, self.montant_min, self.delai_entre_mois, self.cumul_max,
+                     self.cumul_periode_mois)
