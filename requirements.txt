@@ -47,5 +47,5 @@ pypdfium2==5.13.0
 # microsoft-graph-client==0.2.1
 
 # Utilitaires supplémentaires
-python-dateutil==2.8.2
+python-dateutil==4.0.0
 whitenoise==6.12.0
