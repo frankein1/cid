@@ -20,7 +20,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _commun import B, page, shot  # noqa: E402
+from _commun import B, lancer, page, shot  # noqa: E402
 
 import os  # noqa: E402
 import django  # noqa: E402
@@ -36,7 +36,7 @@ CADRE1 = User.objects.get(username="cadre_mds1").pk
 AS2 = User.objects.get(username="as2_mds1").pk
 
 with sync_playwright() as p:
-    nav = p.chromium.launch()
+    nav = lancer(p)
     c2 = page(nav, "chef_mds2")
     c2.goto(f"{B}/mds/{M2}/modifier/")
     shot(c2, "mds-organisation", "01", "select[name=mds_territoire]")

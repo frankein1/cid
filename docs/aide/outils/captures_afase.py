@@ -21,7 +21,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _commun import B, RAW, page, pdf_en_image, pdf_fictif, prep, shot, soumettre  # noqa: E402
+from _commun import B, RAW, lancer, page, pdf_en_image, pdf_fictif, prep, shot, soumettre  # noqa: E402
 
 
 def id_afase(pg):
@@ -57,7 +57,7 @@ def deposer_piece(pg, afase, type_piece, libelle_type_doc, titre):
 
 
 with sync_playwright() as p:
-    nav = p.chromium.launch()
+    nav = lancer(p)
 
     # ===================== TRAVAILLEUR SOCIAL : demander une AFASE (famille AUBERT)
     pg = page(nav, "as1_mds1")

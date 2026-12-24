@@ -23,11 +23,11 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _commun import B, page, shot  # noqa: E402
+from _commun import B, lancer, page, shot  # noqa: E402
 
 AN = date.today().year
 with sync_playwright() as p:
-    nav = p.chromium.launch()
+    nav = lancer(p)
     ca = page(nav, "chef_mds1")
     ca.goto(f"{B}/beneficiaire/statistiques/accompagnement/?annee={AN}")
     shot(ca, "statistiques-accompagnement", "01", "#stats-activite", top=True)

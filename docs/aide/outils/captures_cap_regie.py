@@ -21,7 +21,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _commun import B, RAW, page, pdf_en_image, pdf_fictif, prep, shot, soumettre  # noqa: E402
+from _commun import B, RAW, lancer, page, pdf_en_image, pdf_fictif, prep, shot, soumettre  # noqa: E402
 
 
 def aides_de(pg, code):
@@ -31,14 +31,14 @@ def aides_de(pg, code):
 
 
 with sync_playwright() as p:
-    nav = p.chromium.launch()
+    nav = lancer(p)
 
     # ===================== CAP : demande (TS, Sarah AMRANI)
     ts = page(nav, "as1_mds1")
     aides_de(ts, "FAM5-SAR")
     shot(ts, "cap-demander", "01", "a[href$='/cap/nouvelle/']")
     ts.click("a[href$='/cap/nouvelle/']"); ts.wait_for_load_state()
-    ts.fill("input[name=montant]", "40")
+    ts.fill("input[name=montant]", "30")
     ts.fill("textarea[name=motivation]", "Plus de denrées en fin de mois, deux enfants en bas âge (fictif).")
     shot(ts, "cap-demander", "02", "input[name=montant]")
     soumettre(ts, "form:has(textarea[name=motivation])")
@@ -51,7 +51,7 @@ with sync_playwright() as p:
     shot(ca, "cap-decider", "01", f"a[href$='/cap/{cap}/']", top=True)
     ca.goto(f"{B}/AidFi/cap/{cap}/")
     ca.check("input[name=decision][value=ACCORD]") if ca.locator("input[name=decision][value=ACCORD]").count() else None
-    ca.fill("input[name=montant_accorde]", "40")
+    ca.fill("input[name=montant_accorde]", "30")
     shot(ca, "cap-decider", "02", "input[name=montant_accorde]")
     soumettre(ca, "form:has(input[name=montant_accorde])")
     ca.click("button:has-text('Utiliser cette proposition')")
@@ -76,8 +76,8 @@ with sync_playwright() as p:
     rg.fill("input[name=reference]", "BORD-FICTIF-2")
     shot(rg, "cap-coffre", "02", "input[name=date_validite]")
     soumettre(rg, "form:has(input[name=date_validite])")
-    rg.check("input[name=valeur][value='20']")
-    for n in ("FICTIF-20-0001", "FICTIF-20-0002"):
+    rg.check("input[name=valeur][value='10']")
+    for n in ("FICTIF-10-0001", "FICTIF-10-0002"):
         rg.fill("input[name=numero]", n); rg.press("input[name=numero]", "Enter"); rg.wait_for_load_state()
     shot(rg, "cap-coffre", "03", "input[name=numero]")
     rg.on("dialog", lambda d: d.accept())

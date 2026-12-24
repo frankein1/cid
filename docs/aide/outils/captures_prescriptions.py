@@ -24,7 +24,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _commun import B, page, shot, soumettre  # noqa: E402
+from _commun import B, jour, lancer, page, shot, soumettre  # noqa: E402
 
 
 def prescription_de(pg, code):
@@ -34,7 +34,7 @@ def prescription_de(pg, code):
 
 
 with sync_playwright() as p:
-    nav = p.chromium.launch()
+    nav = lancer(p)
     ts = page(nav, "as1_mds1")
 
     # ===================== Rédiger et adresser une prescription
@@ -73,10 +73,10 @@ with sync_playwright() as p:
     soumettre(ad, "#panneau-pole")
     nadia = prescription_de(ts, "FAM7-NAD")
     ad.goto(f"{B}/insertion/prescriptions/{nadia}/")
-    ad.fill("input[name=premier_rdv_le]", "2026-11-03")
+    ad.fill("input[name=premier_rdv_le]", jour(-1))
     ad.select_option("select[name=premier_rdv_issue]", "PRESENT")
     ad.check("input[name=issue][value=INTEGREE]")
-    ad.fill("input[name=date_entree]", "2026-11-04")
+    ad.fill("input[name=date_entree]", jour())
     shot(ad, "prescription-pole", "04", "#panneau-retour")
     soumettre(ad, "#panneau-retour")
     shot(ad, "prescription-pole", "05", "#bloc-retour", top=True)
@@ -87,7 +87,7 @@ with sync_playwright() as p:
     thomas = prescription_de(ts, "FAM11-THO")
     ts.goto(f"{B}/insertion/prescriptions/{thomas}/")
     ts.check("input[name=issue][value=TERMINEE]")
-    ts.fill("input[name=date_sortie]", "2026-11-04")
+    ts.fill("input[name=date_sortie]", jour())
     ts.fill("input[name=motif_sortie]", "Atelier mené à son terme (fictif)")
     shot(ts, "prescription-suivi", "02", "#panneau-retour")
     soumettre(ts, "#panneau-retour")

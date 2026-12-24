@@ -23,10 +23,10 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _commun import B, page, shot, soumettre  # noqa: E402
+from _commun import B, lancer, page, shot, soumettre  # noqa: E402
 
 with sync_playwright() as p:
-    nav = p.chromium.launch()
+    nav = lancer(p)
     ca = page(nav, "chef_mds1")
     ca.goto(f"{B}/beneficiaire/rgpd/archivage/")
     shot(ca, "archivage-rgpd", "01", "#form-archiver")

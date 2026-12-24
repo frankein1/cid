@@ -23,7 +23,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _commun import B, OUT, page, shot  # noqa: E402
+from _commun import B, OUT, lancer, page, shot  # noqa: E402
 
 
 def dossier(pg, numero):
@@ -46,7 +46,7 @@ def photo_pdf(pg, url, fiche, n, page_pdf=1, haut=0.0, bas=1.0):
 
 
 with sync_playwright() as p:
-    nav = p.chromium.launch()
+    nav = lancer(p)
     ts = page(nav, "as1_mds1")
     dossier(ts, "DEMO-EXP-001")
     shot(ts, "expulsions-dsf", "01", "#expulsion-convocations")

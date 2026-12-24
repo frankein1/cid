@@ -21,10 +21,10 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _commun import B, page, pdf_en_image, shot  # noqa: E402
+from _commun import B, lancer, page, pdf_en_image, shot  # noqa: E402
 
 with sync_playwright() as p:
-    nav = p.chromium.launch()
+    nav = lancer(p)
     pg = page(nav, "as1_mds1")
     # --- Ateliers collectifs
     pg.goto(f"{B}/planning/ateliers/")

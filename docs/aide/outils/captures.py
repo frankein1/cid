@@ -16,69 +16,35 @@ avec runserver sur 127.0.0.1:8055 et les comptes de démonstration (docs/DONNEES
 TW : dossier d'une compilation Tailwind locale (out.css et Font Awesome), car les captures se font hors ligne.
 """
 import os
-from playwright.sync_api import sync_playwright
-from PIL import Image
-B='http://127.0.0.1:8055'; RAW='/tmp/captures_aide'; OUT=str(__import__('pathlib').Path(__file__).resolve().parent.parent / 'img')
-TW=os.environ.get('TW', '/tmp/tw'); FA=f'{TW}/node_modules/@fortawesome/fontawesome-free'
-css=open(f'{TW}/out.css').read()
-STYLE=".cid-hl{outline:4px solid #dc2626 !important;outline-offset:4px;border-radius:8px}"
-HL="""(sel)=>{document.querySelectorAll('.cid-hl').forEach(e=>e.classList.remove('cid-hl'));
- if(!sel) return true; const e=document.querySelector(sel); if(!e) return false; e.classList.add('cid-hl'); e.scrollIntoView({block:'center'}); return true;}"""
-os.makedirs(RAW, exist_ok=True)
+import sys
+from pathlib import Path
 
-class Cam:
-    def __init__(s, p):
-        s.b=p.chromium.launch()
-    def page(s, user):
-        ctx=s.b.new_context(viewport={'width':1280,'height':760}, locale='fr-FR', timezone_id='Europe/Paris')
-        pg=ctx.new_page()
-        def route(r):
-            u=r.request.url
-            if 'webfonts' in u: return r.fulfill(path=f"{FA}/webfonts/{u.split('/')[-1].split('?')[0]}")
-            if '127.0.0.1' in u: return r.continue_()
-            return r.abort()
-        pg.route('**/*', route)
-        pg.goto(B+'/login/'); pg.fill('input[name=username]',user); pg.fill('input[name=password]','demo123&')
-        pg.click('form:has(input[name=username]) button[type=submit], form:has(input[name=username]) input[type=submit]')
-        return pg
-def prep(pg):
-    pg.add_style_tag(content=css); pg.add_style_tag(path=f'{FA}/css/all.min.css'); pg.add_style_tag(content=STYLE); pg.wait_for_timeout(250)
-def shot(pg, fiche, n, sel=None, top=False, element=None):
-    prep(pg)
-    assert pg.evaluate(HL, sel), (fiche, n, sel)
-    if top: pg.evaluate('window.scrollTo(0,0)')
-    pg.wait_for_timeout(150)
-    os.makedirs(f'{OUT}/{fiche}', exist_ok=True)
-    raw=f'{RAW}/{fiche}_{n}.png'
-    if element: pg.locator(element).first.screenshot(path=raw)
-    else: pg.screenshot(path=raw)
-    Image.open(raw).convert('RGB').save(f'{OUT}/{fiche}/{n}.jpg', quality=82, optimize=True)
-    print('ok', fiche, n)
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _commun import B, OUT, RAW, lancer, page, prep, shot  # noqa: E402
+
+
 def soumettre(pg, form_sel):
     pg.click(f'{form_sel} button[type=submit]'); pg.wait_for_load_state()
 
+
 with sync_playwright() as p:
-    cam=Cam(p)
+    nav=lancer(p)
     # ---------------- se connecter (page publique)
-    pg=cam.b.new_page(viewport={'width':1280,'height':760}, locale='fr-FR')
-    pg.route('**/*', lambda r: r.continue_() if '127.0.0.1' in r.request.url else r.abort())
+    pg=page(nav)
     pg.goto(B+'/login/'); prep(pg); pg.fill('input[name=username]','as1_mds1'); shot(pg,'connexion','01','input[name=username]')
     pg.goto(B+'/mot-de-passe-oublie/'); pg.fill('input[name=identifiant]','as1_mds1'); shot(pg,'connexion','02','input[name=identifiant]')
     pg.click('form button[type=submit]'); pg.wait_for_load_state(); shot(pg,'connexion','03')
     # mot de passe provisoire : changement obligatoire (compte as2_mds1 réinitialisé avant la capture)
-    pv=cam.b.new_page(viewport={'width':1280,'height':760}, locale='fr-FR')
-    pv.route('**/*', lambda r: r.continue_() if '127.0.0.1' in r.request.url else r.abort())
+    pv=page(nav)
     pv.goto(B+'/login/'); pv.fill('input[name=username]','as2_mds1'); pv.fill('input[name=password]', os.environ.get('MDP_PROVISOIRE','')); pv.click('form:has(input[name=username]) button[type=submit]')
     pv.wait_for_load_state(); shot(pv,'connexion','04','input[name=old_password]')
-    # ---------------- chercher
-    pg=cam.page('as1_mds1')
-    prep(pg); shot(pg,'chercher','01','#menu-beneficiaires')
-    pg.goto(B+'/beneficiaire/'); pg.fill('input[name=nom]','GARNIER'); shot(pg,'chercher','02','input[name=nom]')
-    pg.press('input[name=nom]','Enter'); pg.wait_for_load_state(); shot(pg,'chercher','03','tr.cursor-pointer')
-    pg.goto(B+'/beneficiaire/FAM9-CEL/'); shot(pg,'chercher','04', None, top=True)
+    # (la fiche « Chercher un bénéficiaire » n'a plus d'image : tout passe par l'annuaire)
+    pg=page(nav, 'as1_mds1')
     # ---------------- créer
-    pg.goto(B+'/beneficiaire/'); pg.fill('input[name=nom]','FONTAINE'); pg.press('input[name=nom]','Enter'); pg.wait_for_load_state()
-    shot(pg,'creer','01','a[href$="/beneficiaire/annuaire/"].bg-green-600')
+    shot(pg,'creer','01','#menu-beneficiaires')
     # la création passe par l'annuaire : recherche sans résultat, puis « Créer cet usager » (formulaire prérempli)
     pg.goto(B+'/beneficiaire/annuaire/?nom=FONTAINE&prenom=In%C3%A8s&date_naissance=1991-03-14')
     pg.click('a:has-text("Créer cet usager")'); pg.wait_for_load_state()
@@ -118,7 +84,7 @@ with sync_playwright() as p:
     shot(pg,'sortie','05', f'a[href$="/beneficiaire/{code}/reactiver/"]')
     pg.goto(f'{B}/beneficiaire/{code}/reactiver/'); shot(pg,'sortie','06','form button[type=submit].bg-green-600')
     # ---------------- transférer (agent de la MDS TEST 02)
-    pg=cam.page('as1_mds2')
+    pg=page(nav, 'as1_mds2')
     pg.goto(B+'/beneficiaire/FAM6-KEV/'); shot(pg,'transferer','01','a[href$="/beneficiaire/FAM6-KEV/transferer/"]')
     pg.goto(B+'/beneficiaire/FAM6-KEV/transferer/'); shot(pg,'transferer','02','select[name=mds_destination]')
     shot(pg,'transferer','03','form button[type=submit].bg-amber-600')

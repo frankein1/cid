@@ -25,10 +25,10 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _commun import B, page, pdf_en_image, shot, soumettre  # noqa: E402
+from _commun import B, lancer, page, pdf_en_image, shot, soumettre  # noqa: E402
 
 AUJOURDHUI = datetime.now().strftime("%Y-%m-%d")
-DANS_7_JOURS = (datetime.now() + timedelta(days=7)).replace(hour=10, minute=0).strftime("%Y-%m-%dT%H:%M")
+DANS_7_JOURS = (datetime.now() + timedelta(days=7)).replace(hour=10, minute=0).strftime("%d/%m/%Y %H:%M")
 
 
 def numero_ip(pg):
@@ -42,7 +42,7 @@ def ouvrir_ip(pg, famille):
 
 
 with sync_playwright() as p:
-    nav = p.chromium.launch()
+    nav = lancer(p)
 
     # ===================== CRIP : enregistrer et transmettre (famille CHERIF)
     cr = page(nav, "crip_c1")
@@ -74,7 +74,7 @@ with sync_playwright() as p:
     ca.goto(f"{B}/protection-enfance/ip/{ip}/")
     ca.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
     ca.click("button[data-type=REUNION_IP]")
-    ca.fill("form[action$='/demarche/'] input[name=date]", datetime.now().strftime("%Y-%m-%dT09:30"))
+    ca.fill("form[action$='/demarche/'] input[name=date]", datetime.now().strftime("%d/%m/%Y 09:30"))
     ca.select_option("form[action$='/demarche/'] select[name=resultat]", "REALISE")
     ca.fill("form[action$='/demarche/'] textarea[name=compte_rendu]", "Présentation de l'IP en réunion ; binôme proposé (fictif).")
     shot(ca, "ip-binome", "01", "button[data-type=REUNION_IP]")

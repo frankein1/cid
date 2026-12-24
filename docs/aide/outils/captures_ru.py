@@ -21,7 +21,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _commun import B, page, shot, pdf_en_image  # noqa: E402
+from _commun import B, lancer, page, pdf_en_image, shot  # noqa: E402
 
 
 def ouvrir(pg, nom):
@@ -33,7 +33,7 @@ def ouvrir(pg, nom):
 
 
 with sync_playwright() as p:
-    nav = p.chromium.launch()
+    nav = lancer(p)
     sas = page(nav, "ru_sas")
     ts = page(nav, "as1_mds1")
     cadre = page(nav, "chef_mds1")
@@ -50,7 +50,7 @@ with sync_playwright() as p:
     adresse = ouvrir(ts, "DURAND")
     shot(ts, "ru-evaluer", "01", top=True)
     shot(ts, "ru-evaluer", "02", "text=2. Évaluation MDS")
-    shot(ts, "ru-evaluer", "03", "text=Courriers PDF de rendez-vous")
+    shot(ts, "ru-evaluer", "03", "h3:has-text('Courriers PDF de rendez-vous')")
     pdf_en_image(ts.context.request.get(B + adresse + "courrier-rdv/1.pdf").body(), "ru-evaluer", "04")
 
     # Valider

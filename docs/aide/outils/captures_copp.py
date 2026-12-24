@@ -21,10 +21,10 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _commun import B, page, shot  # noqa: E402
+from _commun import B, fermer_rappel, lancer, page, shot  # noqa: E402
 
 with sync_playwright() as p:
-    nav = p.chromium.launch()
+    nav = lancer(p)
     ts = page(nav, "as1_mds1")
     ts.goto(B + "/beneficiaire/FAM2-SOP/")
     shot(ts, "copp", "01", "#copp-nouvelle button")
@@ -38,6 +38,7 @@ with sync_playwright() as p:
     shot(ts, "copp", "03", "#motifs")
     shot(ts, "copp", "04", "#pieces")
     ts.goto(f"{B}/logement/copp/{pk}/")
+    fermer_rappel(ts)
     shot(ts, "copp", "05", "#copp-actions")
     ts.goto(f"{B}/logement/envoi/copp/{pk}/")
     shot(ts, "copp", "06", "input[name=objet]", top=True)

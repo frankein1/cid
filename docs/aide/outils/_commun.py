@@ -16,6 +16,7 @@ Prérequis : base de démonstration (init_demo), runserver sur 127.0.0.1:8055, e
 Tailwind locale (out.css) avec node_modules/@fortawesome/fontawesome-free (et fullcalendar@5.11.3, sweetalert2@11).
 """
 import os
+from datetime import date, timedelta
 from pathlib import Path
 
 from PIL import Image
@@ -40,6 +41,8 @@ def _route(r):
         return r.fulfill(path=str(FA / "webfonts" / u.split("/")[-1].split("?")[0]))
     if "127.0.0.1" in u or "localhost" in u:
         return r.continue_()
+    if "geo.api.gouv.fr/communes" in u:  # code INSEE de la commune de naissance : réponse fictive (Ville Centre)
+        return r.fulfill(json=[{"nom": "Ville Centre", "code": "13814"}], headers={"Access-Control-Allow-Origin": "*"})
     if "cdn.jsdelivr.net/npm/" in u:  # calendrier, fenêtres : copies locales (npm i fullcalendar@5.11.3 sweetalert2@11)
         paquet, _, chemin = u.split("/npm/", 1)[1].split("?")[0].partition("/")
         paquet = paquet.rsplit("@", 1)[0]
@@ -47,6 +50,13 @@ def _route(r):
         if fichier.exists():
             return r.fulfill(path=str(fichier))
     return r.abort()
+
+
+def lancer(p):
+    """Chromium de Playwright, ou le Chrome du système si CHROME donne son chemin (ex. /usr/bin/google-chrome)."""
+    # en français : sinon les champs de date affichent « mm/dd/yyyy » et les fichiers « Choose File »
+    return p.chromium.launch(executable_path=os.environ.get("CHROME") or None, args=["--lang=fr-FR"],
+                             env={**os.environ, "LANGUAGE": "fr_FR"})
 
 
 def page(navigateur, user=None, largeur=1280):
@@ -96,6 +106,19 @@ def shot(pg, fiche, n, sel=None, top=False, element=None):
         pg.screenshot(path=str(brut))
     Image.open(brut).convert("RGB").save(OUT / fiche / f"{n}.jpg", quality=82, optimize=True)
     print("ok", fiche, n)
+
+
+def jour(n=0):
+    """Date d'aujourd'hui + n jours, pour un champ de date (les dossiers de démonstration partent d'aujourd'hui)."""
+    return (date.today() + timedelta(days=n)).isoformat()
+
+
+def fermer_rappel(pg):
+    """Ferme le rappel affiché à l'ouverture d'un dossier (pièces, fiche méthodologique), qui cacherait l'écran."""
+    if pg.locator("[role=dialog] button").count():
+        pg.locator("[role=dialog] button").last.click()
+        pg.wait_for_selector("[role=dialog]", state="detached")
+        pg.wait_for_load_state()
 
 
 def soumettre(pg, form_sel):

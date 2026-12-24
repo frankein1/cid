@@ -243,7 +243,7 @@ page('beneficiaire-creer', qui="Tous les agents de la MDS", ou="Menu « Bénéfi
            "Cochez <span class=\"clic\">Je confirme que l'usager n'existe pas dans l'annuaire</span>, puis cliquez sur <span class=\"clic\">Créer l'usager</span>."], []),
          ("Vérifier la fiche créée", [fig('creer', '04', "La fiche, juste après sa création.")],
           ["Un message vert confirme la création.",
-           "CID a attribué un <b>code interne</b>, affiché sous le nom (ici <code>BEN-NAO714</code>).",
+           "CID a attribué un <b>code interne</b>, affiché sous le nom (par exemple <code>BEN-NAO714</code>).",
            "Les boutons du haut servent ensuite au quotidien : <b>Ajouter un lien</b>, <b>Modifier</b>, <b>Document</b>, <b>Message</b>, <b>Prendre rendez-vous</b>, puis <b>Aides financières</b> et <b>CER</b>."], []),
      ],
      savoir=["Les numéros (NIR, CAF, France Travail…) se complètent ensuite avec <a href=\"beneficiaire-modifier.html\">Modifier</a>.",

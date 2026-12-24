@@ -20,7 +20,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _commun import B, page, shot  # noqa: E402
+from _commun import B, lancer, page, shot  # noqa: E402
 
 
 def dossier(pg, numero):
@@ -29,7 +29,7 @@ def dossier(pg, numero):
 
 
 with sync_playwright() as p:
-    nav = p.chromium.launch()
+    nav = lancer(p)
     sl = page(nav, "agent_sl1")
     sl.goto(B + "/logement/expulsions/commissions/")
     shot(sl, "expulsions-commissions", "01", "#commissions-liste", top=True)

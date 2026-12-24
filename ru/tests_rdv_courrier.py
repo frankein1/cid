@@ -12,14 +12,17 @@
 # ru/tests_rdv_courrier.py
 """Relation usager : le rendez-vous est posé dans l'agenda (salle, mémo, heures). Données fictives."""
 from datetime import date, time
+from io import BytesIO
 from types import SimpleNamespace
 from unittest import mock
 
 from django.test import TestCase
+from pypdf import PdfReader
 
 from core.models import User
 from mds.models import MDS, MDSReception
 from planning.models import CreneauRdv
+from ru.pdf import rendre_courrier_rdv
 from ru.rendez_vous import poser_rdv_ru
 
 JOUR = date(2026, 12, 3)
@@ -65,3 +68,13 @@ class RendezVousRUTests(TestCase):
                                   salle=self.salle, agent=self.agent, nature='HORS_PERMANENCE', statut='RESERVE')
         with self.assertRaises(ValueError):
             poser_rdv_ru(self.demande(), 1, self.agent, salle=self.salle)
+
+    def test_courrier_pdf_du_rendez_vous(self):
+        d = self.demande()
+        d.prenom_usager, d.nom_usager, d.adresse_usager = "Lina", "ESSAI", "1 rue de l'Exemple"
+        poser_rdv_ru(d, 1, self.agent, salle=self.salle)
+        sortie = BytesIO()
+        rendre_courrier_rdv(d, 1, sortie)
+        texte = PdfReader(sortie).pages[0].extract_text()
+        self.assertIn("Bourg-Littoral, le ", texte)
+        self.assertIn("03/12/2026 à 10:00", texte)

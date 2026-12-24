@@ -21,7 +21,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _commun import B, RAW, page, prep, shot, soumettre  # noqa: E402
+from _commun import B, RAW, lancer, page, prep, shot, soumettre  # noqa: E402
 
 CSV_FICTIF = (
     "code;libelle;type;niveau;mds;poles;territoire;porteur;public_vise;duree;comite_suivi;rythme_comite;actif\n"
@@ -33,7 +33,7 @@ CSV_FICTIF = (
 )
 
 with sync_playwright() as p:
-    nav = p.chromium.launch()
+    nav = lancer(p)
 
     # ===================== Consulter (agent social)
     ts = page(nav, "as1_mds1")
@@ -56,6 +56,7 @@ with sync_playwright() as p:
     ca.fill("input[name=porteur]", "Centre social du quartier (fictif)")
     ca.fill("input[name=duree]", "Selon les besoins")
     ca.fill("textarea[name=public_vise]", "Parents bénéficiaires du RSA en démarche d'insertion (fictif)")
+    ca.select_option("select[name=mds]", index=1)
     shot(ca, "insertion-action-locale", "02", "select[name=mds]", top=True)
     soumettre(ca, "form:has(input[name=libelle])")
     shot(ca, "insertion-action-locale", "03", None, top=True)

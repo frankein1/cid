@@ -23,7 +23,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _commun import B, RAW, page, pdf_fictif, shot, soumettre  # noqa: E402
+from _commun import B, RAW, lancer, page, pdf_fictif, shot, soumettre  # noqa: E402
 
 
 def option_contenant(pg, select, texte):
@@ -32,7 +32,7 @@ def option_contenant(pg, select, texte):
 
 
 with sync_playwright() as p:
-    nav = p.chromium.launch()
+    nav = lancer(p)
     ts = page(nav, "as1_mds1")
     ts.goto(f"{B}/beneficiaire/FAM5-SAR/")
     id_sarah = re.search(r"/messagerie/nouveau/(\d+)/",
@@ -61,7 +61,7 @@ with sync_playwright() as p:
     ts.goto(f"{B}/messagerie/nouveau/{id_sarah}/")
     ts.select_option("select[name=destinataire]", option_contenant(ts, "select[name=destinataire]", "(chef_mds1)"))
     ts.fill("input[name=objet]", "Justificatif de domicile reçu")
-    ts.select_option("select[name=motif]", "validation_document")
+    ts.check("input[name=motifs_contact] >> nth=2")
     ts.fill("textarea[name=contenu]", "Bonjour, Mme AMRANI a apporté son justificatif de domicile, joint à ce message (fictif).")
     shot(ts, "messagerie", "02", "select[name=destinataire]", top=True)
     ts.locator("input[name=documents_ged]").first.check()

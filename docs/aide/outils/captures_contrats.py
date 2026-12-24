@@ -23,7 +23,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _commun import B, page, pdf_en_image, shot, soumettre  # noqa: E402
+from _commun import B, jour, lancer, page, pdf_en_image, shot, soumettre  # noqa: E402
 
 
 def contrat_de(pg, code):
@@ -33,7 +33,7 @@ def contrat_de(pg, code):
 
 
 with sync_playwright() as p:
-    nav = p.chromium.launch()
+    nav = lancer(p)
     ts = page(nav, "as1_mds1")
 
     # ===================== Rédiger et transmettre un contrat (référente)
@@ -53,9 +53,9 @@ with sync_playwright() as p:
     ts.fill("textarea[name=etapes]", "1. Atelier mobilité.\n2. Accompagnement vers l'emploi.")
     shot(ts, "contrat-rediger", "04", "textarea[name=objectifs]")
     ts.select_option("select[name='lignes-0-action']", label="Plateforme mobilité (fictif) (DEMO-MOBIL)")
-    ts.fill("input[name='lignes-0-date_entree']", "2026-11-10")
+    ts.fill("input[name='lignes-0-date_entree']", jour(6))
     shot(ts, "contrat-rediger", "05", "#rubrique-actions")
-    ts.fill("input[name=date_signature]", "2026-11-04")
+    ts.fill("input[name=date_signature]", jour())
     ts.check("input[name=engagement_renouvellement]")
     ts.check("input[name=accord_allocataire]")
     shot(ts, "contrat-rediger", "06", "#enregistrer-transmettre")
@@ -75,7 +75,7 @@ with sync_playwright() as p:
     ca = page(nav, "cadre_pi1")
     ca.goto(f"{B}/insertion/contrats/{yasmine}/")
     ca.check("input[name=decision][value=VALIDE]")
-    ca.fill("input[name=date_debut]", "2026-11-10")
+    ca.fill("input[name=date_debut]", jour(6))
     ca.fill("input[name=duree_mois]", "6")
     ca.fill("textarea[name=commentaire]", "Projet cohérent (fictif).")
     shot(ca, "contrat-pole", "04", "#panneau-cadre")
