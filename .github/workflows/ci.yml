@@ -54,7 +54,7 @@ jobs:
       - name: Dépendances système (PostgreSQL, PDF, Pillow)
         run: |
           sudo apt-get update
-          sudo apt-get install -y libpq-dev libjpeg-dev zlib1g-dev
+          sudo apt-get install -y libpq-dev libjpeg-dev zlib1g-dev poppler-utils
 
       - name: Installer les dépendances Python
         run: |
