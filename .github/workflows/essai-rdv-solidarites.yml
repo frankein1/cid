@@ -45,10 +45,10 @@ jobs:
       ALLOWED_WEBHOOK_HOSTS: localhost
     steps:
       - name: CID
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: RDV-Solidarités (version figée)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: ${{ env.MRS_DEPOT }}
           ref: ${{ env.MRS_VERSION }}
