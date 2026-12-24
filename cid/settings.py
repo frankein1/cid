@@ -89,7 +89,7 @@ if 'RENDER' in os.environ:
         'default': dj_database_url.config(
             default=get_env('DATABASE_URL'),
             conn_max_age=600,
-            ssl_require=False
+            ssl_require=True
         )
     }
     print(f"✅ Base de données Render configurée: {DATABASES['default']['ENGINE']}")

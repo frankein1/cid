@@ -37,10 +37,10 @@ from django.core.management import call_command
 call_command('install', '--no-input')
 
 # ============================================================
-# 🆕 Optionnel : Données de test (à COMMENTER après 1er déploiement)
+# 🆕 Optionnel : Données de test (à COMMENTER après le premier déploiement en production)
 # ============================================================
 print("📦 [Render] Création des données de test (init2)...")
-call_command('init2')   # ← À COMMENTER ou SUPPRIMER après le premier déploiement
+call_command('init2')   # ← À COMMENTER ou SUPPRIMER après le premier déploiement en production
 
 # Jeu de données fictives complet (docs/DONNEES_FICTIVES.md) : créé une seule fois, ne bloque jamais le démarrage
 print("📦 [Render] Jeu de données fictives (init_demo)...")
@@ -55,11 +55,10 @@ except Exception as e:
 # on se contente de les appliquer, on n'en crée jamais sur le serveur.
 # ============================================================
 print("📦 Étape 1: Application des migrations...")
-try:
-    call_command('migrate', '--noinput', verbosity=1)
-    print("✅ Migrations OK")
-except Exception as e:
-    print(f"⚠️  Erreur migrations (on continue): {e}")
+# Une migration qui échoue doit arrêter le déploiement : démarrer sur un schéma
+# de base incohérent donne des erreurs 500 plus difficiles à diagnostiquer.
+call_command('migrate', '--noinput', verbosity=1)
+print("✅ Migrations OK")
 
 # Fichiers statiques (logo, scripts) collectés pour WhiteNoise
 print("📦 Collecte des fichiers statiques...")
