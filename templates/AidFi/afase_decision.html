@@ -111,18 +111,18 @@
             <p class="text-xs text-gray-500 mt-1">{{ form.precision_notification.help_text }}</p>
         </div>
 
-        <!-- Motivation (toujours visible) -->
+        <!-- Motif : obligatoire (refus, ajournement) ; pour un accord, une case ouvre un commentaire facultatif -->
         <div class="mb-4">
-            <label class="block font-bold mb-2 text-gray-700">
-                📝 {{ form.motivation.label }} :
+            <label id="commentaire-case" class="inline-flex items-center gap-2 mb-2 text-gray-700" style="display: none;">
+                {{ form.ajouter_commentaire }} {{ form.ajouter_commentaire.label }}
             </label>
-            {{ form.motivation }}
-            <p class="text-sm text-gray-500 mt-1">
-                <span class="text-red-600">⚠️ Obligatoire uniquement en cas de refus.</span>
-            </p>
-            {% if form.motivation.errors %}
-                <p class="text-red-500 text-sm mt-1">{{ form.motivation.errors }}</p>
-            {% endif %}
+            <div id="motivation-container">
+                <label class="block font-bold mb-2 text-gray-700" for="{{ form.motivation.id_for_label }}" id="motivation-label">📝 {{ form.motivation.label }} :</label>
+                {{ form.motivation }}
+                {% if form.motivation.errors %}
+                    <p class="text-red-500 text-sm mt-1">{{ form.motivation.errors }}</p>
+                {% endif %}
+            </div>
         </div>
 
         <!-- Validation : un seul bouton, dont le libellé suit le type de décision coché
@@ -179,8 +179,21 @@
         boutonDecision.classList.add(choix[1]);
     }
 
+    const caseCommentaire = document.querySelector('[name="ajouter_commentaire"]');
+    const motivation = document.querySelector('[name="motivation"]');
+    function afficherMotivation() {
+        const accord = typeAccord.checked;
+        document.getElementById('commentaire-case').style.display = accord ? '' : 'none';
+        document.getElementById('motivation-container').style.display = accord && !caseCommentaire.checked ? 'none' : '';
+        document.getElementById('motivation-label').textContent = accord ? '📝 Commentaire (facultatif) :'
+            : typeAjo.checked ? '📝 Ce qu\'il faut compléter (obligatoire) :' : '📝 Motif (obligatoire) :';
+        motivation.required = !accord;
+    }
+    caseCommentaire.addEventListener('change', afficherMotivation);
+
     function updateVisibility() {
         libelleBouton();
+        afficherMotivation();
         if (typeAccord.checked) {
             motifLabel.innerHTML = '🎯 Motif d\'accord :';
             filtrerMotifs('Accord');

@@ -141,6 +141,7 @@ with sync_playwright() as p:
     pc.check("input[name=type_decision][value=ACCORD]"); pc.wait_for_timeout(200)
     choisir_code(pc, "Accord", "1")
     pc.fill("input[name=precision_notification]", "")
+    pc.check("input[name=ajouter_commentaire]")
     pc.fill("textarea[name=motivation]", "Difficulté ponctuelle avérée ; plan d'action engagé (fictif).")
     shot(pc, "afase-decider", "07", "#bouton-decision")
     pc.click("#bouton-decision"); pc.wait_for_load_state()
