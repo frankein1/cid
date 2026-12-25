@@ -84,14 +84,15 @@ class PlateformeRelationUsagerTests(TestCase):
         self.assertIn("canal", DemandeRUForm(self.donnees("PLATEFORME:999"), user=self.admin).errors)
 
     def test_reprise_des_anciennes_demandes(self):
-        reprendre = import_module("ru.migrations.0006_reprise_plateforme").reprendre
-        reprendre(apps, None)
+        migration = import_module("ru.migrations.0006_reprise_plateforme")
+        migration.reprendre(apps, None)
         self.assertFalse(ServiceLocal.objects.exists())         # nouvelle installation : aucun nom local créé
-        d = D.objects.create(canal="PLATEFORME_13", circuit="SAS", nom_usager="BOYER", objet="x", resume_demande="x")
-        reprendre(apps, None)
+        d = D.objects.create(canal=migration.ANCIEN_CODE, circuit="SAS", nom_usager="BOYER", objet="x",
+                             resume_demande="x")
+        migration.reprendre(apps, None)
         d.refresh_from_db()
         self.assertEqual(d.canal, "PLATEFORME")
-        self.assertEqual(d.get_canal_display(), ServiceLocal.objects.get().nom)
+        self.assertEqual(d.get_canal_display(), migration.ANCIEN_NOM)
 
 
 class AccueilMereEnfantTests(TestCase):
