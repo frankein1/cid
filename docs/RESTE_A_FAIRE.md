@@ -29,7 +29,7 @@
 
 ## 3. Adapter CID à d'autres Départements
 
-Déjà fait : vocabulaire réglable, identité du Département, règlement FSL paramétrable, moteur commun « plafonds et fréquence » (`core/plafonds.py`) appliqué au FSL et aux aides financières (`AIDES_PLAFONDS.md`), titre du décideur.
+Déjà fait : vocabulaire réglable, identité du Département, règlement FSL paramétrable, moteur commun « plafonds et fréquence » (`core/plafonds.py`) appliqué au FSL et aux aides financières (`AIDES_PLAFONDS.md`), titre du décideur, noms des services et prestataires locaux (plateforme d'écoute, accueils mère-enfants).
 
 - [ ] **Catalogue d'aides financières réglable** (nom, public, forme), à partir du modèle `TypeAide`. Les plafonds et la fréquence sont déjà réglables. Aujourd'hui, chaque aide est un cas particulier.
 - [ ] **Étapes du circuit après décision** activables en administration.

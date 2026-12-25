@@ -41,6 +41,9 @@ Module de l'application `logement` : `models/m_hebergement.py`, `services/heberg
 
 - **Structures d'hébergement d'urgence** : nom, ville, public, durée d'accueil et durée d'un renouvellement (jours).
 - **Destinataires des fiches** : adresse générique du service qui reçoit les fiches.
+- **Services et prestataires locaux**, usage « Accueil mère-enfants » : nom des MECS ou foyers du territoire, repris
+  dans la fiche, son PDF et le rappel. Sans service saisi, CID écrit « MECS, foyer ». Dans un rappel personnalisé,
+  `{mere_enfant}` est remplacé par ces noms.
 
 ## Fiches papier d'origine
 

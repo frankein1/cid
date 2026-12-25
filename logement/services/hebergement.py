@@ -31,6 +31,7 @@ from dateutil.relativedelta import relativedelta
 from django.db.models import Count
 from django.utils import timezone
 
+from core.models import ServiceLocal
 from logement.models import (DemarcheHebergement as M, DestinataireHebergement, DossierHebergement as D,
                              FicheHebergement as F)
 
@@ -64,7 +65,7 @@ SECTIONS = {
             _c('oqtf', "Situation OQTF", R, ["non", "oui", "ne sait pas"]),
             _c('droits', "Droits ouverts ou en cours d'ouverture", R,
                ["droits ouverts", "droits en cours d'ouverture", "ressources, sans droits", "aucun droit ni ressource"]),
-            _c('mecs', "MECS la Draille sollicitée", R, ["oui", "non", "ne sait pas"]),
+            _c('mecs', "Accueil mère-enfants sollicité ({mere_enfant})", R, ["oui", "non", "ne sait pas"]),
             _c('ip', "Information préoccupante en cours", R, ["oui", "non"]),
             _c('mesure_educative', "Mesure éducative en cours", R, ["oui", "non"])] + _COORD),
         ("Parcours et projet", [
@@ -83,7 +84,7 @@ SECTIONS = {
             _c('identite_numero', "Numéro (carte d'identité, ou AGDREF à 10 chiffres du titre de séjour)", largeur=2,
                aide="Demandé par les services de l'État. Effacé de CID à la clôture du dossier."),
             _c('oqtf', "Situation OQTF", R, ["non", "oui", "ne sait pas"]),
-            _c('mecs', "MECS la Draille sollicitée", R, ["oui", "non", "ne sait pas"]),
+            _c('mecs', "Accueil mère-enfants sollicité ({mere_enfant})", R, ["oui", "non", "ne sait pas"]),
             _c('via_sas', "Fiche transmise par le SAS", R, ["oui"])] + _COORD),
         ("Situation familiale", [
             _c('situation_familiale', "Parcours familial, situation des enfants (scolarité, santé), projet de la "
@@ -97,7 +98,7 @@ SECTIONS = {
             _c('renouvellement_du', "Renouvellement à compter du"), _c('duree', "Durée demandée", R, ["1 mois", "2 mois", "3 mois"]),
             _c('fin_prevue', "Fin de prise en charge prévue le"),
             _c('oqtf', "Situation OQTF", R, ["non", "oui", "ne sait pas"]),
-            _c('mecs', "MECS la Draille sollicitée", R, ["oui", "non", "ne sait pas"])] + _COORD[1:]),
+            _c('mecs', "Accueil mère-enfants sollicité ({mere_enfant})", R, ["oui", "non", "ne sait pas"])] + _COORD[1:]),
         ("Accompagnement depuis l'entrée", [
             _c('demarches_administratives', "Démarches administratives (droits, titre de séjour, ressources)", L),
             _c('parcours_demarches', "Parcours logement : démarches depuis le début de la prise en charge (SIAO, CHRS, "
@@ -114,6 +115,19 @@ SECTIONS[F.FINAL] = [
     SECTIONS[F.RENOUVELLEMENT][1],
 ]
 CHAMPS = {t: {c['cle']: c for _, cs in s for c in cs} for t, s in SECTIONS.items()}
+
+
+def accueil_mere_enfant():
+    """Les accueils mère-enfants du territoire (administration → Services et prestataires locaux)."""
+    return " ou ".join(s.nom for s in ServiceLocal.pour(ServiceLocal.MERE_ENFANT)) or "MECS, foyer"
+
+
+def sections_de(type_fiche):
+    """Rubriques de la fiche, avec le nom des services du territoire dans les libellés."""
+    noms = accueil_mere_enfant()
+    return [(t, [dict(c, label=c['label'].replace('{mere_enfant}', noms)) for c in cs]) for t, cs in SECTIONS[type_fiche]]
+
+
 COLONNES_PERSONNE = ['qualite', 'autorite', 'nom', 'prenom', 'naissance', 'lieu']
 QUALITES = ["Mère", "Père", "Enfant", "Autre"]
 
@@ -255,7 +269,8 @@ RAPPELS_DEFAUT = {
     'SAS_SEUL': "La fiche DDETS ne se transmet que par le SAS ({sas}), jamais directement à la DDETS.",
     'DROITS': "Le SAS retient les familles ayant des droits ouverts ou en cours d'ouverture, ou des ressources : "
               "mentionnez-le dans la fiche.",
-    'MECS': "Contactez la MECS la Draille dès l'entrée de la famille, ou tracez la démarche dans le dossier.",
+    'MECS': "Contactez l'accueil mère-enfants ({mere_enfant}) dès l'entrée de la famille, ou tracez la démarche dans le "
+            "dossier.",
 }
 IDENTITE_CODES = ('CI', 'PASSEPORT', 'TITRE_SEJOUR', 'LIVRET_FAMILLE')
 
@@ -312,6 +327,7 @@ def _rappel(code, complement=""):
     if r and not r.actif:
         return None
     texte = (r.texte.strip() if r and r.texte.strip() else RAPPELS_DEFAUT[code]).replace('{sas}', sas_email())
+    texte = texte.replace('{mere_enfant}', accueil_mere_enfant())
     return {'code': code, 'texte': (texte + complement).strip(),
             'reference': (r.reference.strip() if r and r.reference.strip() else NOTE_SOURCE)}
 
@@ -437,7 +453,7 @@ def lire_formulaire(post, type_fiche):
 
 def pour_gabarit(fiche):
     v = fiche.donnees or {}
-    sections = [(t, [dict(c, valeur=v.get(c['cle'], '')) for c in cs]) for t, cs in SECTIONS[fiche.type_fiche]]
+    sections = [(t, [dict(c, valeur=v.get(c['cle'], '')) for c in cs]) for t, cs in sections_de(fiche.type_fiche)]
     lignes = list(v.get('personnes') or [])
     lignes += [{} for _ in range(max(0, min(LIGNES_PERSONNES, len(lignes) + 2) - len(lignes)))]
     pers = [dict(p, i=i) for i, p in enumerate(lignes)]

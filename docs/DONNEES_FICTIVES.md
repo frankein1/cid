@@ -231,7 +231,7 @@ Les statistiques de l'habitat indigne (« Logement indigne » › « Statistique
 - **DURAND Lina** : évaluation en cours par le travailleur social de MDS TEST 01, en retard, avec une relance.
 - **ROUX Amina** : évaluation complète, en attente du visa du cadre.
 - **LEFEBVRE Marc** : évaluation visée par le cadre, à finaliser par le SAS (historique de transmission et de validation).
-- **GIRAUD Paule** : réponse directe du SAS (courrier), clôturée avec sa fiche retour.
+- **GIRAUD Paule** : réponse directe du SAS (reçue par la plateforme « Allô Solidarités », fictive), clôturée avec sa fiche retour.
 - **MOREAU Karim** : réorientation en attente de la fiche retour du SAS.
 
 Les demandes de démonstration portent le préfixe « [démo] » dans leur objet ; la remise à zéro les supprime.

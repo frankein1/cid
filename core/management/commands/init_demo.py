@@ -1058,6 +1058,7 @@ class Command(BaseCommand):
         """Hébergement d'urgence : quatre dossiers fictifs (recherche, fiche à viser, hébergée avec échéance proche,
         clos), trois structures et une adresse de transmission fictives."""
         from django.contrib.contenttypes.models import ContentType
+        from core.models import ServiceLocal
         from logement.models import (DemarcheHebergement as M, DestinataireHebergement, DossierHebergement as D,
                                      EnvoiDossier, FicheHebergement as F, StructureHebergement)
         from logement.services import envoi, hebergement as H
@@ -1070,6 +1071,7 @@ class Command(BaseCommand):
         anciens.delete()
         StructureHebergement.objects.filter(nom__endswith="(fictif)").delete()
         DestinataireHebergement.objects.filter(nom__endswith="(fictif)").delete()
+        ServiceLocal.objects.get_or_create(usage=ServiceLocal.MERE_ENFANT, nom="Foyer Les Mouettes – fictif")
         DestinataireHebergement.objects.create(nom="Service d'appui à l'hébergement (fictif)", email="appui.hebergement@example.com")
         hotel = StructureHebergement.objects.create(nom="Résidence Les Tamaris (fictif)", ville="Ville Centre",
                                                     public="Femmes enceintes ou mères isolées avec un enfant de moins de 3 ans")
@@ -1183,7 +1185,7 @@ class Command(BaseCommand):
         from datetime import timedelta
         from core.models import Profil
         from ru.models import DemandeRelationUsager as D, FicheRetourSAS, HistoriqueRU, RelanceRU
-        from core.models import User
+        from core.models import ServiceLocal, User
 
         sas, cree = User.objects.get_or_create(username="ru_sas", defaults={
             "first_name": "Sylvie", "last_name": "Sas", "email": "ru_sas@exemple.fr",
@@ -1201,6 +1203,8 @@ class Command(BaseCommand):
             situation_actualisee="Situation actualisée fictive, ressources stables.",
             problematique_plan="Accompagnement administratif et orientation vers le CCAS (fictif).",
         )
+
+        ecoute, _ = ServiceLocal.objects.get_or_create(usage=ServiceLocal.PLATEFORME, nom="Allô Solidarités (fictif)")
 
         def creer(nom, prenom, objet, statut, circuit, recu, notif=None, canal="COURRIEL", agent=None, **champs):
             demande = D.objects.create(
@@ -1238,7 +1242,7 @@ class Command(BaseCommand):
         HistoriqueRU.objects.create(demande=valide, action="VALIDATION_CADRE_MDS", acteur=cadre, detail="Signature CM")
         # 5. Réponse directe du SAS, clôturée
         clos = creer("GIRAUD", "Paule", "Question sur une aide ponctuelle", D.Statut.CLOTUREE, D.Circuit.SAS,
-                     j - timedelta(days=20), canal="COURRIER", date_reponse_transmise=timezone.now(),
+                     j - timedelta(days=20), canal="PLATEFORME", plateforme=ecoute, date_reponse_transmise=timezone.now(),
                      reponse_transmise_par=sas, usager_informe_transmission=True)
         FicheRetourSAS.objects.create(demande=clos, type_reponse=FicheRetourSAS.REPONSE_DIRECTE,
                                       synthese_reponse="Réponse fictive transmise à l'usager.",

@@ -12,6 +12,7 @@
 # ru/forms.py
 from django import forms
 
+from core.models import ServiceLocal
 from core.vocabulaire import vocab
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
@@ -58,6 +59,7 @@ class DemandeRUForm(forms.ModelForm):
         super().__init__(*args, instance=instance, **kwargs)
         self.user = user
         self.gestionnaire_sas = user.is_superuser or user.a_la_capacite("ru_gerer_sas")
+        self._canaux()
         if not self.gestionnaire_sas:
             self.fields["circuit"].choices = [(DemandeRelationUsager.Circuit.MDS, f"Évaluation par {'ma' if vocab().structure.feminin else 'mon'} {vocab().structure.mot}")]
             self.fields["circuit"].initial = DemandeRelationUsager.Circuit.MDS
@@ -78,6 +80,30 @@ class DemandeRUForm(forms.ModelForm):
                     self.fields[name].disabled = True
             if not (self.gestionnaire_sas and self.instance.statut == DemandeRelationUsager.Statut.A_TRAITER_SAS):
                 self.fields["mds"].disabled = True
+
+    def _canaux(self):
+        """Chaque plateforme du territoire est proposée par son nom ; sans plateforme saisie en administration,
+        ou si la demande n'en précise pas, le libellé général reste au choix."""
+        Canal = DemandeRelationUsager.Canal
+        self.plateformes = {f"{Canal.PLATEFORME}:{s.pk}": s for s in ServiceLocal.pour(ServiceLocal.PLATEFORME)}
+        choisie = self.instance.plateforme if self.instance.canal == Canal.PLATEFORME else None
+        if choisie:                                                    # même désactivée depuis
+            self.plateformes[f"{Canal.PLATEFORME}:{choisie.pk}"] = choisie
+            self.initial["canal"] = f"{Canal.PLATEFORME}:{choisie.pk}"
+        generale = not self.plateformes or (self.instance.canal == Canal.PLATEFORME and not choisie)
+        choix = [("", "---------")]
+        for code, libelle in Canal.choices:
+            if code == Canal.PLATEFORME:
+                choix += [(cle, s.nom) for cle, s in self.plateformes.items()]
+                if not generale:
+                    continue
+            choix.append((code, libelle))
+        self.fields["canal"] = forms.ChoiceField(label=self.fields["canal"].label, choices=choix)
+
+    def clean_canal(self):
+        valeur = self.cleaned_data["canal"]
+        self.instance.plateforme = self.plateformes.get(valeur)
+        return valeur.split(":")[0]
 
     def clean(self):
         cleaned = super().clean()

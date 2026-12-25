@@ -93,7 +93,7 @@ def fiche_pdf(f):
     def rubriques(champs):
         return [[f"<b>{_t(c['label'])}</b>", _t(v[c['cle']])] for c in champs if v.get(c['cle'])]
 
-    sections = H.SECTIONS[f.type_fiche]
+    sections = H.sections_de(f.type_fiche)
     titre0, champs0 = sections[0]
     lignes0 = rubriques(champs0)
     if lignes0:

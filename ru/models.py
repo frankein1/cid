@@ -29,7 +29,7 @@ class DemandeRelationUsager(AuditedMixin):
         COURRIER = "COURRIER", "Courrier"
         CONTACT = "CONTACT", "Contact physique"
         COURRIEL = "COURRIEL", "Courriel"
-        PLATEFORME_13 = "PLATEFORME_13", "Plateforme 13 à votre écoute"
+        PLATEFORME = "PLATEFORME", "Plateforme d'accueil ou d'écoute"
         AUTRE = "AUTRE", "Autre"
 
     class Priorite(models.TextChoices):
@@ -49,6 +49,10 @@ class DemandeRelationUsager(AuditedMixin):
         CLOTUREE = "CLOTUREE", "Clôturée"
 
     canal = models.CharField("Canal de réception", max_length=20, choices=Canal.choices)
+    plateforme = models.ForeignKey(
+        "core.ServiceLocal", on_delete=models.PROTECT, null=True, blank=True, related_name="+",
+        verbose_name="Plateforme (canal « plateforme »)", limit_choices_to={"usage": "PLATEFORME"},
+    )
     priorite = models.CharField("Priorité", max_length=12, choices=Priorite.choices, default=Priorite.ORDINAIRE)
     circuit = models.CharField("Transmission", max_length=8, choices=Circuit.choices)
     statut = models.CharField("État", max_length=20, choices=Statut.choices, default=Statut.A_TRAITER_SAS, db_index=True)
@@ -142,6 +146,12 @@ class DemandeRelationUsager(AuditedMixin):
             models.Index(fields=["statut", "date_notification_mds"], name="ru_statut_echeance_idx"),
             models.Index(fields=["mds", "statut"], name="ru_mds_statut_idx"),
         ]
+
+    def get_canal_display(self):
+        """Le nom de la plateforme quand il est connu, sinon le libellé général du canal."""
+        if self.canal == self.Canal.PLATEFORME and self.plateforme_id:
+            return self.plateforme.nom
+        return dict(self.Canal.choices).get(self.canal, self.canal)
 
     def clean(self):
         errors = {}
