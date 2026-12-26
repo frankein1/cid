@@ -92,7 +92,8 @@ class ArrondissementsTests(SimpleTestCase):
 
 class AucuneDonneeLocaleTests(SimpleTestCase):
     """Garde-fou : le code ne doit plus citer le Département d'origine de CID."""
-    MOTS = ["CD13", "Bouches-du-Rh", "DITAS", "M'Square", "Port-de-Bouc", "Martigues", "GENESIS", "logoCD13", "D13-"]
+    MOTS = ["CD13", "Bouches-du-Rh", "DITAS", "M'Square", "Port-de-Bouc", "Martigues", "GENESIS", "logoCD13", "D13-",
+            "Plateforme 13", "PLATEFORME_13", "Draille"]
 
     def test_aucune_mention(self):
         try:

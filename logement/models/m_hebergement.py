@@ -209,9 +209,10 @@ class RappelHebergement(models.Model):
     Décoché : le rappel n'est plus affiché."""
     CODES = [('OQTF', "OQTF"), ('PIECES', "Pièces d'identité (GED)"), ('AGDREF', "Numéro AGDREF"),
              ('SAS_SEUL', "DDETS uniquement par le SAS"), ('DROITS', "Droits ouverts (SAS)"),
-             ('MECS', "MECS la Draille")]
+             ('MECS', "Accueil mère-enfants (MECS)")]
     code = models.CharField(max_length=10, choices=CODES, unique=True)
-    texte = models.TextField(blank=True, help_text="Texte affiché dans le popup. {sas} = adresse du SAS.")
+    texte = models.TextField(blank=True, help_text="Texte affiché dans le popup. {sas} = adresse du SAS ; "
+                                                  "{mere_enfant} = accueils mère-enfants du territoire.")
     reference = models.CharField("Référence de la note", max_length=200, blank=True)
     actif = models.BooleanField(default=True)
 

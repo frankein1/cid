@@ -19,6 +19,10 @@ Le TERU est téléchargeable en PDF depuis le dossier. Le travailleur social sai
 
 Le masque de saisie **Fiche retour SAS** est une fiche de réponse générique opérationnelle, faute de modèle distinct fourni pour ce document. Elle distingue réponse directe, réponse après évaluation MDS, réorientation ou autre suite et propose une sortie PDF. Son contenu pourra être rapproché d'un formulaire officiel si une annexe dédiée est disponible.
 
+## Canal de réception
+
+Les plateformes d'accueil ou d'écoute du territoire (Département, métropole ou autre collectivité) se saisissent dans Administration → **Services et prestataires locaux**. Chacune est proposée par son nom dans « Canal de réception ». Sans plateforme saisie, CID propose « Plateforme d'accueil ou d'écoute ». Une plateforme désactivée n'est plus proposée, mais reste affichée sur les demandes qui la citent.
+
 ## Délais et relances
 
 Le délai de la note court depuis l'envoi effectif du SAS à la MDS : un mois calendaire pour une demande ordinaire, 15 jours calendaires pour une demande signalée/urgente. Pour une demande reçue directement par une MDS, la réception sert de point de départ. La date est affichée au dossier; week-ends et jours fériés ne sont pas retranchés, la note ne donnant pas de convention de jours ouvrés. Le SAS peut enregistrer des relances manuelles lorsque la demande est en retard; à la troisième, CID envoie un message interne au responsable MDS ou, à défaut, à un cadre habilité, et trace le résultat dans l'historique. Si aucun destinataire habilité n'est configuré, l'historique le signale explicitement. Aucun rappel automatique n'est déclenché.
