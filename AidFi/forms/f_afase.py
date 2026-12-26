@@ -52,6 +52,10 @@ class BudgetAFASEForm(forms.ModelForm):
 
 
 class DecisionAFASEForm(forms.ModelForm):
+    ajouter_commentaire = forms.BooleanField(
+        label="Ajouter un commentaire (facultatif)", required=False,
+        widget=forms.CheckboxInput(attrs={"class": "rounded"}))
+
     class Meta:
         model = DecisionAFASE
         fields = (
@@ -77,18 +81,23 @@ class DecisionAFASEForm(forms.ModelForm):
             choices=[("", "--- Sélectionner un motif ---"), ("Accord", accord_choices), ("Refus", refus_choices)]
         )
         
-        # Rendre la motivation obligatoire
-        self.fields["motivation"].required = True
-        self.fields["motivation"].label = "Motif (obligatoire en cas de refus)"
+        # Motif : obligatoire pour un refus ou un ajournement (vérifié dans clean) ; facultatif pour un accord
+        self.fields["motivation"].required = False
+        self.fields["motivation"].label = "Motif"
         self.fields["motivation"].widget.attrs.update({"class": "w-full p-2 border border-red-300 rounded"})
         
         # Ajout de classes CSS pour le champ code_decision
         self.fields["code_decision"].widget.attrs.update({"class": "w-full p-2 rounded"})
+
     def clean(self):
         cleaned_data = super().clean()
         type_decision = cleaned_data.get("type_decision")
-        motivation = cleaned_data.get("motivation")
-    # Validation : la motivation est OBLIGATOIRE uniquement pour le refus
-        if type_decision == "REFUS" and not motivation:
-            self.add_error("motivation", "La motivation est obligatoire pour un refus.")
+        motivation = (cleaned_data.get("motivation") or "").strip()
+        if type_decision == "ACCORD" and not cleaned_data.get("ajouter_commentaire"):
+            # case non cochée : un texte resté dans la zone masquée (ancien ajournement…) n'est pas gardé
+            cleaned_data["motivation"] = ""
+        elif type_decision == "REFUS" and not motivation:
+            self.add_error("motivation", "Le motif est obligatoire pour un refus.")
+        elif type_decision == "AJO" and not motivation:
+            self.add_error("motivation", "Indiquez au travailleur social ce qu'il faut compléter.")
         return cleaned_data
