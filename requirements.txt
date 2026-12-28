@@ -34,7 +34,7 @@ cffi==2.1.1
 pycparser==3.12
 
 # Génération de PDF
-reportlab==5.1.0
+reportlab==5.2.0
 # Formulaires officiels (FSL…) : écrire sur le PDF vierge en gardant sa pagination (logement/services/pdf_officiel.py)
 pypdf==5.9.0
 pdfplumber==0.11.10
