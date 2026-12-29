@@ -113,6 +113,8 @@ class Command(BaseCommand):
              "capacites": ['ip_crip', 'peut_consulter_tous_usagers']},
             {"code": "PIEF", "nom": "Inspecteur enfance famille (PIEF)",
              "capacites": ['ip_pief', 'peut_voir_stats', 'peut_consulter_tous_usagers']},
+            {"code": "ACCUEIL_FAMILIAL", "nom": "Service de l'accueil familial", "capacites": ['af_gerer']},
+            {"code": "ADOPTION", "nom": "Service adoption", "capacites": ['adoption_gerer']},
             {"code": "MDS_PMI_INFANTILE", "nom": "Protection infantile (PMI)",
              "capacites": ['peut_voir', 'peut_lister', 'peut_creer', 'peut_modifier', 'ged_televerser', 'ip_evaluer', 'ase_referent']},
             {"code": "MDS_PMI_MATERNELLE", "nom": "Protection maternelle (PMI)",

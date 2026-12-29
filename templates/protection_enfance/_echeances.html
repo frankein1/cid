@@ -1,0 +1,11 @@
+{# templates/protection_enfance/_echeances.html #}
+{% if echeances %}
+<div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-6" id="echeances">
+    {% for e in echeances %}
+    <div class="rounded-xl border p-4 {% if e.niveau == 'retard' %}border-red-300 bg-red-50{% elif e.niveau == 'proche' %}border-amber-300 bg-amber-50{% else %}border-gray-200 bg-white{% endif %}">
+        <p class="text-xs text-gray-600">{{ e.libelle }}</p><p class="font-bold">{{ e.date|date:"d/m/Y" }}</p>
+        <p class="text-xs {% if e.niveau == 'retard' %}text-red-700 font-semibold{% else %}text-gray-600{% endif %}">{% if e.niveau == 'retard' %}date dépassée{% elif e.jours == 0 %}aujourd'hui{% else %}dans {{ e.jours }} jour{{ e.jours|pluralize }}{% endif %}</p>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}

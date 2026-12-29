@@ -133,9 +133,12 @@ def exclus(ids=None):
     """Dossiers jamais proposés : information préoccupante (famille, adulte, enfant), mesure de protection ou RDV IP / enfance."""
     from planning.models import CreneauRdv
     from protection_enfance.models import AdulteIP, EnfantIP, InformationPreoccupante, MesureProtection
+    from protection_enfance.models import DemandeJeuneMajeur, Pupille
     ens = set(InformationPreoccupante.objects.exclude(famille=None).values_list('famille_id', flat=True))
     ens |= set(AdulteIP.objects.exclude(beneficiaire=None).values_list('beneficiaire_id', flat=True))
     ens |= set(EnfantIP.objects.exclude(beneficiaire=None).values_list('beneficiaire_id', flat=True))
+    ens |= set(DemandeJeuneMajeur.objects.values_list('jeune_id', flat=True))
+    ens |= set(Pupille.objects.values_list('enfant_id', flat=True))
     ens |= set(MesureProtection.objects.values_list('enfant_id', flat=True))
     ens |= set(CreneauRdv.objects.filter(domaine__in=('IP', 'ENFANCE')).exclude(beneficiaire=None)
                .values_list('beneficiaire_id', flat=True))

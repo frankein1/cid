@@ -39,9 +39,10 @@ def regles(request):
     domaines = {}
     for r in normes.REGLES:
         domaines.setdefault(r.domaine, []).append(r)
+    from protection_enfance.views.v_dossiers import onglets
     versions = [(r, v) for r in normes.REGLES for v in r.versions]
     return render(request, 'protection_enfance/regles.html', {
-        'domaines': domaines.items(), 'locaux': _locaux(), 'version': normes.VERSION_NOYAU,
+        'onglets': onglets(user, 'regles'), 'domaines': domaines.items(), 'locaux': _locaux(), 'version': normes.VERSION_NOYAU,
         'date_loi': normes.DATE_LOI_2026, 'source_loi': normes.SOURCE_LOI_2026,
         'nb_a_valider': sum(not v.verifie for _, v in versions), 'nb_versions': len(versions)})
 

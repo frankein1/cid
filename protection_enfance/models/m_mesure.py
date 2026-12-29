@@ -201,6 +201,8 @@ class LieuAccueil(models.Model):
     mesure = models.ForeignKey(MesureProtection, on_delete=models.CASCADE, related_name='accueils')
     type_lieu = models.CharField("Type d'accueil", max_length=20, choices=TYPES_LIEU)
     designation = models.CharField("Établissement ou personne", max_length=200)
+    assistant = models.ForeignKey('protection_enfance.AssistantFamilial', on_delete=models.PROTECT, null=True, blank=True,
+                                  related_name='accueils', verbose_name="Assistant familial agréé")
     code_postal = models.CharField("Code postal", max_length=10, blank=True)
     ville = models.CharField(max_length=100, blank=True)
     date_debut = models.DateField("Arrivée")
@@ -249,6 +251,8 @@ TYPES_SUIVI = [
     ('SYNTHESE', "Réunion de synthèse"),
     ('AUDIENCE', "Audience"),
     ('VISITE', "Visite, rencontre avec l'enfant ou la famille"),
+    ('ENT_MAJORITE', "Entretien avant la majorité"),
+    ('ENT_SORTIE', "Entretien après la sortie"),
     ('AUTRE', "Autre"),
 ]
 

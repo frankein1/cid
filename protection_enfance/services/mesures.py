@@ -123,6 +123,10 @@ def echeances(mesure, aujourd_hui=None, p=None):
             and _derniere([mesure], ENTOURAGE) is None):
         dues.append(("Évaluation de l'entourage",
                      mesure.date_decision + relativedelta(months=delai_entourage)))
+    if mesure.avec_accueil and mesure.type_mesure != JEUNE_MAJEUR and mesure.enfant.date_naissance:
+        entretien = mesure.enfant.date_naissance + relativedelta(years=normes.valeur('JM_ENTRETIEN_AVANT', aujourd_hui))
+        if entretien <= aujourd_hui + relativedelta(years=1) and _derniere(mesures, 'ENT_MAJORITE') is None:
+            dues.append(("Entretien avant la majorité", entretien))
     res = []
     for libelle, jour in dues:
         jours = (jour - aujourd_hui).days
@@ -173,6 +177,13 @@ def attentions(mesure):
             a.date_fin is None or a.date_fin >= timezone.localdate() for a in mesure.accueils.all()):
         res.append("Aucun lieu d'accueil en cours n'est indiqué.")
     for a in mesure.accueils.all():
+        if a.assistant_id and not a.date_fin:
+            if a.assistant.statut != 'AGREE':
+                res.append(f"{a.designation} : l'agrément n'est pas en cours.")
+            elif a.assistant.type_agrement == 'RELAIS' and a.type_lieu != 'ACCUEIL_RELAIS':
+                res.append(f"{a.designation} : l'agrément ne permet que des accueils relais.")
+            elif a.assistant.places and len({x.mesure.enfant_id for x in a.assistant.accueils_en_cours()}) > a.assistant.places:
+                res.append(f"{a.designation} : plus d'enfants accueillis que de places agréées.")
         preavis = normes.valeur('AVIS_DEPARTEMENT', a.date_debut)
         if not a.hors_departement or not preavis or a.date_fin:
             continue
@@ -282,7 +293,7 @@ def activer(mesure, user):
             LieuAccueil.objects.create(
                 mesure=mesure, type_lieu=dernier.type_lieu, designation=dernier.designation,
                 code_postal=dernier.code_postal, ville=dernier.ville, date_debut=mesure.date_debut,
-                date_avis_departement=dernier.date_avis_departement, saisi_par=user)
+                date_avis_departement=dernier.date_avis_departement, assistant=dernier.assistant, saisi_par=user)
 
 
 @transaction.atomic
@@ -318,5 +329,5 @@ def prevenir_referent(mesure, expediteur):
         return
     _envoyer(expediteur, r, mesure, f"Vous êtes référent de la mesure {mesure.numero}",
              f"{mesure.get_type_mesure_display()} pour {mesure.enfant.prenom} {mesure.enfant.nom.upper()}.\n"
-             "Retrouvez-la dans Accompagnement → Mesures de protection.\n\nMessage automatique de CID.")
+             "Retrouvez-la dans Accompagnement → Aide sociale à l'enfance.\n\nMessage automatique de CID.")
     journal(mesure, expediteur, f"Référent désigné : {r.get_full_name() or r.username}")

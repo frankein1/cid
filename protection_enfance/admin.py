@@ -12,8 +12,8 @@
 # protection_enfance/admin.py
 from django.contrib import admin
 
-from .models import (ActionIP, AdulteIP, EnfantIP, HistoriqueAction, HistoriqueMesure, InformationPreoccupante,
-                     LieuAccueil, MesureProtection, NumeroCounter, ParametresEnfance, RapportIP, SaisineIP, SuiviMesure,
+from .models import (ActionIP, AdulteIP, AssistantFamilial, CandidatureAdoption, DemandeJeuneMajeur, EnfantIP, HistoriqueAction, HistoriqueMesure, InformationPreoccupante,
+                     LieuAccueil, MesureProtection, NumeroCounter, ParametresEnfance, Pupille, RapportIP, SaisineIP, SuiviMesure,
                      TypeDanger)
 
 
@@ -72,7 +72,7 @@ class ParametresEnfanceAdmin(admin.ModelAdmin):
     fieldsets = [
         ("Choix du Département", {
             'description': "Les règles légales ne se modifient pas ici : elles sont affichées, avec leurs articles, dans "
-                           "Accompagnement → Mesures de protection → Règles légales.",
+                           "Accompagnement → Aide sociale à l'enfance → Règles légales.",
             'fields': ['duree_aed_mois', 'duree_tisf_mois', 'delai_ppe_mois', 'rapport_mois', 'alerte_jours']}),
     ]
 
@@ -107,6 +107,26 @@ class MesureProtectionAdmin(admin.ModelAdmin):
     search_fields = ['numero', 'enfant__nom', 'enfant__code_interne']
     raw_id_fields = ('enfant', 'ip', 'precedente', 'referent', 'cree_par')
     inlines = [LieuAccueilInline, SuiviMesureInline]
+
+
+class _DossierAdmin(admin.ModelAdmin):
+    """Saisie courante : Accompagnement → Aide sociale à l'enfance. L'administration sert au dépannage."""
+    list_display = ['__str__', 'statut']
+    list_filter = ['statut']
+    search_fields = ['numero']
+
+
+@admin.register(DemandeJeuneMajeur)
+class DemandeJeuneMajeurAdmin(_DossierAdmin):
+    raw_id_fields = ('jeune', 'referent')
+
+
+@admin.register(Pupille)
+class PupilleAdmin(_DossierAdmin):
+    raw_id_fields = ('enfant',)
+
+
+admin.site.register([AssistantFamilial, CandidatureAdoption], _DossierAdmin)
 
 
 @admin.register(HistoriqueMesure)

@@ -1,0 +1,4 @@
+{# templates/protection_enfance/_onglets.html : onglets de l'aide sociale à l'enfance #}
+{% if onglets %}<nav class="flex flex-wrap gap-2 mb-5" aria-label="Aide sociale à l'enfance">
+    {% for url, libelle, icone, actif in onglets %}<a href="{{ url }}" class="px-3 py-2 rounded-lg text-sm font-semibold border {% if actif %}bg-purple-600 text-white border-purple-600{% else %}bg-white text-gray-700 border-gray-300 hover:bg-gray-50{% endif %}" {% if actif %}aria-current="page"{% endif %}><i class="fas {{ icone }} mr-1"></i>{{ libelle }}</a>{% endfor %}
+</nav>{% endif %}
