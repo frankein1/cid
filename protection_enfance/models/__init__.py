@@ -13,6 +13,9 @@
 from .m_generique import NumeroCounter, generate_numero, HistoriqueAction, TypeDanger
 from .m_ip import InformationPreoccupante, AdulteIP, EnfantIP
 from .m_evaluation import ActionIP, ConvoqueIP, SaisineIP, RapportIP
+from .m_parametres import ParametresEnfance
+from .m_mesure import HistoriqueMesure, LieuAccueil, MesureProtection, SuiviMesure
 
 __all__ = ['NumeroCounter', 'generate_numero', 'HistoriqueAction', 'TypeDanger',
-           'InformationPreoccupante', 'AdulteIP', 'EnfantIP', 'ActionIP', 'ConvoqueIP', 'SaisineIP', 'RapportIP']
+           'InformationPreoccupante', 'AdulteIP', 'EnfantIP', 'ActionIP', 'ConvoqueIP', 'SaisineIP', 'RapportIP',
+           'ParametresEnfance', 'MesureProtection', 'LieuAccueil', 'SuiviMesure', 'HistoriqueMesure']

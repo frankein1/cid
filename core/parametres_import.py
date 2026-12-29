@@ -39,6 +39,7 @@ MODELES = {
     'ParametresRSA': 'insertion.ParametresRSA',
     'ParametresRDVSP': 'connecteurs.ParametresRDVSP',
     'VocabulaireTerritoire': 'core.VocabulaireTerritoire',
+    'ParametresEnfance': 'protection_enfance.ParametresEnfance',
 }
 COLONNES = ['modele', 'champ', 'valeur', 'libelle']
 

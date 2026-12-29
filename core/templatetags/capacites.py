@@ -59,6 +59,14 @@ def acces_ip(user):
 
 
 @register.filter
+def acces_mesures(user):
+    """Mesures de protection : inspecteurs, cadres pilotes et référents."""
+    if not user or not user.is_authenticated:
+        return False
+    return user.is_superuser or any(user.a_la_capacite(c) for c in ('ip_pief', 'ase_piloter', 'ase_referent'))
+
+
+@register.filter
 def acces_insertion(user):
     """Module RSA – Insertion : agents des MDS, et agents des pôles insertion (qui n'ont accès qu'à ce module)."""
     if not getattr(user, 'is_authenticated', False):

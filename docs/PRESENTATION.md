@@ -17,7 +17,7 @@ La démonstration ne contient que des données fictives (voir `DONNEES_FICTIVES.
 - **Aides financières (AFASE)** : demande, contrôle, inspecteur, régie. Les destinataires de l'UAGAF se gèrent par fichier CSV dans l'administration.
 - **Logement** : expulsions (convocations liées à un rendez-vous, avec réservation de salle), logement indigne (visites), DALO (cerfa).
 - **Adultes vulnérables** : suivi des situations d'adultes vulnérables.
-- **Protection de l'enfance** : informations préoccupantes (auditions, convocations liées à l'agenda), avec accès réservés. Le suivi ASE et l'embryon de module IP sont archivés dans le dépôt (non chargés).
+- **Protection de l'enfance** : informations préoccupantes (auditions, convocations liées à l'agenda), avec accès réservés ; mesures de protection (AED, TISF, AEMO, accueils et placements) avec leurs échéances (`ENFANCE_MESURES.md`). Les anciennes ébauches ASE et IP sont archivées dans le dépôt (non chargées).
 - **RSA – Insertion** (`INSERTION.md`) : contrats, prescriptions, commission de réorientation, file active et statistiques.
 - **Modèles de courriers** (`MODELES_COURRIERS.md`).
 - **Simulation des droits** (`SIMULATION_DROITS.md`) : RSA, prime d'activité, aide au logement, prestations familiales, estimés avec OpenFisca à partir du foyer de la fiche, sans ressaisie ni envoi de données à l'extérieur.

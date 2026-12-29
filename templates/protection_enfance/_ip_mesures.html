@@ -1,0 +1,30 @@
+<!-- templates/protection_enfance/_ip_mesures.html -->
+{# IP clôturée par une AED ou une saisine du procureur : mesures à ouvrir ou déjà ouvertes pour chaque enfant #}
+<section id="mesures" class="bg-white rounded-xl shadow-sm border-2 border-purple-200 p-6 mb-6">
+    <h2 class="font-bold text-purple-800 mb-1"><i class="fas fa-children mr-2"></i>Mesures de protection</h2>
+    <p class="text-sm text-gray-600 mb-3">{% if ip.decision_finale == 'AED' %}Ouvrez la mesure décidée pour chaque enfant : CID reprend la date de la décision et {{ vocab.structure.le }} en charge.{% else %}Une fois la décision du juge connue, ouvrez la mesure pour chaque enfant concerné.{% endif %}</p>
+    <form method="post" action="{% url 'protection_enfance:ip_ouvrir_mesures' ip.numero %}" class="space-y-3">{% csrf_token %}
+        <ul class="text-sm space-y-2">
+            {% for e, deja in enfants_mesures %}
+            <li class="flex flex-wrap items-center gap-2">
+                {% if peut_ouvrir_mesures %}<input type="checkbox" name="enfants" value="{{ e.pk }}" id="enfant-{{ e.pk }}" {% if not e.beneficiaire_id %}disabled{% elif not deja %}checked{% endif %}>{% endif %}
+                <label for="enfant-{{ e.pk }}" class="font-semibold">{{ e }}{% if e.age is not None %} ({{ e.age }} an{{ e.age|pluralize }}){% endif %}</label>
+                {% for m, visible in deja %}
+                    {% if visible %}<a href="{% url 'protection_enfance:mesure_detail' m.numero %}" class="px-2 py-0.5 rounded text-xs {{ m.badge }} hover:underline">{{ m.get_type_mesure_display }} · {{ m.get_statut_display }}</a>
+                    {% else %}<span class="px-2 py-0.5 rounded text-xs {{ m.badge }}">{{ m.get_type_mesure_display }} · {{ m.get_statut_display }}</span>{% endif %}
+                {% endfor %}
+                {% if not e.beneficiaire_id %}<span class="text-xs text-amber-700">Pas encore de dossier dans CID : créez-le et reliez-le à l'IP pour ouvrir une mesure.</span>{% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% if peut_ouvrir_mesures %}
+        <div class="flex flex-wrap gap-2 items-center">
+            <label for="type-mesure" class="text-sm">Mesure</label>
+            <select name="type_mesure" id="type-mesure" class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                {% for code, libelle in types_mesures %}<option value="{{ code }}">{{ libelle }}</option>{% endfor %}
+            </select>
+            <button class="px-4 py-2 rounded-lg bg-purple-600 text-white text-sm font-semibold hover:bg-purple-700">Ouvrir pour les enfants cochés</button>
+        </div>
+        {% endif %}
+    </form>
+</section>

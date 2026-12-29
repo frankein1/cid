@@ -35,7 +35,7 @@ class Command(BaseCommand):
             'planning_generer', 'planning_bloquer', 'planning_exporter', 'planning_convoquer',
             'peut_gestion_aides_aidfi', 'peut_valider_cheque_aidfi',
             'peut_consulter_tous_usagers', 'rgpd_archiver',
-            'ip_piloter',
+            'ip_piloter', 'ase_piloter',
             'rsa_actions_locales', 'voir_journal_activite',
         ]
 
@@ -70,7 +70,7 @@ class Command(BaseCommand):
                 "capacites": [
                     'peut_voir', 'peut_lister', 'peut_creer', 'peut_modifier',
                     'peut_instruire', 'ged_televerser', 'peut_gestion_aides_aidfi',
-                    'peut_consulter_tous_usagers', 'ip_evaluer',
+                    'peut_consulter_tous_usagers', 'ip_evaluer', 'ase_referent',
                 ]
             },
             {
@@ -114,9 +114,9 @@ class Command(BaseCommand):
             {"code": "PIEF", "nom": "Inspecteur enfance famille (PIEF)",
              "capacites": ['ip_pief', 'peut_voir_stats', 'peut_consulter_tous_usagers']},
             {"code": "MDS_PMI_INFANTILE", "nom": "Protection infantile (PMI)",
-             "capacites": ['peut_voir', 'peut_lister', 'peut_creer', 'peut_modifier', 'ged_televerser', 'ip_evaluer']},
+             "capacites": ['peut_voir', 'peut_lister', 'peut_creer', 'peut_modifier', 'ged_televerser', 'ip_evaluer', 'ase_referent']},
             {"code": "MDS_PMI_MATERNELLE", "nom": "Protection maternelle (PMI)",
-             "capacites": ['peut_voir', 'peut_lister', 'peut_creer', 'peut_modifier', 'ged_televerser', 'ip_evaluer']},
+             "capacites": ['peut_voir', 'peut_lister', 'peut_creer', 'peut_modifier', 'ged_televerser', 'ip_evaluer', 'ase_referent']},
             # ---------------- RSA – INSERTION (pôles insertion : module RSA uniquement) ----------------
             {"code": "POLE_INSERTION_ADMINISTRATIF", "nom": "Pôle insertion – administratif",
              "capacites": ['rsa_pole_admin', 'rsa_referentiel']},

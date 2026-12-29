@@ -149,6 +149,13 @@
             <i class="fas fa-triangle-exclamation mr-2"></i>IP {{ ip.numero }} · {{ ip.get_statut_display }}
         </a>
         {% endfor %}
+        {% for m in mesures_enfant %}
+        <a href="{% url 'protection_enfance:mesure_detail' m.numero %}"
+           class="inline-flex items-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition text-sm"
+           title="Accès restreint">
+            <i class="fas fa-children mr-2"></i>{{ m.get_type_mesure_display }} · {{ m.get_statut_display }}
+        </a>
+        {% endfor %}
     </div>
 
     {% endif %}{# fin des bandeaux réservés à la MDS de l'usager #}

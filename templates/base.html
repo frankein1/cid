@@ -85,10 +85,13 @@
                                 <a href="{% url 'core:aides_financieres' %}?type=REGIE" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-euro-sign mr-2 w-4"></i>Régie</a>
                                 {% endif %}
 
-                                {% if user.is_superuser or user|a_la_capacite:'peut_voir' or user|acces_ip %}
+                                {% if user.is_superuser or user|a_la_capacite:'peut_voir' or user|acces_ip or user|acces_mesures %}
                                 <div class="px-4 pt-2 pb-1 text-xs font-semibold text-gray-400 uppercase">Enfance et majeurs vulnérables</div>
                                 {% if user|acces_ip %}
                                 <a href="{% url 'protection_enfance:ip_liste' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-triangle-exclamation mr-2 w-4"></i>Informations préoccupantes</a>
+                                {% endif %}
+                                {% if user|acces_mesures %}
+                                <a href="{% url 'protection_enfance:mesure_liste' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-children mr-2 w-4"></i>Mesures de protection</a>
                                 {% endif %}
                                 {% if user.is_superuser or user|a_la_capacite:'peut_voir' %}
                                 <a href="{% url 'adultevul:liste' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-user-shield mr-2 w-4"></i>Adultes vulnérables</a>
@@ -399,10 +402,13 @@
                 <a href="{% url 'core:aides_financieres' %}?type=CAP" class="block px-3 py-2 rounded-md text-sm text-blue-100 hover:bg-blue-700 hover:text-white"><i class="fas fa-euro-sign mr-2 w-4"></i>Chèques service (CAP)</a>
                 <a href="{% url 'core:aides_financieres' %}?type=REGIE" class="block px-3 py-2 rounded-md text-sm text-blue-100 hover:bg-blue-700 hover:text-white"><i class="fas fa-euro-sign mr-2 w-4"></i>Régie</a>
                 {% endif %}
-                {% if user.is_superuser or user|a_la_capacite:'peut_voir' or user|acces_ip %}
+                {% if user.is_superuser or user|a_la_capacite:'peut_voir' or user|acces_ip or user|acces_mesures %}
                 <p class="px-3 pt-3 pb-1 text-xs font-semibold text-blue-300 uppercase">Enfance et majeurs vulnérables</p>
                 {% if user|acces_ip %}
                 <a href="{% url 'protection_enfance:ip_liste' %}" class="block px-3 py-2 rounded-md text-sm text-blue-100 hover:bg-blue-700 hover:text-white"><i class="fas fa-triangle-exclamation mr-2 w-4"></i>Informations préoccupantes</a>
+                {% endif %}
+                {% if user|acces_mesures %}
+                <a href="{% url 'protection_enfance:mesure_liste' %}" class="block px-3 py-2 rounded-md text-sm text-blue-100 hover:bg-blue-700 hover:text-white"><i class="fas fa-children mr-2 w-4"></i>Mesures de protection</a>
                 {% endif %}
                 {% if user.is_superuser or user|a_la_capacite:'peut_voir' %}
                 <a href="{% url 'adultevul:liste' %}" class="block px-3 py-2 rounded-md text-sm text-blue-100 hover:bg-blue-700 hover:text-white"><i class="fas fa-user-shield mr-2 w-4"></i>Adultes vulnérables</a>

@@ -71,6 +71,8 @@ CAPACITES = [
     ('ip_pief', "IP – Inspecteur enfance famille : visa des rapports, validation des saisines du procureur"),
     ('ip_piloter', "IP – Piloter les IP de sa MDS (réunions, binôme, visas, saisines)"),
     ('ip_evaluer', "IP – Peut faire partie d'un binôme d'évaluation"),
+    ('ase_piloter', "Mesures de protection – Ouvrir, renouveler et terminer les mesures de sa MDS (AED, AEMO, TISF, placements)"),
+    ('ase_referent', "Mesures de protection – Peut être référent d'une mesure (suivi, lieux d'accueil)"),
     ('av_piloter', "Adultes vulnérables – Piloter les situations de sa MDS (qualification, cellule, visa)"),
     ('av_evaluer', "Adultes vulnérables – Peut faire partie d'une cellule d'évaluation (référent)"),
     ('afase_controle', 'AFASE – UAGAF, unité administrative de gestion des aides financières (dossiers transmis par les MDS, demande de paiement au logiciel comptable)'),
