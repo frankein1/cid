@@ -18,7 +18,8 @@ Registre des mesures de protection de l'enfance : une mesure = un enfant.
 
 Une mesure « à compléter » vient d'une IP : la décision est prise, les dates restent à saisir. Un renouvellement est
 une nouvelle mesure reliée à la précédente (une décision = une ligne). Les lieux d'accueil successifs sont gardés.
-Les échéances sont calculées dans services/mesures.py, avec les délais de ParametresEnfance.
+Les échéances sont calculées dans services/mesures.py, avec les règles légales de normes.py et les choix
+locaux de ParametresEnfance.
 """
 from django.conf import settings
 from django.db import models

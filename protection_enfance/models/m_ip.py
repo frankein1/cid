@@ -26,9 +26,11 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
+from protection_enfance import normes
+
 from .m_generique import generate_numero
 
-DELAI_MOIS = 3                    # l'évaluation doit être terminée dans les 3 mois suivant la réception par la CRIP
+DELAI_MOIS = normes.PAR_CODE['IP_EVALUATION'].versions[-1].valeur    # l'évaluation doit être terminée dans les 3 mois suivant la réception par la CRIP
 DELAI_INTERMEDIAIRE_JOURS = 60    # point de rappel : le cadre relance le binôme, réunion de point si besoin
 AGE_PMI = 5                       # enfant de 5 ans ou moins : CID propose un professionnel de PMI dans le binôme
 

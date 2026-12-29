@@ -68,15 +68,12 @@ admin.site.register(NumeroCounter)
 
 @admin.register(ParametresEnfance)
 class ParametresEnfanceAdmin(admin.ModelAdmin):
-    """Une seule fiche : durées, échéances et date d'application de la loi de 2026."""
+    """Une seule fiche : les choix locaux, dans les limites de la loi (normes.py)."""
     fieldsets = [
-        ("Loi « protection des enfants » de 2026", {'fields': [
-            'date_loi_2026', 'duree_placement_jeune_mois', 'age_placement_jeune', 'delai_entourage_mois',
-            'preavis_departement_mois']}),
-        ("Durée des mesures", {'fields': [
-            'duree_administrative_mois', 'duree_aed_mois', 'duree_tisf_mois', 'duree_judiciaire_mois']}),
-        ("Suivi", {'fields': [
-            'delai_ppe_mois', 'rapport_mois', 'rapport_jeune_mois', 'age_rapport_jeune', 'alerte_jours']}),
+        ("Choix du Département", {
+            'description': "Les règles légales ne se modifient pas ici : elles sont affichées, avec leurs articles, dans "
+                           "Accompagnement → Mesures de protection → Règles légales.",
+            'fields': ['duree_aed_mois', 'duree_tisf_mois', 'delai_ppe_mois', 'rapport_mois', 'alerte_jours']}),
     ]
 
     def has_add_permission(self, request):

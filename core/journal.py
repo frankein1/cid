@@ -44,7 +44,7 @@ MODELES_JOURNALISES = [
     "beneficiaire.Beneficiaire", "beneficiaire.LienFamilial", "beneficiaire.TransfertMDS",
     "ged.DocumentGED",
     "protection_enfance.InformationPreoccupante", "protection_enfance.MesureProtection",
-    "protection_enfance.LieuAccueil",
+    "protection_enfance.LieuAccueil", "protection_enfance.ParametresEnfance",
     "AidFi.DemandeAFASE", "AidFi.DecisionAFASE",
     "planning.CreneauRdv",
     "insertion.ContratInsertion", "insertion.PrescriptionInsertion", "insertion.DemandeReorientation",

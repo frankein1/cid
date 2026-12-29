@@ -146,7 +146,7 @@ def _fiche(request, mesure, status=200, **formulaires):
     autres = [m for m in MesureProtection.objects.filter(enfant=mesure.enfant).exclude(pk=mesure.pk)
               .select_related('mds')]
     ctx = {
-        'm': mesure, 'echeances': services.echeances(mesure, p=p), 'attentions': services.attentions(mesure, p),
+        'm': mesure, 'echeances': services.echeances(mesure, p=p), 'attentions': services.attentions(mesure),
         'accueils': mesure.accueils.all(), 'suivis': mesure.suivis.select_related('auteur'),
         'historique': mesure.historique.select_related('user')[:40],
         'autres': [(m, m.peut_voir(user)) for m in autres],

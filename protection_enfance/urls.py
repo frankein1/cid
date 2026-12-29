@@ -12,7 +12,7 @@
 # protection_enfance/urls.py
 from django.urls import path
 
-from protection_enfance.views import v_evaluation, v_ip, v_mesure, v_pief, v_stats
+from protection_enfance.views import v_evaluation, v_ip, v_mesure, v_pief, v_regles, v_stats
 
 app_name = 'protection_enfance'
 
@@ -52,6 +52,7 @@ urlpatterns = [
 
     # Mesures de protection (AED, AEMO, TISF, accueils et placements)
     path('ip/<str:ip_id>/mesures/', v_mesure.ip_ouvrir_mesures, name='ip_ouvrir_mesures'),
+    path('regles/', v_regles.regles, name='regles'),
     path('mesures/', v_mesure.mesure_liste, name='mesure_liste'),
     path('mesures/nouvelle/', v_mesure.mesure_saisie, name='mesure_creer'),
     path('mesures/accueil/<int:pk>/avis/', v_mesure.accueil_avis, name='accueil_avis'),

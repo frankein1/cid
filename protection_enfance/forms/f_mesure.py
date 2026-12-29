@@ -14,6 +14,7 @@ from django import forms
 from django.db.models import Q
 from django.utils import timezone
 
+from protection_enfance import normes
 from protection_enfance.models import LieuAccueil, MesureProtection, SuiviMesure
 from protection_enfance.models.m_mesure import (AEMO, CAP_PIEF, CAP_REFERENT_ASE, EN_COURS, JEUNE_MAJEUR,
                                                 MOTIFS_FIN, PLACEMENT)
@@ -96,7 +97,7 @@ class MesureForm(forms.ModelForm):
             self.add_error('date_fin_prevue', "La fin prévue ne peut pas précéder le début.")
         if enfant and type_mesure and debut:
             age = services.age_a(enfant, debut)
-            if type_mesure == JEUNE_MAJEUR and age is not None and age >= services.AGE_FIN_JEUNE_MAJEUR:
+            if type_mesure == JEUNE_MAJEUR and age is not None and age >= normes.valeur('AGE_FIN_JEUNE_MAJEUR', debut):
                 self.add_error('date_debut', "Cette personne a déjà 21 ans à cette date (art. L. 222-5 du CASF).")
             elif type_mesure != JEUNE_MAJEUR and age is not None and age >= 18:
                 self.add_error('date_debut', "Cette personne est majeure à cette date.")

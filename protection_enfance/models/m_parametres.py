@@ -10,42 +10,47 @@
 # =============================================================================
 
 # protection_enfance/models/m_parametres.py
-"""Délais des mesures de protection, réglables en administration (aucun délai écrit en dur dans les écrans)."""
+"""Choix locaux des mesures de protection. Les règles légales sont dans normes.py : elles ne se règlent pas ici."""
+from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
+
+from protection_enfance import normes
+
+
+def _au_plus(code, valeur):
+    maxi = normes.valeur(code, timezone.localdate())
+    if not 1 <= valeur <= maxi:
+        raise ValidationError(f"De 1 à {maxi} mois ({normes.version_applicable(code, timezone.localdate()).article}).")
+
+
+def limite_administrative(valeur):
+    _au_plus('DUREE_ADMINISTRATIVE', valeur)
+
+
+def limite_ppe(valeur):
+    _au_plus('PPE', valeur)
+
+
+def limite_rapport(valeur):
+    _au_plus('RAPPORT', valeur)
 
 
 class ParametresEnfance(models.Model):
-    """Paramètres uniques (une seule ligne : ParametresEnfance.courant())."""
-    date_loi_2026 = models.DateField(
-        "Loi « protection des enfants » (votée le 17/12/2026) applicable à partir du", null=True, blank=True,
-        help_text="Vide tant que la loi n'est pas publiée au Journal officiel : CID garde les règles actuelles. Une fois "
-                  "la date saisie, les mesures décidées à partir de ce jour suivent les nouvelles règles.")
-    # Durées maximales
-    duree_administrative_mois = models.PositiveSmallIntegerField(
-        "Mesure administrative (AED, TISF, accueil provisoire) : durée maximale (mois)", default=12,
-        help_text="Un an au plus, renouvelable (art. L. 223-5 du CASF).")
+    """Paramètres uniques (une seule ligne : ParametresEnfance.courant()). Un choix local précise la loi, il ne la
+    dépasse jamais : contrôlé à la saisie, à l'import CSV et dans les calculs."""
     duree_aed_mois = models.PositiveSmallIntegerField(
-        "AED : durée proposée (mois)", default=12, help_text="Selon votre règlement d'aide sociale (ex. : 6, 8 ou 12 mois).")
+        "AED : durée proposée (mois)", default=12, validators=[limite_administrative],
+        help_text="Selon votre règlement d'aide sociale (ex. : 6, 8 ou 12 mois).")
     duree_tisf_mois = models.PositiveSmallIntegerField(
-        "TISF : durée proposée (mois)", default=3, help_text="Selon votre règlement d'aide sociale.")
-    duree_judiciaire_mois = models.PositiveSmallIntegerField(
-        "Mesure judiciaire (AEMO, placement) : durée maximale (mois)", default=24,
-        help_text="Deux ans, renouvelable (art. 375 du code civil).")
-    duree_placement_jeune_mois = models.PositiveSmallIntegerField(
-        "Loi de 2026 – placement d'un jeune enfant : durée maximale (mois)", default=12)
-    age_placement_jeune = models.PositiveSmallIntegerField(
-        "Loi de 2026 – jeune enfant : moins de (ans)", default=3,
-        help_text="Âge au jour de la décision. Sert à la durée du placement et au rapport tous les six mois.")
-    # Suivi
-    delai_ppe_mois = models.PositiveSmallIntegerField("Projet pour l'enfant : à établir dans les (mois)", default=3)
-    rapport_mois = models.PositiveSmallIntegerField("Rapport de situation : tous les (mois)", default=12)
-    rapport_jeune_mois = models.PositiveSmallIntegerField("Rapport de situation, jeune enfant : tous les (mois)", default=6)
-    age_rapport_jeune = models.PositiveSmallIntegerField(
-        "Rapport de situation : jeune enfant, moins de (ans)", default=2, help_text="Avant la loi de 2026.")
-    delai_entourage_mois = models.PositiveSmallIntegerField(
-        "Loi de 2026 – accueil en urgence : évaluation de l'entourage dans les (mois)", default=3)
-    preavis_departement_mois = models.PositiveSmallIntegerField(
-        "Loi de 2026 – accueil hors du département : prévenir l'autre Département avant (mois)", default=1)
+        "TISF : durée proposée (mois)", default=3, validators=[limite_administrative],
+        help_text="Selon votre règlement d'aide sociale.")
+    delai_ppe_mois = models.PositiveSmallIntegerField(
+        "Projet pour l'enfant : délai local, plus court que la loi (mois)", null=True, blank=True,
+        validators=[limite_ppe], help_text="Vide : délai légal.")
+    rapport_mois = models.PositiveSmallIntegerField(
+        "Rapport de situation : rythme local, plus fréquent que la loi (mois)", null=True, blank=True,
+        validators=[limite_rapport], help_text="Vide : rythme légal.")
     alerte_jours = models.PositiveSmallIntegerField(
         "Alerte avant une échéance (jours)", default=60,
         help_text="Les échéances apparaissent en orange à partir de ce nombre de jours, en rouge une fois dépassées.")
@@ -61,7 +66,3 @@ class ParametresEnfance(models.Model):
     def courant(cls):
         obj, _ = cls.objects.get_or_create(pk=1)
         return obj
-
-    def loi_2026(self, jour):
-        """Les nouvelles règles s'appliquent-elles à une décision prise ce jour-là ?"""
-        return bool(self.date_loi_2026 and jour and jour >= self.date_loi_2026)

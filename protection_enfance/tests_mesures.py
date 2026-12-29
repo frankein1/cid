@@ -14,6 +14,7 @@
 renouvellement, lieux d'accueil. Données fictives."""
 from datetime import date, timedelta
 from io import StringIO
+from unittest import mock
 
 from dateutil.relativedelta import relativedelta
 from django.core.management import call_command
@@ -25,6 +26,7 @@ from core.identite import oublier_identite
 from core.models import IdentiteDepartement, Profil, User
 from mds.models import MDS, UserMDSProfile
 from messagerie.models import Message
+from protection_enfance import normes
 from protection_enfance.models import (EnfantIP, InformationPreoccupante, LieuAccueil, MesureProtection,
                                        ParametresEnfance, SuiviMesure)
 from protection_enfance.services import mesures as services
@@ -73,9 +75,10 @@ class Base(TestCase):
         return MesureProtection.objects.create(**champs)
 
     def loi(self, depuis=None):
-        p = ParametresEnfance.courant()
-        p.date_loi_2026 = depuis or self.j - timedelta(days=30)
-        p.save()
+        """Comme si la loi votée le 17/12/2026 était entrée en vigueur (il y a trente jours par défaut)."""
+        essai = mock.patch.object(normes, "DATE_LOI_2026", depuis or self.j - timedelta(days=30))
+        essai.start()
+        self.addCleanup(essai.stop)
 
     def client_de(self, user):
         c = Client(HTTP_HOST="localhost")
@@ -135,9 +138,11 @@ class ReglesTests(Base):
         self.assertIn("dépasse 12 mois", texte)
         self.assertIn("Aucun lieu d'accueil", texte)
         a = self.mesure(type_mesure="AED", mois=12, accord_parents="UN_SUR_DEUX")
-        self.assertIn("peut s'opposer", " ".join(services.attentions(a)))
+        texte = " ".join(services.attentions(a))
+        self.assertIn("peut s'opposer", texte)
+        self.assertIn("qui y vivent", texte)
         a.date_information_parent = self.j
-        self.assertEqual(services.attentions(a), [])
+        self.assertNotIn("peut s'opposer", " ".join(services.attentions(a)))
         ado = self.usager("TI-4", "Lou", self.j - relativedelta(years=17))
         self.assertIn("sera majeur", " ".join(services.attentions(self.mesure(ado, "AEMO"))))
 
@@ -312,3 +317,63 @@ class EcransTests(Base):
         from beneficiaire.archivage import exclus
         self.mesure()
         self.assertIn(self.grand.pk, exclus())
+
+
+class ReglesLegalesTests(Base):
+    def test_un_choix_local_ne_depasse_jamais_la_loi(self):
+        from django.core.exceptions import ValidationError
+        from core import parametres_import as P
+        p = ParametresEnfance.courant()
+        for champ, valeur in (("duree_aed_mois", 13), ("delai_ppe_mois", 4), ("rapport_mois", 0)):
+            setattr(p, champ, valeur)
+            with self.subTest(champ=champ), self.assertRaises(ValidationError):
+                p.full_clean()
+            p.refresh_from_db()
+        with self.assertRaises(P.ErreurImport):
+            P.importer("modele;champ;valeur\nParametresEnfance;delai_ppe_mois;6\n")
+        # même forcé en base, le délai légal l'emporte ; plus court, le choix local s'applique
+        m = self.mesure()
+        ParametresEnfance.objects.update(delai_ppe_mois=9)
+        self.assertEqual(self.libelles(m)["Projet pour l'enfant"], m.date_debut + relativedelta(months=3))
+        ParametresEnfance.objects.update(delai_ppe_mois=2, rapport_mois=6)
+        self.assertEqual(self.libelles(m)["Projet pour l'enfant"], m.date_debut + relativedelta(months=2))
+        self.assertEqual(self.libelles(m)["Rapport de situation"], m.date_debut + relativedelta(months=6))
+
+    def test_noyau_coherent(self):
+        self.assertEqual(len(normes.PAR_CODE), len(normes.REGLES))
+        self.assertIsNone(normes.DATE_LOI_2026)                       # à changer avec le texte publié, pas avant
+        for r in normes.REGLES:
+            with self.subTest(regle=r.code):
+                self.assertTrue(r.versions)
+                self.assertTrue(all(v.article and v.regle for v in r.versions))
+                self.assertTrue(all(v.source for v in r.versions if v.verifie))
+        self.assertEqual(normes.valeur("AGE_RAPPORT_JEUNE", self.j), 2)
+        self.loi()
+        self.assertEqual(normes.valeur("AGE_RAPPORT_JEUNE", self.j), 3)
+        self.assertEqual(normes.valeur("AGE_RAPPORT_JEUNE", self.j - timedelta(days=60)), 2)
+
+    def test_table_des_regles(self):
+        c = self.client_de(self.referente)
+        r = c.get("/protection-enfance/regles/")
+        self.assertContains(r, "Code civil, 375")
+        self.assertContains(r, "pas encore promulguée")
+        r = c.get("/protection-enfance/regles/?export=csv")
+        self.assertIn("DUREE_PLACEMENT_JEUNE", r.content.decode("utf-8-sig"))
+        self.assertEqual(self.client_de(self.agent("lola", "MDS_SECRETARIAT", self.mds) if Profil.objects.filter(
+            code="MDS_SECRETARIAT").exists() else User.objects.create_user("lola", password="x", matricule="LOLA")
+            ).get("/protection-enfance/regles/").status_code, 403)
+
+    def test_traces(self):
+        """Le journal garde la règle appliquée et chaque changement d'un choix local, avec l'ancienne valeur."""
+        from core.models import AuditLog
+        m = self.mesure(statut="A_COMPLETER")
+        services.activer(m, self.cadre)
+        self.assertIn("Code civil, 375", m.historique.first().commentaire)
+        ParametresEnfance.courant()
+        admin = User.objects.create_superuser("racine", password="x", matricule="RACINE")
+        c = self.client_de(admin)
+        c.post("/admin/protection_enfance/parametresenfance/1/change/", {
+            "duree_aed_mois": 6, "duree_tisf_mois": 3, "alerte_jours": 60, "delai_ppe_mois": "", "rapport_mois": ""})
+        self.assertEqual(ParametresEnfance.courant().duree_aed_mois, 6)
+        log = AuditLog.objects.filter(action="UPDATE", description__contains="AED").first()
+        self.assertEqual(log.details["changements"]["duree_aed_mois"]["avant"], "12")
