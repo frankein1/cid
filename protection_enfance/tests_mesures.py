@@ -255,9 +255,19 @@ class EcransTests(Base):
         m = MesureProtection.objects.get()
         self.assertContains(r, m.numero)
         self.assertEqual((m.enfant, m.statut, m.date_fin_prevue), (self.grand, "EN_COURS", services.fin_apres(self.j, 3)))
-        r = c.post(f"{URL}nouvelle/", {"code_enfant": "ti-2", "type_mesure": "JEUNE_MAJEUR", "mds": self.mds.pk,
-                                       "date_debut": self.j.isoformat()})
-        self.assertContains(r, "pas encore majeur")
+
+    def test_jeune_majeur_moins_de_21_ans_ou_mineur_emancipe(self):
+        c = self.client_de(self.cadre)
+        self.usager("TI-21", "Lou", self.j - relativedelta(years=21))
+        self.usager("TI-20", "Noa", self.j - relativedelta(years=20, months=6))
+        self.usager("TI-17", "Sacha", self.j - relativedelta(years=17))
+        def ouvrir(code):
+            return c.post(f"{URL}nouvelle/", {"code_enfant": code, "type_mesure": "JEUNE_MAJEUR", "mds": self.mds.pk,
+                                              "date_debut": self.j.isoformat()}, follow=True)
+        self.assertContains(ouvrir("TI-21"), "déjà 21 ans")
+        self.assertEqual(MesureProtection.objects.count(), 0)
+        self.assertContains(ouvrir("TI-20"), "Le jeune aura 21 ans")
+        self.assertContains(ouvrir("TI-17"), "émancipé")
 
     def test_suivi_fait_avancer_l_echeance(self):
         m = self.mesure(debut=self.j - timedelta(days=200))

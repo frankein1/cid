@@ -29,6 +29,8 @@ from protection_enfance.models.m_parametres import ParametresEnfance
 # Suite décidée par l'inspecteur → mesures que l'on peut ouvrir depuis l'IP
 TYPES_PAR_DECISION = {'AED': (AED, TISF), 'SAISINE_PROCUREUR': (AEMO, PLACEMENT)}
 
+AGE_FIN_JEUNE_MAJEUR = 21       # art. L. 222-5 du CASF : majeurs de moins de vingt et un ans, mineurs émancipés
+
 
 class MesureError(Exception):
     """Étape impossible : le message est affiché tel quel."""
@@ -147,6 +149,12 @@ def attentions(mesure, p=None):
         majorite = mesure.enfant.date_naissance + relativedelta(years=18)
         if mesure.date_fin_prevue > majorite:
             res.append(f"L'enfant sera majeur le {majorite:%d/%m/%Y}, avant la fin prévue de la mesure.")
+    if mesure.type_mesure == JEUNE_MAJEUR and mesure.enfant.date_naissance:
+        if mesure.date_debut and age_a(mesure.enfant, mesure.date_debut) < 18:
+            res.append("Le jeune est mineur au début de la mesure : elle n'est possible que s'il est émancipé.")
+        limite = mesure.enfant.date_naissance + relativedelta(years=AGE_FIN_JEUNE_MAJEUR)
+        if mesure.date_fin_prevue and mesure.date_fin_prevue >= limite:
+            res.append(f"Le jeune aura {AGE_FIN_JEUNE_MAJEUR} ans le {limite:%d/%m/%Y}, avant la fin prévue de la mesure.")
     if mesure.avec_accueil and mesure.statut == EN_COURS and not any(
             a.date_fin is None or a.date_fin >= timezone.localdate() for a in mesure.accueils.all()):
         res.append("Aucun lieu d'accueil en cours n'est indiqué.")

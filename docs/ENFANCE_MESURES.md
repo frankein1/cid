@@ -8,6 +8,7 @@ Registre des mesures d'un enfant suivi par l'aide sociale à l'enfance : aides �
 - **Depuis une IP** : quand l'inspecteur clôt l'IP par une AED ou une saisine du procureur, un bloc « Mesures de protection » propose d'ouvrir la mesure pour chaque enfant. L'enfant doit avoir un dossier dans CID. Pour une AED ou une TISF, la date de la décision est reprise ; pour une AEMO ou un placement, elle reste vide jusqu'à la décision du juge.
 - **À compléter, puis en cours** : une mesure peut être enregistrée incomplète. « Mettre en cours » exige la décision et la date de début ; la fin prévue est calculée si elle est vide.
 - **Renouvellement** : une nouvelle mesure reliée à la précédente. L'ancienne se termine quand la nouvelle est mise en cours ; le lieu d'accueil est repris.
+- **Jeunes majeurs** : la mesure est ouverte aux moins de 21 ans et aux mineurs émancipés (art. L. 222-5 du CASF) ; CID signale une fin prévue après les 21 ans.
 - **Lieux d'accueil successifs** : le lieu précédent s'arrête la veille de l'arrivée ; un accueil relais s'ajoute au lieu principal.
 - **Suivi** : projet pour l'enfant, rapport de situation, évaluation de l'entourage, synthèse, audience, visite. Les trois premiers font avancer les échéances.
 - **Échéances** : en orange quand elles approchent, en rouge une fois dépassées, sur la fiche et dans la liste (compteurs cliquables). CID prévient et ne bloque jamais une décision déjà prise. Aucun message automatique n'est envoyé pour une échéance.

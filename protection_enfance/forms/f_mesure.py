@@ -96,8 +96,8 @@ class MesureForm(forms.ModelForm):
             self.add_error('date_fin_prevue', "La fin prévue ne peut pas précéder le début.")
         if enfant and type_mesure and debut:
             age = services.age_a(enfant, debut)
-            if type_mesure == JEUNE_MAJEUR and age is not None and age < 18:
-                self.add_error('date_debut', "L'enfant n'est pas encore majeur à cette date.")
+            if type_mesure == JEUNE_MAJEUR and age is not None and age >= services.AGE_FIN_JEUNE_MAJEUR:
+                self.add_error('date_debut', "Cette personne a déjà 21 ans à cette date (art. L. 222-5 du CASF).")
             elif type_mesure != JEUNE_MAJEUR and age is not None and age >= 18:
                 self.add_error('date_debut', "Cette personne est majeure à cette date.")
         referent, mds = cd.get('referent'), cd.get('mds')
