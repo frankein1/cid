@@ -46,6 +46,9 @@ pypdfium2==5.13.0
 # msgraph-core==1.0.0
 # microsoft-graph-client==0.2.1
 
+# Hachage des mots de passe en Argon2 (PASSWORD_HASHERS, cid/settings.py)
+argon2-cffi==25.1.0
+
 # Utilitaires supplémentaires
 python-dateutil==4.0.0
 whitenoise==6.12.0
