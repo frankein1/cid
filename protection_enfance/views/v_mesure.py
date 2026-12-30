@@ -89,12 +89,15 @@ def mesure_liste(request):
     page = Paginator(qs.order_by('date_fin_prevue', 'pk'), 25).get_page(request.GET.get('page'))
     for m in page:
         m.prochaines = services.echeances(m, p=p)[:2]
+    from protection_enfance.services.dossiers import sorties_a_revoir
+    from protection_enfance.views.v_dossiers import onglets
     params = request.GET.copy()
     params.pop('page', None)
     return render(request, 'protection_enfance/mesure_liste.html', {
         'page_obj': page, 'compteurs': compteurs, 'types': TYPES, 'statuts': STATUTS_MESURE, 'statut': statut,
         'type_mesure': type_mesure, 'alerte': alerte, 'q': q, 'mes': request.GET.get('mes') == 'oui',
-        'peut_creer': peut_creer(user), 'query': params.urlencode(), 'parametres': p})
+        'peut_creer': peut_creer(user), 'query': params.urlencode(), 'parametres': p,
+        'sorties': sorties_a_revoir(base), 'onglets': onglets(user, 'mesures')})
 
 
 @login_required
@@ -146,8 +149,9 @@ def _fiche(request, mesure, status=200, **formulaires):
     autres = [m for m in MesureProtection.objects.filter(enfant=mesure.enfant).exclude(pk=mesure.pk)
               .select_related('mds')]
     ctx = {
-        'm': mesure, 'echeances': services.echeances(mesure, p=p), 'attentions': services.attentions(mesure, p),
-        'accueils': mesure.accueils.all(), 'suivis': mesure.suivis.select_related('auteur'),
+        'm': mesure, 'echeances': services.echeances(mesure, p=p), 'attentions': services.attentions(mesure),
+        'accueils': mesure.accueils.select_related('assistant'),
+        'acces_af': user.is_superuser or user.a_la_capacite('af_gerer'), 'suivis': mesure.suivis.select_related('auteur'),
         'historique': mesure.historique.select_related('user')[:40],
         'autres': [(m, m.peut_voir(user)) for m in autres],
         'suivante': MesureProtection.objects.filter(precedente=mesure).first(),

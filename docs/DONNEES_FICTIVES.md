@@ -42,6 +42,8 @@ Sur Render, `render_start.py` lance `init2` puis `init_demo` à chaque démarrag
 | `cadre_sl1` | Cadre Service Logement | Service Logement – cadres et adjoint | (départemental) | Prévention des expulsions : tout, y compris supprimer un dossier saisi par erreur ; statistiques |
 | `agent_sl1` | Agent Service Logement | Service Logement – agents administratifs | (départemental) | Saisir la fiche de liaison, affecter à une MDS, suivre les étapes |
 | `secr_sl1` | Secrétaire Service Logement | Service Logement – secrétariat | (départemental) | Statistiques de la prévention des expulsions (lecture seule) |
+| `accfam_f1` | Agent Accueil familial 1 | Service de l'accueil familial | (départemental) | Agréments des assistants familiaux |
+| `adoption_a1` | Agent Adoption 1 | Service adoption | (départemental) | Candidatures à l'adoption, pupilles de l'État |
 
 Le **super-administrateur** n'est pas créé ici : `install` le crée avec le mot de passe de la variable `ADMIN_PASSWORD`.
 
@@ -130,6 +132,16 @@ Les textes de refus des codes 1 à 3 sont remplis avec des **textes d'exemple**,
 | PEREZ Mila | **AEMO** commencée il y a un mois | `as1_mds1` |
 | CHERIF Adam | **AED à compléter** : dates, accord et référent à saisir | `chef_mds1` ou `ief_p1` |
 | GARNIER Rose | **TISF**, projet pour l'enfant en retard | `as2_mds1` |
+
+## Autres dossiers de l'aide sociale à l'enfance
+
+| Dossier | Situation | À tester avec |
+|---|---|---|
+| VIDAL Nolan | **Demande de jeune majeur** à décider | `chef_mds1` (décider), `as1_mds1` (référent) |
+| EXEMPLE Sofiane | Sorti de l'ASE : **entretien** des six mois en retard | `as1_mds1` |
+| EXEMPLE Nadia, MODELE Karim | **Assistants familiaux** : agrément à renouveler, demande en instruction | `accfam_f1` |
+| MODELE Julie et Antoine, EXEMPLE Sonia | **Adoption** : instruction en cours, confirmation annuelle en retard | `adoption_a1` |
+| EXEMPLE Inès | **Pupille de l'État** : bilan et projet de vie à faire | `adoption_a1`, `ief_p1` |
 
 ## RSA – Insertion
 

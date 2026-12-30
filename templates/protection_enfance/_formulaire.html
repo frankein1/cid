@@ -1,0 +1,8 @@
+{# templates/protection_enfance/_formulaire.html : tous les champs d'un formulaire, cases à cocher sur une ligne #}
+{% if form.non_field_errors %}<div class="p-3 rounded-lg bg-red-100 text-red-800 text-sm">{{ form.non_field_errors }}</div>{% endif %}
+<div class="grid grid-cols-1 {{ colonnes }} gap-4">
+    {% for f in form %}
+    {% if f.field.widget.input_type == 'checkbox' and not f.field.choices %}<div><label class="flex items-center gap-2 text-sm pt-2">{{ f }} {{ f.label }}</label>{% for e in f.errors %}<p class="text-sm text-red-600">{{ e }}</p>{% endfor %}</div>
+    {% else %}{% include "protection_enfance/_champ.html" %}{% endif %}
+    {% endfor %}
+</div>

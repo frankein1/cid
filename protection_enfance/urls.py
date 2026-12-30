@@ -12,7 +12,7 @@
 # protection_enfance/urls.py
 from django.urls import path
 
-from protection_enfance.views import v_evaluation, v_ip, v_mesure, v_pief, v_stats
+from protection_enfance.views import v_dossiers, v_evaluation, v_ip, v_mesure, v_pief, v_regles, v_stats
 
 app_name = 'protection_enfance'
 
@@ -52,6 +52,14 @@ urlpatterns = [
 
     # Mesures de protection (AED, AEMO, TISF, accueils et placements)
     path('ip/<str:ip_id>/mesures/', v_mesure.ip_ouvrir_mesures, name='ip_ouvrir_mesures'),
+    path('ase/', v_dossiers.ase, name='ase'),
+    path('regles/', v_regles.regles, name='regles'),
+    path('dossiers/<slug:genre>/', v_dossiers.dossier_liste, name='dossier_liste'),
+    path('dossiers/<slug:genre>/nouveau/', v_dossiers.dossier_saisie, name='dossier_creer'),
+    path('dossiers/<slug:genre>/<str:numero>/', v_dossiers.dossier_detail, name='dossier_detail'),
+    path('dossiers/<slug:genre>/<str:numero>/modifier/', v_dossiers.dossier_saisie, name='dossier_modifier'),
+    path('dossiers/<slug:genre>/<str:numero>/decision/', v_dossiers.dossier_decision, name='dossier_decision'),
+    path('dossiers/<slug:genre>/<str:numero>/etape/', v_dossiers.dossier_etape, name='dossier_etape'),
     path('mesures/', v_mesure.mesure_liste, name='mesure_liste'),
     path('mesures/nouvelle/', v_mesure.mesure_saisie, name='mesure_creer'),
     path('mesures/accueil/<int:pk>/avis/', v_mesure.accueil_avis, name='accueil_avis'),

@@ -18,7 +18,8 @@ Registre des mesures de protection de l'enfance : une mesure = un enfant.
 
 Une mesure « à compléter » vient d'une IP : la décision est prise, les dates restent à saisir. Un renouvellement est
 une nouvelle mesure reliée à la précédente (une décision = une ligne). Les lieux d'accueil successifs sont gardés.
-Les échéances sont calculées dans services/mesures.py, avec les délais de ParametresEnfance.
+Les échéances sont calculées dans services/mesures.py, avec les règles légales de normes.py et les choix
+locaux de ParametresEnfance.
 """
 from django.conf import settings
 from django.db import models
@@ -200,6 +201,8 @@ class LieuAccueil(models.Model):
     mesure = models.ForeignKey(MesureProtection, on_delete=models.CASCADE, related_name='accueils')
     type_lieu = models.CharField("Type d'accueil", max_length=20, choices=TYPES_LIEU)
     designation = models.CharField("Établissement ou personne", max_length=200)
+    assistant = models.ForeignKey('protection_enfance.AssistantFamilial', on_delete=models.PROTECT, null=True, blank=True,
+                                  related_name='accueils', verbose_name="Assistant familial agréé")
     code_postal = models.CharField("Code postal", max_length=10, blank=True)
     ville = models.CharField(max_length=100, blank=True)
     date_debut = models.DateField("Arrivée")
@@ -248,6 +251,8 @@ TYPES_SUIVI = [
     ('SYNTHESE', "Réunion de synthèse"),
     ('AUDIENCE', "Audience"),
     ('VISITE', "Visite, rencontre avec l'enfant ou la famille"),
+    ('ENT_MAJORITE', "Entretien avant la majorité"),
+    ('ENT_SORTIE', "Entretien après la sortie"),
     ('AUTRE', "Autre"),
 ]
 

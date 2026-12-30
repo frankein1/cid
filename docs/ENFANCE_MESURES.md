@@ -1,6 +1,6 @@
 # Mesures de protection de l'enfance
 
-Registre des mesures d'un enfant suivi par l'aide sociale à l'enfance : aides à domicile, AEMO, accueils et placements, avec leurs échéances. Menu **Accompagnement → Mesures de protection**.
+Registre des mesures d'un enfant suivi par l'aide sociale à l'enfance : aides à domicile, AEMO, accueils et placements, avec leurs échéances. Menu **Accompagnement → Aide sociale à l'enfance**, onglet « Mesures ».
 
 ## Ce que fait le module
 
@@ -25,31 +25,15 @@ Les autres agents ne voient ni la mesure ni son existence sur la fiche de l'enfa
 
 Sur un serveur déjà installé, la migration donne `ase_piloter` aux profils qui pilotent les IP et `ase_referent` à ceux qui les évaluent. Il n'y a pas de commande à lancer.
 
-## Délais réglables
+## Règles légales et choix locaux
 
-Administration → **Paramètres des mesures de protection** (aussi dans l'import général des paramètres).
+Les règles de la loi ne se modifient pas dans CID : elles sont dans l'onglet « Règles légales », avec leur article. Voir `ENFANCE_REGLES.md`, y compris pour activer la loi votée le 17 décembre 2026.
 
-| Règle | Avant la loi de 2026 | Avec la loi de 2026 |
-|---|---|---|
-| Mesure administrative | 12 mois au plus | inchangé |
-| AEMO | 24 mois au plus | inchangé |
-| Placement | 24 mois au plus | 12 mois si l'enfant a moins de 3 ans le jour de la décision, 24 mois sinon |
-| Renouvellement d'un placement | – | motif demandé |
-| Projet pour l'enfant | 3 mois | inchangé |
-| Rapport de situation | 12 mois ; 6 mois avant 2 ans | 6 mois avant 3 ans |
-| Placement en urgence | – | évaluation de l'entourage sous 3 mois |
-| Accueil hors du département | – | l'autre Département prévenu 1 mois avant, sans délai en urgence |
-| Accord d'un seul des deux parents | signalé comme non prévu | possible ; date d'information de l'autre parent demandée |
-
-### La loi votée le 17 décembre 2026
-
-Source : [texte de la commission mixte paritaire](https://www.senat.fr/leg/pjl26-234.html). Le Conseil constitutionnel a été saisi le 28 décembre 2026 et la loi n'est pas promulguée à la date de ce document.
-
-**Les nouvelles règles sont donc prêtes mais inactives.** Une fois la loi publiée au Journal officiel, vérifier le texte définitif et ses dates d'entrée en vigueur, corriger les délais si besoin, puis saisir la date dans « applicable à partir du ». Seules les décisions prises à partir de cette date suivent les nouvelles règles ; le rapport de situation, lui, change de rythme dès cette date pour toutes les mesures en cours.
+Le Département règle seulement ce que la loi lui laisse, dans Administration → **Paramètres des mesures de protection** : durée proposée d'une AED et d'une TISF, délai d'alerte, et délais plus courts que la loi pour le projet pour l'enfant et le rapport de situation.
 
 ## Pas encore fait
 
-- Agrément des assistants familiaux et accueils relais (contrôles périodiques) : prochaine étape.
-- Délaissement parental, suppléance parentale, adoption, pupilles de l'État.
-- Dossier numérique partagé et référentiels nationaux des logiciels de protection de l'enfance : décrets et arrêtés attendus.
 - Pièces de la GED rattachées à une mesure, trames du projet pour l'enfant et du rapport de situation, statistiques.
+- Dossier numérique partagé et référentiels nationaux des logiciels de protection de l'enfance : décrets et arrêtés attendus.
+
+Jeunes majeurs, assistants familiaux, adoption et pupilles : voir `ENFANCE_DOSSIERS.md`.

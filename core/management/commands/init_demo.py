@@ -48,6 +48,8 @@ COMPTES = [
     ("medecin_pi1", "Médecin", "Pôle insertion", "POLE_INSERTION_MEDECIN", None),
     ("cadre_sl1", "Cadre", "Service Logement", "SL_CADRE", None),
     ("secr_sl1", "Secrétaire", "Service Logement", "SL_SECRETARIAT", None),
+    ("accfam_f1", "Agent", "Accueil familial 1", "ACCUEIL_FAMILIAL", None),
+    ("adoption_a1", "Agent", "Adoption 1", "ADOPTION", None),
     ("agent_sl1", "Agent", "Service Logement", "SL_AGENT_ADMINISTRATIF", None),
 ]
 
@@ -108,8 +110,10 @@ LIENS = [
 RGPD_DEMO = [("RGPD1-HUG", "M.", "FERRAND", "Hugo", 44, 40, None),
              ("RGPD2-YAS", "MME", "OUALI", "Yasmine", 31, 52, None),
              ("RGPD3-ODI", "MME", "MARCHETTI", "Odile", 67, 60, 14)]
+# Dossiers ASE sans famille dans le jeu (code, civilité, nom, prénom, âge en mois)
+ASE_DEMO = [("ASE1-INE", "MME", "EXEMPLE", "Inès", 30), ("ASE2-SOF", "M.", "EXEMPLE", "Sofiane", 226)]
 CODES_DEMO = ["FAM1-JEA", "FAM2-SOP", "FAM2-PAU", "FAM3-CLA", "FAM3-MAR", "API-JUL", "API-FRA"] + \
-             [f"{f}-{p[0]}" for f, ps in FAMILLES.items() for p in ps] + [r[0] for r in RGPD_DEMO]
+             [f"{f}-{p[0]}" for f, ps in FAMILLES.items() for p in ps] + [r[0] for r in RGPD_DEMO + ASE_DEMO]
 
 
 def type_aide(code):
@@ -209,6 +213,7 @@ class Command(BaseCommand):
             self.cap_regie()
             self.ip()
             self.mesures_protection()
+            self.dossiers_ase()
             self.planning()
             self.ateliers()
             self.budgets()
@@ -299,7 +304,12 @@ class Command(BaseCommand):
         mesures = MesureProtection.objects.filter(enfant__in=benefs)
         Message.objects.filter(content_type=ContentType.objects.get_for_model(MesureProtection),
                                object_id__in=list(mesures.values_list("pk", flat=True))).delete()
+        from protection_enfance.models import AssistantFamilial, CandidatureAdoption, DemandeJeuneMajeur, Pupille
+        DemandeJeuneMajeur.objects.filter(jeune__in=benefs).delete()
+        Pupille.objects.filter(enfant__in=benefs).delete()
+        CandidatureAdoption.objects.filter(notes__startswith="[démo]", pupilles__isnull=True).delete()
         mesures.delete()
+        AssistantFamilial.objects.filter(notes__startswith="[démo]", accueils__isnull=True).delete()
         aides = list(DemandeAide.objects.filter(beneficiaire__in=benefs).values_list("pk", flat=True))
         ips = InformationPreoccupante.objects.filter(famille__in=benefs).exclude(   # l'IP d'init2 est gardée
             historique_actions__action__startswith="IP de démonstration créée (init2)")
@@ -720,6 +730,59 @@ class Command(BaseCommand):
         creer("FAM9-ROS", "TISF", J - relativedelta(months=4), 6, referent=self.ts_b, accord_parents="SEUL_TITULAIRE",
               decidee_par="Inspecteur enfance famille", service_executant="Association Exemple (fictif)")
         self.stdout.write("✅ Mesures de protection : placement, AEMO, AED à compléter, TISF avec une échéance dépassée")
+
+    def dossiers_ase(self):
+        """Une situation à traiter par écran : jeunes majeurs, assistants familiaux, adoption, pupilles."""
+        from beneficiaire.models import Beneficiaire
+        from protection_enfance.models import (AssistantFamilial, CandidatureAdoption, DemandeJeuneMajeur, EtapeAssistant,
+                                               EtapeCandidature, EtapePupille, LieuAccueil, MesureProtection, Pupille)
+        from protection_enfance.services.mesures import fin_apres
+        J, il_y_a, demo = self.j, lambda **k: self.j - relativedelta(**k), "[démo] Dossier fictif."
+        for code, civ, nom, prenom, age in ASE_DEMO:
+            self.b[code], _ = Beneficiaire.tous.get_or_create(code_interne=code, defaults={
+                "civilite": civ, "nom": nom, "prenom": prenom, "date_naissance": il_y_a(months=age),
+                "adresse": "2 rue de l'Exemple", "code_postal": "13813", "ville": "Adminville", "mds": self.mds1,
+                "statut": "ACTIF", "cree_par": self.ts})
+        # jeunes majeurs : une demande à décider, un entretien après la sortie en retard
+        DemandeJeuneMajeur.objects.create(
+            jeune=self.b["FAM4-NOL"], date_demande=il_y_a(days=10), mds=self.b["FAM4-NOL"].mds, referent=self.ts,
+            ase_avant_majorite=True, ressources_insuffisantes=True, soutien_insuffisant=True, cree_par=self.ts,
+            besoins=["LOGEMENT", "EMPLOI", "RESSOURCES"], projet="Terminer son apprentissage et trouver un logement (fictif).")
+        MesureProtection.objects.create(
+            enfant=self.b["ASE2-SOF"], type_mesure="PLACEMENT", statut="TERMINEE", mds=self.mds1, referent=self.ts,
+            cree_par=self.cadre, date_decision=il_y_a(months=19), date_debut=il_y_a(months=19), date_fin_prevue=il_y_a(months=6),
+            date_fin_reelle=il_y_a(months=6, days=5))
+        # assistants familiaux : un agrément à renouveler, une instruction en cours
+        debut = il_y_a(months=56)
+        agree = AssistantFamilial.objects.create(
+            nom="EXEMPLE", prenom="Nadia", adresse="9 rue de l'Exemple", code_postal="13814", ville="Ville Centre",
+            employeur="Département (fictif)", date_demande=il_y_a(months=60), date_dossier_complet=il_y_a(months=59),
+            statut="AGREE", date_decision=debut, date_debut=debut, date_fin=fin_apres(debut, 60), places=2, notes=demo)
+        for t, mois in (("STAGE", 55), ("VISITE", 20), ("FORMATION", 30)):
+            EtapeAssistant.objects.create(dossier=agree, type_etape=t, date=il_y_a(months=mois), commentaire="Fictif.")
+        LieuAccueil.objects.filter(mesure__enfant=self.b["FAM8-NOE"], type_lieu="ASSISTANT_FAMILIAL").update(
+            assistant=agree, designation="Nadia EXEMPLE")
+        AssistantFamilial.objects.create(
+            nom="MODELE", prenom="Karim", ville="Bourg-Littoral", code_postal="13815", date_demande=il_y_a(months=4),
+            date_dossier_complet=il_y_a(months=3), notes=demo)
+        # adoption : une candidature en instruction, une agréée
+        couple = dict(situation="MARIES", nom="MODELE", prenom="Julie", date_naissance=il_y_a(years=39), nom_2="MODELE",
+                      prenom_2="Antoine", date_naissance_2=il_y_a(years=41), vie_commune_depuis=il_y_a(years=9),
+                      ville="Ville Centre", code_postal="13814", projet="Accueillir un enfant de moins de cinq ans (fictif).", notes=demo)
+        c = CandidatureAdoption.objects.create(date_demande=il_y_a(months=8), date_information=il_y_a(months=7),
+                                               date_confirmation=il_y_a(months=6), **couple)
+        EtapeCandidature.objects.create(dossier=c, type_etape="SOCIALE", date=il_y_a(months=2), commentaire="Fictif.")
+        decision = il_y_a(months=13)
+        CandidatureAdoption.objects.create(**{
+            **couple, "situation": "SEUL", "nom": "EXEMPLE", "prenom": "Sonia", "nom_2": "", "prenom_2": "", "date_naissance_2": None,
+            "vie_commune_depuis": None, "statut": "AGREE", "avis_commission": "FAVORABLE", "date_commission": decision,
+            "date_decision": decision, "date_fin": fin_apres(decision, 60)}, date_demande=il_y_a(months=24),
+            date_information=il_y_a(months=23), date_confirmation=il_y_a(months=22))
+        # pupille admise : bilan et projet de vie à faire
+        p = Pupille.objects.create(enfant=self.b["ASE1-INE"], cas="6", date_recueil=il_y_a(months=2), mds=self.mds1,
+                                   tuteur="Représentant de l'État (fictif)", statut="ADMIS", date_arrete=il_y_a(months=1), notes=demo)
+        EtapePupille.objects.create(dossier=p, type_etape="NOTIFICATION", date=il_y_a(days=20), commentaire="Fictif.")
+        self.stdout.write("✅ ASE : jeune majeur à décider, 2 assistants familiaux, 2 candidatures à l'adoption, 1 pupille")
 
     # ------------------------------------------------------------------ RSA – insertion
     def insertion(self):

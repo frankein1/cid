@@ -1,0 +1,44 @@
+<!-- templates/protection_enfance/regles.html -->
+{% extends "base.html" %}
+{% block title %}Règles légales de la protection de l'enfance{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    {% include "protection_enfance/_onglets.html" %}
+    <div class="flex flex-wrap justify-between items-end gap-3 mb-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800"><i class="fas fa-scale-balanced text-purple-600 mr-2"></i>Règles légales</h1>
+            <p class="text-sm text-gray-500">Ce que CID applique, l'article qui l'impose et la fonction concernée. Version {{ version }}.</p>
+        </div>
+        <a href="?export=csv" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-sm font-semibold hover:bg-gray-50"><i class="fas fa-file-csv mr-1"></i>Exporter (CSV)</a>
+    </div>
+    <div class="bg-purple-50 border border-purple-200 rounded-xl p-4 mb-6 text-sm text-purple-900 space-y-1">
+        <p>Ces règles sont verrouillées : elles changent avec une nouvelle version de CID. Le Département règle seulement les choix affichés en bas de page.</p>
+        <p>{% if date_loi %}La loi votée le 17 décembre 2026 s'applique aux décisions prises à partir du {{ date_loi|date:"d/m/Y" }}.{% else %}La <a class="underline" href="{{ source_loi }}" target="_blank" rel="noopener">loi votée le 17 décembre 2026</a> n'est pas encore promulguée : ses règles sont affichées, mais pas appliquées.{% endif %}</p>
+        {% if nb_a_valider %}<p>{{ nb_a_valider }} références sur {{ nb_versions }} restent à valider sur le texte officiel.</p>{% endif %}
+    </div>
+    {% for domaine, regles in domaines %}
+    <section class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6 overflow-x-auto">
+        <h2 class="font-bold text-gray-800 px-4 pt-4">{{ domaine }}</h2>
+        <table class="min-w-full text-sm mt-2">
+            <thead class="text-xs text-gray-500 uppercase"><tr><th class="px-4 py-2 text-left w-1/4">Règle</th><th class="px-4 py-2 text-left">Contenu et article</th><th class="px-4 py-2 text-left w-40">État</th><th class="px-4 py-2 text-left w-1/5">Dans CID</th></tr></thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for r in regles %}{% for v in r.versions %}
+                <tr class="align-top">
+                    <td class="px-4 py-3 font-semibold">{% if forloop.first %}{{ r.libelle }}{% endif %}</td>
+                    <td class="px-4 py-3">{% if v.valeur is not None %}<b>{{ v.valeur }} {{ r.unite }}</b> · {% endif %}{{ v.regle }}
+                        <span class="block text-xs text-gray-500">{{ v.article }}{% if v.texte == 'LOI_2026' %} · loi votée le 17/12/2026{% endif %}{% if v.source %} · <a href="{{ v.source }}" class="text-blue-700 hover:underline" target="_blank" rel="noopener">source</a>{% endif %}</span></td>
+                    <td class="px-4 py-3"><span class="px-2 py-1 rounded text-xs {% if v.etat == 'Vérifiée' %}bg-green-100 text-green-800{% elif v.etat == 'Article à valider' %}bg-amber-100 text-amber-800{% else %}bg-purple-100 text-purple-800{% endif %}">{{ v.etat }}</span></td>
+                    <td class="px-4 py-3 text-gray-700">{% if forloop.first %}{{ r.fonction }}{% endif %}</td>
+                </tr>
+                {% endfor %}{% endfor %}
+            </tbody>
+        </table>
+    </section>
+    {% endfor %}
+    <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-4" id="locaux">
+        <h2 class="font-bold text-gray-800 mb-2">Choix du Département</h2>
+        <ul class="text-sm space-y-1">{% for libelle, valeur in locaux %}<li>{{ libelle }} : <b>{{ valeur|default_if_none:"non réglé" }}</b></li>{% endfor %}</ul>
+        <p class="text-xs text-gray-500 mt-2">Réglables en administration, dans les limites de la loi. Chaque modification est inscrite au journal d'activité.</p>
+    </section>
+</div>
+{% endblock %}

@@ -67,9 +67,10 @@ CHAMPS_EFFACES = {"telephone", "telephone_mobile", "telephone_fixe", "nir", "num
                   "reorientation_precision", "precision_notification", "famille_libelle",
                   "colocataire", "numero_allocataire", "numero_exploc", "nud", "reponse", "reponse_detail",
                   "structure_libre", "operateur_libre", "motif_autre", "tribunal", "heure_audience",
-                  "reference_decision", "designation", "service_executant", "decidee_par"}
-CHAMPS_NOM = {"nom", "nom_usage", "nom_famille"}
-CHAMPS_PRENOM = {"prenom"}
+                  "reference_decision", "designation", "service_executant", "decidee_par", "employeur", "tuteur",
+                  "derogation"}
+CHAMPS_NOM = {"nom", "nom_2", "nom_usage", "nom_famille"}
+CHAMPS_PRENOM = {"prenom", "prenom_2"}
 CHAMPS_TEXTE_COURT = {"objet", "commentaire", "objet_libelle", "utilisateur_nom", "titre", "adresse", "resume",
                       "conclusion", "motif_non_retenue", "motif_non_integration", "preconisation",
                       "suite_a_donner", "orientation_precision"}

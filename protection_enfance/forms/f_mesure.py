@@ -14,6 +14,7 @@ from django import forms
 from django.db.models import Q
 from django.utils import timezone
 
+from protection_enfance import normes
 from protection_enfance.models import LieuAccueil, MesureProtection, SuiviMesure
 from protection_enfance.models.m_mesure import (AEMO, CAP_PIEF, CAP_REFERENT_ASE, EN_COURS, JEUNE_MAJEUR,
                                                 MOTIFS_FIN, PLACEMENT)
@@ -96,7 +97,7 @@ class MesureForm(forms.ModelForm):
             self.add_error('date_fin_prevue', "La fin prévue ne peut pas précéder le début.")
         if enfant and type_mesure and debut:
             age = services.age_a(enfant, debut)
-            if type_mesure == JEUNE_MAJEUR and age is not None and age >= services.AGE_FIN_JEUNE_MAJEUR:
+            if type_mesure == JEUNE_MAJEUR and age is not None and age >= normes.valeur('AGE_FIN_JEUNE_MAJEUR', debut):
                 self.add_error('date_debut', "Cette personne a déjà 21 ans à cette date (art. L. 222-5 du CASF).")
             elif type_mesure != JEUNE_MAJEUR and age is not None and age >= 18:
                 self.add_error('date_debut', "Cette personne est majeure à cette date.")
@@ -118,17 +119,30 @@ class MesureForm(forms.ModelForm):
 
 
 class LieuAccueilForm(forms.ModelForm):
+    """L'assistant familial se choisit dans la liste des agréés ; son nom et son adresse sont repris."""
     class Meta:
         model = LieuAccueil
-        fields = ['type_lieu', 'designation', 'code_postal', 'ville', 'date_debut', 'date_fin', 'date_avis_departement']
+        fields = ['type_lieu', 'assistant', 'designation', 'code_postal', 'ville', 'date_debut', 'date_fin', 'date_avis_departement']
         widgets = {'date_debut': _date(), 'date_fin': _date(), 'date_avis_departement': _date()}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        from protection_enfance.models import AssistantFamilial
+        self.fields['assistant'].queryset = AssistantFamilial.objects.filter(statut='AGREE')
+        self.fields['assistant'].label_from_instance = lambda a: f"{a.nom.upper()} {a.prenom} ({a.ville or a.numero})"
+        self.fields['designation'].required = False
         _styler(self)
 
     def clean(self):
         cd = super().clean()
+        a = cd.get('assistant')
+        if a and cd.get('type_lieu') not in ('ASSISTANT_FAMILIAL', 'ACCUEIL_RELAIS'):
+            self.add_error('assistant', "Choisissez le type « Assistant familial » ou « Accueil relais ».")
+        elif a:
+            cd['designation'] = cd.get('designation') or f"{a.prenom} {a.nom.upper()}"
+            cd['code_postal'], cd['ville'] = cd.get('code_postal') or a.code_postal, cd.get('ville') or a.ville
+        elif not cd.get('designation'):
+            self.add_error('designation', "Indiquez l'établissement ou la personne.")
         if cd.get('date_debut') and cd.get('date_fin') and cd['date_fin'] < cd['date_debut']:
             self.add_error('date_fin', "Le départ ne peut pas précéder l'arrivée.")
         return cd

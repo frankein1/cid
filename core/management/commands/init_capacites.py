@@ -73,6 +73,8 @@ CAPACITES = [
     ('ip_evaluer', "IP – Peut faire partie d'un binôme d'évaluation"),
     ('ase_piloter', "Mesures de protection – Ouvrir, renouveler et terminer les mesures de sa MDS (AED, AEMO, TISF, placements)"),
     ('ase_referent', "Mesures de protection – Peut être référent d'une mesure (suivi, lieux d'accueil)"),
+    ('af_gerer', "Assistants familiaux – Gérer les agréments (instruction, places, contrôles)"),
+    ('adoption_gerer', "Adoption – Gérer les candidatures et les pupilles de l'État"),
     ('av_piloter', "Adultes vulnérables – Piloter les situations de sa MDS (qualification, cellule, visa)"),
     ('av_evaluer', "Adultes vulnérables – Peut faire partie d'une cellule d'évaluation (référent)"),
     ('afase_controle', 'AFASE – UAGAF, unité administrative de gestion des aides financières (dossiers transmis par les MDS, demande de paiement au logiciel comptable)'),

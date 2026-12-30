@@ -44,7 +44,9 @@ MODELES_JOURNALISES = [
     "beneficiaire.Beneficiaire", "beneficiaire.LienFamilial", "beneficiaire.TransfertMDS",
     "ged.DocumentGED",
     "protection_enfance.InformationPreoccupante", "protection_enfance.MesureProtection",
-    "protection_enfance.LieuAccueil",
+    "protection_enfance.LieuAccueil", "protection_enfance.ParametresEnfance",
+    "protection_enfance.DemandeJeuneMajeur", "protection_enfance.AssistantFamilial",
+    "protection_enfance.CandidatureAdoption", "protection_enfance.Pupille",
     "AidFi.DemandeAFASE", "AidFi.DecisionAFASE",
     "planning.CreneauRdv",
     "insertion.ContratInsertion", "insertion.PrescriptionInsertion", "insertion.DemandeReorientation",
@@ -86,7 +88,7 @@ def beneficiaire_de(objet):
         return objet.personne_a
     if objet.__class__.__name__ == "LieuAccueil":
         objet = objet.mesure
-    for champ in ("beneficiaire", "famille", "enfant"):
+    for champ in ("beneficiaire", "famille", "enfant", "jeune"):
         try:
             valeur = getattr(objet, champ, None)
         except Exception:

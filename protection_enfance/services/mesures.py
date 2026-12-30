@@ -21,6 +21,7 @@ from dateutil.relativedelta import relativedelta
 from django.db import transaction
 from django.utils import timezone
 
+from protection_enfance import normes
 from protection_enfance.models.m_mesure import (A_COMPLETER, AED, AEMO, EN_COURS, ENTOURAGE, JEUNE_MAJEUR, PLACEMENT,
                                                 PPE, RAPPORT, TERMINEE, TISF, HistoriqueMesure, LieuAccueil,
                                                 MesureProtection)
@@ -28,8 +29,6 @@ from protection_enfance.models.m_parametres import ParametresEnfance
 
 # Suite décidée par l'inspecteur → mesures que l'on peut ouvrir depuis l'IP
 TYPES_PAR_DECISION = {'AED': (AED, TISF), 'SAISINE_PROCUREUR': (AEMO, PLACEMENT)}
-
-AGE_FIN_JEUNE_MAJEUR = 21       # art. L. 222-5 du CASF : majeurs de moins de vingt et un ans, mineurs émancipés
 
 
 class MesureError(Exception):
@@ -56,19 +55,22 @@ def age_a(enfant, jour):
 
 
 # ---------------------------------------------------------------------- durées
-def duree_max_mois(type_mesure, enfant, date_decision, p=None):
-    p = p or ParametresEnfance.courant()
+def regle_duree(type_mesure, enfant, date_decision):
+    """Code de la règle légale qui fixe la durée maximale de cette mesure."""
     if type_mesure == PLACEMENT:
-        age = age_a(enfant, date_decision)
-        if p.loi_2026(date_decision) and age is not None and age < p.age_placement_jeune:
-            return p.duree_placement_jeune_mois
-        return p.duree_judiciaire_mois
-    return p.duree_judiciaire_mois if type_mesure == AEMO else p.duree_administrative_mois
+        age, seuil = age_a(enfant, date_decision), normes.valeur('AGE_PLACEMENT_JEUNE', date_decision)
+        if seuil is not None and age is not None and age < seuil:
+            return 'DUREE_PLACEMENT_JEUNE'
+    return 'DUREE_JUDICIAIRE' if type_mesure in (PLACEMENT, AEMO) else 'DUREE_ADMINISTRATIVE'
+
+
+def duree_max_mois(type_mesure, enfant, date_decision):
+    return normes.valeur(regle_duree(type_mesure, enfant, date_decision), date_decision)
 
 
 def duree_proposee_mois(type_mesure, enfant, date_decision, p=None):
     p = p or ParametresEnfance.courant()
-    plafond = duree_max_mois(type_mesure, enfant, date_decision, p)
+    plafond = duree_max_mois(type_mesure, enfant, date_decision)
     return min(plafond, {AED: p.duree_aed_mois, TISF: p.duree_tisf_mois}.get(type_mesure, plafond))
 
 
@@ -92,8 +94,13 @@ def _derniere(mesures, type_suivi):
     return max(dates, default=None)
 
 
+def _court(legal, local):
+    return min(legal, local) if local else legal
+
+
 def echeances(mesure, aujourd_hui=None, p=None):
-    """Échéances d'une mesure en cours, de la plus proche à la plus lointaine."""
+    """Échéances d'une mesure en cours, de la plus proche à la plus lointaine. Le plus court du délai légal et du
+    délai local s'applique."""
     if mesure.statut != EN_COURS or not mesure.date_debut:
         return []
     p = p or ParametresEnfance.courant()
@@ -104,17 +111,22 @@ def echeances(mesure, aujourd_hui=None, p=None):
     if mesure.date_fin_prevue:
         dues.append(("Fin de la mesure", mesure.date_fin_prevue))
     if mesure.type_mesure != JEUNE_MAJEUR and _derniere(mesures, PPE) is None:
-        dues.append(("Projet pour l'enfant", origine + relativedelta(months=p.delai_ppe_mois)))
+        dues.append(("Projet pour l'enfant", origine + relativedelta(months=_court(normes.valeur('PPE', origine), p.delai_ppe_mois))))
     if mesure.type_mesure not in (TISF, JEUNE_MAJEUR):
         base = _derniere(mesures, RAPPORT) or origine
-        seuil = p.age_placement_jeune if p.loi_2026(aujourd_hui) else p.age_rapport_jeune
         age = age_a(mesure.enfant, base)
-        mois = p.rapport_jeune_mois if age is not None and age < seuil else p.rapport_mois
+        jeune = age is not None and age < normes.valeur('AGE_RAPPORT_JEUNE', aujourd_hui)
+        mois = _court(normes.valeur('RAPPORT_JEUNE' if jeune else 'RAPPORT', aujourd_hui), p.rapport_mois)
         dues.append(("Rapport de situation", base + relativedelta(months=mois)))
-    if (mesure.type_mesure == PLACEMENT and mesure.en_urgence and p.loi_2026(mesure.date_decision)
+    delai_entourage = normes.valeur('ENTOURAGE_URGENCE', mesure.date_decision)
+    if (mesure.type_mesure == PLACEMENT and mesure.en_urgence and delai_entourage
             and _derniere([mesure], ENTOURAGE) is None):
         dues.append(("Évaluation de l'entourage",
-                     mesure.date_decision + relativedelta(months=p.delai_entourage_mois)))
+                     mesure.date_decision + relativedelta(months=delai_entourage)))
+    if mesure.avec_accueil and mesure.type_mesure != JEUNE_MAJEUR and mesure.enfant.date_naissance:
+        entretien = mesure.enfant.date_naissance + relativedelta(years=normes.valeur('JM_ENTRETIEN_AVANT', aujourd_hui))
+        if entretien <= aujourd_hui + relativedelta(years=1) and _derniere(mesures, 'ENT_MAJORITE') is None:
+            dues.append(("Entretien avant la majorité", entretien))
     res = []
     for libelle, jour in dues:
         jours = (jour - aujourd_hui).days
@@ -124,17 +136,19 @@ def echeances(mesure, aujourd_hui=None, p=None):
 
 
 # ---------------------------------------------------------------------- points d'attention
-def attentions(mesure, p=None):
+def attentions(mesure):
     """Phrases d'alerte sur la mesure : jamais bloquantes."""
-    p = p or ParametresEnfance.courant()
     res = []
     if mesure.statut == TERMINEE:
         return res
-    loi = p.loi_2026(mesure.date_decision)
+    loi = normes.loi_2026(mesure.date_decision)
     if mesure.date_debut and mesure.date_fin_prevue:
-        maxi = duree_max_mois(mesure.type_mesure, mesure.enfant, mesure.date_decision, p)
+        maxi = duree_max_mois(mesure.type_mesure, mesure.enfant, mesure.date_decision)
         if mesure.date_fin_prevue > fin_apres(mesure.date_debut, maxi):
-            res.append(f"La durée dépasse {maxi} mois, le maximum prévu pour cette mesure.")
+            article = normes.version_applicable(
+                regle_duree(mesure.type_mesure, mesure.enfant, mesure.date_decision), mesure.date_decision).article
+            res.append(f"La durée dépasse {maxi} mois, le maximum prévu pour cette mesure ({article})" + (
+                ", sauf accueil de plus longue durée décidé par le juge." if mesure.type_mesure == PLACEMENT else "."))
     if mesure.type_mesure == PLACEMENT and loi and mesure.precedente_id and not mesure.motivation_renouvellement.strip():
         res.append("Le renouvellement d'un placement doit être spécialement motivé : indiquez le motif retenu par le juge.")
     if not mesure.judiciaire and mesure.statut == EN_COURS and not mesure.accord_parents:
@@ -143,7 +157,10 @@ def attentions(mesure, p=None):
         if not loi:
             res.append("L'accord d'un seul des deux parents n'est prévu que par la loi votée en décembre 2026, qui ne "
                        "s'applique pas à cette décision.")
-        elif not mesure.date_information_parent:
+        elif mesure.type_mesure in (AED, TISF):
+            res.append("Intervention au domicile : tous les titulaires de l'autorité parentale qui y vivent doivent "
+                       "donner leur accord.")
+        if loi and not mesure.date_information_parent:
             res.append("L'autre titulaire de l'autorité parentale peut s'opposer : indiquez quand il a été informé.")
     if mesure.type_mesure != JEUNE_MAJEUR and mesure.date_fin_prevue and mesure.enfant.date_naissance:
         majorite = mesure.enfant.date_naissance + relativedelta(years=18)
@@ -152,22 +169,31 @@ def attentions(mesure, p=None):
     if mesure.type_mesure == JEUNE_MAJEUR and mesure.enfant.date_naissance:
         if mesure.date_debut and age_a(mesure.enfant, mesure.date_debut) < 18:
             res.append("Le jeune est mineur au début de la mesure : elle n'est possible que s'il est émancipé.")
-        limite = mesure.enfant.date_naissance + relativedelta(years=AGE_FIN_JEUNE_MAJEUR)
+        age_limite = normes.valeur('AGE_FIN_JEUNE_MAJEUR', mesure.date_decision)
+        limite = mesure.enfant.date_naissance + relativedelta(years=age_limite)
         if mesure.date_fin_prevue and mesure.date_fin_prevue >= limite:
-            res.append(f"Le jeune aura {AGE_FIN_JEUNE_MAJEUR} ans le {limite:%d/%m/%Y}, avant la fin prévue de la mesure.")
+            res.append(f"Le jeune aura {age_limite} ans le {limite:%d/%m/%Y}, avant la fin prévue de la mesure.")
     if mesure.avec_accueil and mesure.statut == EN_COURS and not any(
             a.date_fin is None or a.date_fin >= timezone.localdate() for a in mesure.accueils.all()):
         res.append("Aucun lieu d'accueil en cours n'est indiqué.")
     for a in mesure.accueils.all():
-        if not a.hors_departement or not p.loi_2026(a.date_debut) or a.date_fin:
+        if a.assistant_id and not a.date_fin:
+            if a.assistant.statut != 'AGREE':
+                res.append(f"{a.designation} : l'agrément n'est pas en cours.")
+            elif a.assistant.type_agrement == 'RELAIS' and a.type_lieu != 'ACCUEIL_RELAIS':
+                res.append(f"{a.designation} : l'agrément ne permet que des accueils relais.")
+            elif a.assistant.places and len({x.mesure.enfant_id for x in a.assistant.accueils_en_cours()}) > a.assistant.places:
+                res.append(f"{a.designation} : plus d'enfants accueillis que de places agréées.")
+        preavis = normes.valeur('AVIS_DEPARTEMENT', a.date_debut)
+        if not a.hors_departement or not preavis or a.date_fin:
             continue
         if not a.date_avis_departement:
             res.append(f"{a.designation} est hors du département : prévenez le Département d'accueil "
-                       f"({p.preavis_departement_mois} mois avant l'arrivée, ou sans délai en urgence).")
+                       f"({preavis} mois avant l'arrivée, ou sans délai en urgence).")
         elif not mesure.en_urgence and a.date_avis_departement > a.date_debut - relativedelta(
-                months=p.preavis_departement_mois):
+                months=preavis):
             res.append(f"{a.designation} : le Département d'accueil a été prévenu moins de "
-                       f"{p.preavis_departement_mois} mois avant l'arrivée.")
+                       f"{preavis} mois avant l'arrivée.")
     return res
 
 
@@ -254,7 +280,11 @@ def activer(mesure, user):
     """La décision et les dates sont saisies : la mesure commence ; celle qu'elle renouvelle se termine."""
     mesure.statut = EN_COURS
     mesure.save()
-    journal(mesure, user, "Mesure en cours", f"Du {mesure.date_debut:%d/%m/%Y} au {mesure.date_fin_prevue:%d/%m/%Y}")
+    regle = normes.version_applicable(regle_duree(mesure.type_mesure, mesure.enfant, mesure.date_decision), mesure.date_decision)
+    # Trace utile à un contrôle : la règle appliquée ce jour-là et la version du noyau légal
+    journal(mesure, user, "Mesure en cours",
+            f"Du {mesure.date_debut:%d/%m/%Y} au {mesure.date_fin_prevue:%d/%m/%Y}. Durée maximale : {regle.valeur} mois "
+            f"({regle.article}), règles légales version {normes.VERSION_NOYAU}.")
     ancienne = mesure.precedente
     if ancienne and ancienne.statut == EN_COURS:
         dernier = accueil_principal_ouvert(ancienne)
@@ -263,7 +293,7 @@ def activer(mesure, user):
             LieuAccueil.objects.create(
                 mesure=mesure, type_lieu=dernier.type_lieu, designation=dernier.designation,
                 code_postal=dernier.code_postal, ville=dernier.ville, date_debut=mesure.date_debut,
-                date_avis_departement=dernier.date_avis_departement, saisi_par=user)
+                date_avis_departement=dernier.date_avis_departement, assistant=dernier.assistant, saisi_par=user)
 
 
 @transaction.atomic
@@ -299,5 +329,5 @@ def prevenir_referent(mesure, expediteur):
         return
     _envoyer(expediteur, r, mesure, f"Vous êtes référent de la mesure {mesure.numero}",
              f"{mesure.get_type_mesure_display()} pour {mesure.enfant.prenom} {mesure.enfant.nom.upper()}.\n"
-             "Retrouvez-la dans Accompagnement → Mesures de protection.\n\nMessage automatique de CID.")
+             "Retrouvez-la dans Accompagnement → Aide sociale à l'enfance.\n\nMessage automatique de CID.")
     journal(mesure, expediteur, f"Référent désigné : {r.get_full_name() or r.username}")
