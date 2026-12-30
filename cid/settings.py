@@ -80,6 +80,15 @@ SECRET_KEY = get_env('SECRET_KEY', 'django-insecure-change-me-now-12345')
 DEBUG = get_env('DEBUG', 'True').lower() == 'true'
 ALLOWED_HOSTS = get_env('ALLOWED_HOSTS', '.onrender.com,localhost,127.0.0.1').split(',')
 
+# Clé de secours réservée à la démonstration (DEBUG) : toute instance hors DEBUG
+# refuse de démarrer avec la clé publique du dépôt, qui ne protège rien
+# (sessions, CSRF, réinitialisation de mot de passe signées avec une clé connue de tous).
+if not DEBUG and SECRET_KEY.startswith('django-insecure'):
+    raise RuntimeError(
+        "SECRET_KEY n'est pas définie : la clé de secours du dépôt est réservée à la "
+        "démonstration (DEBUG=True). Définir SECRET_KEY dans l'environnement du serveur."
+    )
+
 # ============================================================
 # BASE DE DONNÉES
 # ============================================================
@@ -220,10 +229,14 @@ TEMPLATES = [
 # Poivre : activé seulement si PASSWORD_PEPPER est défini (voir core/hashers.py).
 # Le premier hacheur sert aux nouveaux mots de passe ; les suivants
 # permettent de vérifier les anciens, re-hachés à la prochaine connexion.
+# Argon2 en tête (recommandation ANSSI/OWASP, résistant aux attaques GPU/ASIC) :
+# les mots de passe PBKDF2 existants restent valides et passent en Argon2
+# automatiquement, à la prochaine connexion de chaque utilisateur (nécessite
+# argon2-cffi, ajouté à requirements.txt).
 PASSWORD_HASHERS = [
+    'django.contrib.auth.hashers.Argon2PasswordHasher',
     'django.contrib.auth.hashers.PBKDF2PasswordHasher',
     'django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher',
-    'django.contrib.auth.hashers.Argon2PasswordHasher',
     'django.contrib.auth.hashers.BCryptSHA256PasswordHasher',
     'django.contrib.auth.hashers.ScryptPasswordHasher',
 ]
