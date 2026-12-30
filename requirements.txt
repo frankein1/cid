@@ -29,7 +29,7 @@ icalendar==7.3.3
 tzdata==2026.6
 
 # Chiffrement des fichiers de la GED (AES-256-GCM, ged/chiffrement.py)
-cryptography==50.0.2
+cryptography==51.0.1
 cffi==2.1.1
 pycparser==3.12
 
