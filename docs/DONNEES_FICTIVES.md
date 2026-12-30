@@ -122,6 +122,15 @@ Les textes de refus des codes 1 à 3 sont remplis avec des **textes d'exemple**,
 | PEREZ Laura | En évaluation : binôme Agent Social 1 + PMI, **convocation des parents dans 6 jours** | `as1_mds1` ou `pmi_mds1` | Courriers de convocation, présences, actions, rédaction du rapport |
 | AUBERT Aurélie | **En synthèse** : rapport soumis | `chef_mds1`, `as1_mds1` | Visas du cadre et du binôme, transmission à l'inspecteur (`ief_p1`) |
 
+## Mesures de protection
+
+| Enfant | Mesure | À tester avec |
+|---|---|---|
+| PEREZ Noé | **Placement** d'un an, deux lieux d'accueil successifs, fin dans un mois | `as1_mds1` (référent), `chef_mds1` (préparer le renouvellement) |
+| PEREZ Mila | **AEMO** commencée il y a un mois | `as1_mds1` |
+| CHERIF Adam | **AED à compléter** : dates, accord et référent à saisir | `chef_mds1` ou `ief_p1` |
+| GARNIER Rose | **TISF**, projet pour l'enfant en retard | `as2_mds1` |
+
 ## RSA – Insertion
 
 Menu **Accompagnement → RSA – Insertion**. Un **pôle insertion de démonstration** (`PI-DEMO`) couvre MDS TEST 01 et 02 ; ses trois agents (`admin_pi1`, `cadre_pi1`, `medecin_pi1`) n'ont accès qu'à ce module.

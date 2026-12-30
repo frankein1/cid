@@ -48,7 +48,7 @@ APPS = ["core", "beneficiaire", "ged", "messagerie", "planning", "AidFi", "conne
 # Paramétrage et référentiels (pas de données personnelles) : jamais modifiés
 EXCLUS = {"core.Configuration", "core.ModeleCourrier", "core.DureeConservation", "core.ServiceLocal", "core.Profil", "core.Capacite", "ged.DocumentType",
           "AidFi.ParametresAides", "AidFi.ReferentielMotifAFASE", "AidFi.MontantIndicatifAFASE",
-          "AidFi.MotifRefusAFASE", "AidFi.PlafondAide", "protection_enfance.TypeDanger", "insertion.TypeActionInsertion",
+          "AidFi.MotifRefusAFASE", "AidFi.PlafondAide", "protection_enfance.TypeDanger", "protection_enfance.ParametresEnfance", "insertion.TypeActionInsertion",
           "insertion.ActionInsertion", "insertion.QuestionAction", "insertion.ParametresRSA",
           "insertion.OrganismeOrientation", "insertion.PoleInsertion", "beneficiaire.ValeurListe", "beneficiaire.TypeAccompagnement",
           "connecteurs.MotifRDVSP", "connecteurs.ParametresRDVSP", "connecteurs.MdsRDVSP",
@@ -66,7 +66,8 @@ CHAMPS_EFFACES = {"telephone", "telephone_mobile", "telephone_fixe", "nir", "num
                   "dernier_emploi", "logement_precision", "precision", "situation_particuliere",
                   "reorientation_precision", "precision_notification", "famille_libelle",
                   "colocataire", "numero_allocataire", "numero_exploc", "nud", "reponse", "reponse_detail",
-                  "structure_libre", "operateur_libre", "motif_autre", "tribunal", "heure_audience"}
+                  "structure_libre", "operateur_libre", "motif_autre", "tribunal", "heure_audience",
+                  "reference_decision", "designation", "service_executant", "decidee_par"}
 CHAMPS_NOM = {"nom", "nom_usage", "nom_famille"}
 CHAMPS_PRENOM = {"prenom"}
 CHAMPS_TEXTE_COURT = {"objet", "commentaire", "objet_libelle", "utilisateur_nom", "titre", "adresse", "resume",

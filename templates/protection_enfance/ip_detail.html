@@ -61,6 +61,7 @@
         {% if ip.decision_commentaire %}<p class="mt-1 whitespace-pre-wrap">{{ ip.decision_commentaire }}</p>{% endif %}
     </div>
     {% endif %}
+    {% if suite_mesures %}{% include "protection_enfance/_ip_mesures.html" %}{% endif %}
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="lg:col-span-2 space-y-6">

@@ -208,6 +208,7 @@ class Command(BaseCommand):
             self.afase()
             self.cap_regie()
             self.ip()
+            self.mesures_protection()
             self.planning()
             self.ateliers()
             self.budgets()
@@ -294,6 +295,11 @@ class Command(BaseCommand):
         from messagerie.models import Message
         from protection_enfance.models import ActionIP
         benefs = Beneficiaire.tous.filter(code_interne__in=CODES_DEMO)
+        from protection_enfance.models import MesureProtection
+        mesures = MesureProtection.objects.filter(enfant__in=benefs)
+        Message.objects.filter(content_type=ContentType.objects.get_for_model(MesureProtection),
+                               object_id__in=list(mesures.values_list("pk", flat=True))).delete()
+        mesures.delete()
         aides = list(DemandeAide.objects.filter(beneficiaire__in=benefs).values_list("pk", flat=True))
         ips = InformationPreoccupante.objects.filter(famille__in=benefs).exclude(   # l'IP d'init2 est gardée
             historique_actions__action__startswith="IP de démonstration créée (init2)")
@@ -683,6 +689,37 @@ class Command(BaseCommand):
         ip_circuit.soumettre_rapport(ip, self.ts_b)
         self.stdout.write("✅ IP : reçue à la CRIP, en évaluation (convocation prévue), en synthèse "
                           "(+ l'IP d'init2 transmise à la MDS)")
+
+    # ------------------------------------------------------------------ mesures de protection
+    def mesures_protection(self):
+        """Noé : placement (deux lieux d'accueil), fin proche. Mila : AEMO. Adam : AED à compléter. Rose : TISF en retard."""
+        from protection_enfance.models import LieuAccueil, MesureProtection, SuiviMesure
+        from protection_enfance.services import mesures
+        J = self.j
+        def creer(code, type_mesure, debut=None, mois=12, statut="EN_COURS", **extra):
+            m = MesureProtection.objects.create(
+                enfant=self.b[code], type_mesure=type_mesure, statut=statut, mds=self.b[code].mds, cree_par=self.cadre,
+                date_debut=debut, date_decision=extra.pop("date_decision", debut),
+                date_fin_prevue=mesures.fin_apres(debut, mois) if debut else None, **extra)
+            mesures.journal(m, self.cadre, "Mesure de démonstration créée")
+            return m
+        noe = creer("FAM8-NOE", "PLACEMENT", J - relativedelta(months=11), 12, referent=self.ts,
+                    decidee_par="Juge des enfants (fictif)", reference_decision="DEMO-0001",
+                    objectifs="Préparer le retour chez sa mère, visites chaque quinzaine (fictif).")
+        for type_lieu, nom, mois in (("FOYER", "Foyer Exemple (fictif)", 11), ("ASSISTANT_FAMILIAL", "Famille d'accueil Exemple (fictif)", 8)):
+            mesures.ajouter_accueil(noe, self.ts, LieuAccueil(
+                type_lieu=type_lieu, designation=nom, code_postal="13814", ville="Ville Centre",
+                date_debut=J - relativedelta(months=mois)))
+        for type_suivi, mois in (("PPE", 9), ("RAPPORT", 5)):
+            SuiviMesure.objects.create(mesure=noe, type_suivi=type_suivi, date=J - relativedelta(months=mois), auteur=self.ts,
+                                       commentaire="Fictif.")
+        creer("FAM8-MIL", "AEMO", J - relativedelta(months=1), 12, referent=self.ts, decidee_par="Juge des enfants (fictif)",
+              service_executant="Association Exemple (fictif)")
+        creer("FAM10-ADA", "AED", statut="A_COMPLETER", date_decision=J - timedelta(days=2),
+              decidee_par="Inspecteur enfance famille")
+        creer("FAM9-ROS", "TISF", J - relativedelta(months=4), 6, referent=self.ts_b, accord_parents="SEUL_TITULAIRE",
+              decidee_par="Inspecteur enfance famille", service_executant="Association Exemple (fictif)")
+        self.stdout.write("✅ Mesures de protection : placement, AEMO, AED à compléter, TISF avec une échéance dépassée")
 
     # ------------------------------------------------------------------ RSA – insertion
     def insertion(self):

@@ -43,7 +43,8 @@ DEDOUBLONNAGE_MINUTES = 10
 MODELES_JOURNALISES = [
     "beneficiaire.Beneficiaire", "beneficiaire.LienFamilial", "beneficiaire.TransfertMDS",
     "ged.DocumentGED",
-    "protection_enfance.InformationPreoccupante",
+    "protection_enfance.InformationPreoccupante", "protection_enfance.MesureProtection",
+    "protection_enfance.LieuAccueil",
     "AidFi.DemandeAFASE", "AidFi.DecisionAFASE",
     "planning.CreneauRdv",
     "insertion.ContratInsertion", "insertion.PrescriptionInsertion", "insertion.DemandeReorientation",
@@ -61,6 +62,7 @@ VUES_CONSULTEES = {
     "insertion:contrat_detail": ("insertion.ContratInsertion", "pk", "pk"),
     "insertion:prescription_detail": ("insertion.PrescriptionInsertion", "pk", "pk"),
     "insertion:reorientation_detail": ("insertion.DemandeReorientation", "pk", "pk"),
+    "protection_enfance:mesure_detail": ("protection_enfance.MesureProtection", "numero", "numero"),
     "ged:document_detail": ("ged.DocumentGED", "pk", "pk"),
 }
 
@@ -82,7 +84,9 @@ def beneficiaire_de(objet):
         return objet
     if isinstance(objet, LienFamilial):
         return objet.personne_a
-    for champ in ("beneficiaire", "famille"):
+    if objet.__class__.__name__ == "LieuAccueil":
+        objet = objet.mesure
+    for champ in ("beneficiaire", "famille", "enfant"):
         try:
             valeur = getattr(objet, champ, None)
         except Exception:

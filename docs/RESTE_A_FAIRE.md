@@ -21,7 +21,7 @@
 
 ## 2. Modules à terminer
 
-- [ ] **Protection de l'enfance.** Les informations préoccupantes sont codées mais pas prêtes à être présentées ; l'ASE est rangée dans `protection_enfance/_archives` (non chargée, à garder). Pour une démonstration, masquer l'onglet.
+- [ ] **Protection de l'enfance.** Les informations préoccupantes sont codées mais pas prêtes à être présentées ; le registre des mesures (AED, AEMO, placements) est codé (`ENFANCE_MESURES.md`), avec la loi de décembre 2026 à activer une fois publiée. Reste : agrément des assistants familiaux, pièces et trames, statistiques. Les anciennes ébauches ASE sont dans `protection_enfance/_archives` (non chargées, à garder). Pour une démonstration, masquer l'onglet.
 - [ ] **Adoption et pupilles de l'État** : au stade de la conception, à rattacher à la protection de l'enfance.
 - [ ] **Violences faites aux femmes** : prévu, non commencé.
 - [ ] **RSA** : suivi des heures d'activité ; statistiques par commune et par âge (`INSERTION.md`).

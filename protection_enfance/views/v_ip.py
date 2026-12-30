@@ -149,6 +149,14 @@ def ip_detail(request, ip_id):
         'peut_proposer_saisine': ip.statut in ('TRANSMISE_MDS', 'EN_EVALUATION', 'SYNTHESE')
                                  and (ip.est_binome(user) or ip.peut_piloter(user)),
     }
+    from protection_enfance.services import mesures
+    if ip.statut == 'CLOTUREE' and ip.decision_finale in mesures.TYPES_PAR_DECISION:
+        from protection_enfance.models import MesureProtection
+        libelles = dict(MesureProtection._meta.get_field('type_mesure').flatchoices)
+        ctx.update(
+            suite_mesures=True, peut_ouvrir_mesures=mesures.peut_ouvrir_depuis(ip, user),
+            enfants_mesures=[(e, [(m, m.peut_voir(user)) for m in deja]) for e, deja in mesures.enfants_de_l_ip(ip)],
+            types_mesures=[(t, libelles[t]) for t in mesures.TYPES_PAR_DECISION[ip.decision_finale]])
     if ip.binome and not ip.binome_derogation and ip.statut not in ('CLOTUREE',):
         from protection_enfance.services.ip_referents import conflits
         ctx['conflits_binome'] = conflits(ip, ip.binome)     # suivi commencé après la désignation, par ex.

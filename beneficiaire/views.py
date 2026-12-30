@@ -287,6 +287,10 @@ def detail_beneficiaire(request, code_interne):
                Q(famille=beneficiaire) | Q(enfants__beneficiaire=beneficiaire)).distinct().select_related('mds')
            if ip.peut_voir(request.user)]
     context["ips_famille"] = ips
+    # Mesures de protection de l'enfant : inspecteurs, cadres de la MDS en charge et référent uniquement
+    from protection_enfance.models import MesureProtection
+    context["mesures_enfant"] = [m for m in MesureProtection.objects.filter(enfant=beneficiaire).exclude(
+        statut='TERMINEE').select_related('mds') if m.peut_voir(request.user)]
     if "rdvs_usager" in context and not ips:
         # Les rendez-vous du domaine IP ne révèlent pas l'existence d'une IP aux autres agents
         context["rdvs_usager"] = beneficiaire.rdvs.exclude(domaine='IP').select_related('agent', 'salle')\
