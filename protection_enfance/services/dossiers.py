@@ -11,6 +11,8 @@
 
 # protection_enfance/services/dossiers.py
 """Échéances, points d'attention et décisions des dossiers ASE (jeunes majeurs, assistants familiaux, adoption, pupilles)."""
+from datetime import date
+
 from dateutil.relativedelta import relativedelta
 from django.db import transaction
 from django.utils import timezone
@@ -123,12 +125,18 @@ def attentions_assistant(a):
     enfants = {x.mesure.enfant_id for x in a.accueils_en_cours()}
     if enfants and a.statut != AGREE:
         res.append(f"{len(enfants)} enfant(s) accueilli(s) alors que l'agrément n'est pas en cours.")
-    if a.places and len(enfants) > a.places:
-        res.append(f"{len(enfants)} enfants accueillis pour {a.places} place(s) agréée(s).")
+    if a.places and a.places_occupees() > a.places:
+        res.append(f"{a.places_occupees()} enfants accueillis pour {a.places} place(s) agréée(s).")
     if enfants and not _derniere(a, 'STAGE', 'DIPLOME'):
         res.append("Le stage préparatoire, obligatoire avant le premier accueil, n'est pas noté.")
     if a.statut == INSTRUCTION and any(e.niveau == 'retard' for e in echeances_assistant(a)):
         res.append("Le délai de décision est dépassé : sans réponse, l'agrément est réputé acquis.")
+    controle = _derniere(a, 'HONORABILITE')
+    demande = _derniere(a, 'RENOUVELLEMENT')
+    if (a.statut == INSTRUCTION and not controle) or (
+            a.statut == AGREE and demande and demande > a.date_debut and (not controle or controle < demande - mois(6))):
+        res.append("Attestation d'honorabilité de moins de six mois à vérifier, pour l'intéressé et les personnes de "
+                   "treize ans et plus de son domicile.")
     if a.type_agrement == 'RELAIS' and not normes.loi_2026(timezone.localdate()):
         res.append("L'agrément limité aux accueils relais n'existe qu'avec la loi votée en décembre 2026.")
     return res
@@ -193,8 +201,11 @@ def attentions_candidature(c):
                                     ('PSYCHOLOGIQUE', "évaluation psychologique")) if code not in faites]
         if manque:
             res.append("À réaliser avant la commission : " + ", ".join(manque) + ".")
-        if normes.version_applicable('ADO_HONORABILITE', j) and 'HONORABILITE' not in faites:
-            res.append("Contrôle d'honorabilité à faire avant l'agrément.")
+        if 'HONORABILITE' not in faites:
+            res.append("Contrôle d'honorabilité à faire avant l'agrément : attestation de moins de six mois" + (
+                ", aussi pour les personnes de plus de treize ans du domicile." if normes.loi_2026(j) else "."))
+    elif (_derniere(c, 'HONORABILITE') or date.min) < j - mois(12):
+        res.append("Nouvelle attestation d'honorabilité à présenter avec la confirmation annuelle du projet.")
     return res
 
 
@@ -207,6 +218,8 @@ def decider_candidature(c, user, cd):
     if cd['avis_commission']:
         c.avis_commission, c.date_commission = cd['avis_commission'], cd['date_commission']
         details.append(f"Avis de la commission : {c.get_avis_commission_display().lower()}")
+    elif c.statut in (REFUSE, RETIRE):
+        details.append("Sans avis de la commission")
     if c.statut == AGREE:
         c.date_fin = fin_apres(c.date_decision, v('ADO_DUREE'))
     c.save()
@@ -214,8 +227,8 @@ def decider_candidature(c, user, cd):
 
 
 def apres_etape_candidature(c, user, etape):
-    """L'agrément prend fin à l'arrivée de l'enfant."""
-    if etape.type_etape == 'ARRIVEE' and c.statut == AGREE:
+    """L'agrément prend fin à l'arrivée de l'enfant ; pour un pupille placé, il court jusqu'au jugement (R. 224-17)."""
+    if etape.type_etape == 'ARRIVEE' and c.statut == AGREE and not c.pupilles.filter(statut='PLACE').exists():
         c.statut = 'CADUC'
         c.save()
 
@@ -223,7 +236,7 @@ def apres_etape_candidature(c, user, etape):
 # ---------------------------------------------------------------------- pupilles
 def admission_possible(p):
     delai = 0 if p.cas in ('5', '6') else v('PUP_DELAI_PARENT') if p.cas == '3' else v('PUP_DELAI')
-    return p.date_recueil + mois(delai)
+    return p.date_recueil + mois(delai) + relativedelta(days=1 if delai else 0)      # une fois le délai expiré
 
 
 def fin_des_recours(p):
@@ -231,13 +244,25 @@ def fin_des_recours(p):
     return notification + relativedelta(days=v('PUP_RECOURS')) if notification else None
 
 
+def recours_en_cours(p):
+    recours = _derniere(p, 'RECOURS')
+    return bool(recours) and (_derniere(p, 'FIN_RECOURS') or date.min) < recours
+
+
 def echeances_pupille(p):
     dues = []
     if p.statut == 'PROVISOIRE':
         dues.append(("Admission possible à partir du", admission_possible(p)))
+        if p.cas in ('3', '4') and not _derniere(p, 'CONSEIL'):
+            dues.append(("Premier conseil de famille", p.date_recueil + mois(v('PUP_CONSEIL_PREMIER'))))
     elif p.statut in ('ADMIS', 'PLACE'):
-        dues.append(("Conseil de famille (une fois par an)", max(p.date_arrete, _derniere(p, 'CONSEIL') or p.date_arrete)
-                     + mois(v('PUP_CONSEIL'))))
+        conseil, fin_recours = _derniere(p, 'CONSEIL'), _derniere(p, 'FIN_RECOURS')
+        depart = max(p.date_arrete, fin_recours or p.date_arrete)
+        if not conseil or conseil < depart:
+            dues.append(("Conseil de famille après l'admission" if depart == p.date_arrete else
+                         "Conseil de famille après le recours", depart + mois(v('PUP_CONSEIL_PREMIER'))))
+        else:
+            dues.append(("Conseil de famille (une fois par an)", conseil + mois(v('PUP_CONSEIL'))))
         fin = fin_des_recours(p)
         if fin and fin >= timezone.localdate():
             dues.append(("Fin du délai de recours", fin))
@@ -248,16 +273,26 @@ def attentions_pupille(p):
     res = []
     faites = {e.type_etape for e in p.etapes.all()}
     if p.statut == 'PROVISOIRE' and p.cas in ('1', '2'):
-        res.append("Pendant le délai, l'enfant peut être repris par ses parents sans formalité.")
+        res.append("Pendant deux mois, l'enfant peut être repris sans formalité par le parent qui l'a confié.")
+    if p.statut == 'PROVISOIRE' and p.cas == '3':
+        res.append("L'enfant peut être repris sans formalité : deux mois par le parent qui l'a confié, six mois par l'autre. "
+                   "Le service doit rechercher les intentions de l'autre parent.")
     if p.statut == 'ADMIS':
         if 'NOTIFICATION' not in faites:
-            res.append("Notifiez l'arrêté aux personnes qui ont manifesté un intérêt pour l'enfant, ou notez qu'il n'y en a pas.")
+            res.append("Notifiez l'arrêté aux parents (sauf délaissement ou retrait de l'autorité parentale) et aux proches "
+                       "qui ont manifesté un intérêt pour l'enfant.")
+        fin = fin_des_recours(p)
+        if fin and fin >= timezone.localdate():
+            res.append(f"L'arrêté peut encore être contesté jusqu'au {fin:%d/%m/%Y} : attendre avant un placement est prudent.")
         if 'BILAN' not in faites:
             res.append("Le bilan médical, psychologique et social est à faire dans les meilleurs délais.")
         if not p.projet_vie.strip():
             res.append("Le projet de vie n'est pas défini.")
-    if 'RECOURS' in faites and p.statut in ('ADMIS', 'PLACE'):
-        res.append("Un recours est noté : vérifiez son issue avant toute décision.")
+    if recours_en_cours(p) and p.statut in ('ADMIS', 'PLACE'):
+        res.append("Un recours est en cours : aucun projet d'adoption ne peut être examiné avant la décision définitive.")
+    age = age_a(p.enfant, timezone.localdate())
+    if p.statut == 'PLACE' and age is not None and age >= v('PUP_CONSENTEMENT') and not faites & {'ACCORD_ENFANT', 'AVIS_ADHOC'}:
+        res.append("L'enfant de plus de treize ans doit consentir à son adoption avant le jugement.")
     return res
 
 
@@ -267,7 +302,7 @@ def decider_pupille(p, user, cd):
     faites = {e.type_etape for e in p.etapes.all()}
     if statut == 'ADMIS':
         if p.statut == 'PLACE':               # le placement n'aboutit pas : l'enfant reste pupille
-            details.append(f"Fin du placement en vue d'adoption ({p.candidature.numero})")
+            details.append("Fin du placement en vue d'adoption" + (f" ({p.candidature.numero})" if p.candidature else ""))
             p.candidature = p.date_placement = None
         elif jour < admission_possible(p):
             raise MesureError(f"L'admission n'est possible qu'à partir du {admission_possible(p):%d/%m/%Y}.")
@@ -277,19 +312,27 @@ def decider_pupille(p, user, cd):
         c = cd['candidature']
         if p.statut != 'ADMIS':
             raise MesureError("Seul un pupille admis peut être placé en vue d'adoption.")
-        if c is None or c.statut != AGREE:
+        if cd.get('personne_accueillante'):          # L. 225-2 : la personne qui garde déjà l'enfant n'a pas besoin d'agrément
+            c = None
+        elif c is None or c.statut != AGREE:
             raise MesureError("Choisissez une candidature dont l'agrément est en cours.")
         if 'ACCORD_CONSEIL' not in faites:
             raise MesureError("Notez d'abord l'accord du conseil de famille.")
-        if age_a(p.enfant, jour) is not None and age_a(p.enfant, jour) >= v('PUP_CONSENTEMENT') and 'ACCORD_ENFANT' not in faites:
-            raise MesureError("L'enfant de plus de 13 ans doit consentir à son adoption : notez son accord.")
-        fin = fin_des_recours(p)
-        if fin and jour <= fin:
-            raise MesureError(f"Le délai de recours court jusqu'au {fin:%d/%m/%Y}.")
+        if recours_en_cours(p):
+            raise MesureError("Un recours contre l'admission est en cours : attendez la décision définitive (art. R. 224-18 du CASF).")
         p.candidature, p.date_placement = c, jour
-        details.append(f"Candidature {c.numero}")
-    elif statut == 'ADOPTE' and p.statut != 'PLACE':
-        raise MesureError("L'adoption suit un placement en vue d'adoption.")
+        details.append(f"Candidature {c.numero}" if c else "Adoption par la personne à qui l'enfant est déjà confié")
+    elif statut == 'ADOPTE':
+        if p.statut != 'PLACE':
+            raise MesureError("L'adoption suit un placement en vue d'adoption.")
+        age = age_a(p.enfant, jour)
+        if age is not None and age >= v('PUP_CONSENTEMENT') and not faites & {'ACCORD_ENFANT', 'AVIS_ADHOC'}:
+            raise MesureError("L'enfant de plus de 13 ans consent à son adoption (art. 349 du Code civil) : notez son accord, ou "
+                              "l'avis de l'administrateur ad hoc s'il ne peut pas consentir.")
+        p.date_fin = jour
+        if p.candidature and p.candidature.statut == AGREE and not p.candidature.pupilles.filter(statut='PLACE').exclude(pk=p.pk):
+            p.candidature.statut = 'CADUC'
+            p.candidature.save()
     elif statut == 'RESTITUE' and p.statut == 'PLACE':
         raise MesureError("Le placement en vue d'adoption met fin à toute restitution.")
     else:
@@ -301,17 +344,17 @@ def decider_pupille(p, user, cd):
 
 # ---------------------------------------------------------------------- sorties de l'ASE
 def sorties_a_revoir(mesures_qs):
-    """Jeunes sortis majeurs d'un accueil : entretien à prévoir six mois après, jusqu'à 21 ans. [(mesure, échéance)]"""
+    """Jeunes sortis majeurs ou émancipés d'un accueil : entretien à prévoir six mois après, jusqu'à 21 ans. [(mesure, échéance)]"""
     j = timezone.localdate()
     qs = mesures_qs.filter(statut='TERMINEE', type_mesure__in=AVEC_ACCUEIL, suivante__isnull=True,
                            date_fin_reelle__isnull=False,
-                           enfant__date_naissance__gt=j - relativedelta(years=v('AGE_FIN_JEUNE_MAJEUR')),
-                           enfant__date_naissance__lte=j - relativedelta(years=18)).select_related('enfant').prefetch_related('suivis')
+                           enfant__date_naissance__gt=j - relativedelta(years=v('AGE_FIN_JEUNE_MAJEUR'))).select_related('enfant').prefetch_related('suivis')
     encore = set(MesureProtection.objects.filter(statut='EN_COURS', type_mesure__in=AVEC_ACCUEIL,
                                                 enfant__in=qs.values('enfant')).values_list('enfant_id', flat=True))
     res, vus = [], set()
     for m in qs.order_by('-date_fin_reelle'):
-        if m.enfant_id in encore or m.enfant_id in vus or age_a(m.enfant, m.date_fin_reelle) < 18:
+        majeur = age_a(m.enfant, m.date_fin_reelle) >= 18 or m.type_mesure == JEUNE_MAJEUR      # ou mineur émancipé
+        if m.enfant_id in encore or m.enfant_id in vus or not majeur:
             continue
         vus.add(m.enfant_id)
         if not any(s.type_suivi == 'ENT_SORTIE' for s in m.suivis.all()):

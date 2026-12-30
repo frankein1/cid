@@ -82,7 +82,7 @@ def _infos_af(a):
             ("Coordonnées", " ".join(x for x in (a.adresse, a.code_postal, a.ville, a.telephone, a.email) if x)),
             ("Demande", f"reçue le {_date(a.date_demande)}" + (f", complète le {_date(a.date_dossier_complet)}" if a.date_dossier_complet else "")),
             ("Agrément", f"du {_date(a.date_debut)}, {fin}" if a.date_debut else ""),
-            ("Places", f"{len(enfants)} occupée(s) sur {a.places}" if a.places else ""), ("Dérogation", a.derogation),
+            ("Places", f"{a.places_occupees()} occupée(s) sur {a.places}" if a.places else ""), ("Dérogation", a.derogation),
             ("Enfants accueillis", ", ".join(f"{e.prenom} {e.nom.upper()}" for e in enfants))]
 
 

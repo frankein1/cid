@@ -19,21 +19,20 @@ Deux entretiens sont suivis : à dix-sept ans pour un enfant accueilli, et six m
 
 ## Assistants familiaux
 
-Demande, décision sous quatre mois (six si prolongée), cinq ans ou sans limite avec le diplôme, trois places au plus sauf dérogation motivée, renouvellement, suspension, retrait. Un lieu d'accueil d'une mesure peut être relié à un assistant familial agréé : CID compte les places occupées et prévient en cas de dépassement ou d'agrément interrompu.
+Demande, décision sous quatre mois (six si prolongée), cinq ans, sans limitation au renouvellement avec le diplôme, trois places au plus sauf dérogation motivée (les relais ne comptent pas), attestation d'honorabilité, renouvellement, suspension, retrait. Un lieu d'accueil d'une mesure peut être relié à un assistant familial agréé : CID compte les places occupées et prévient en cas de dépassement ou d'agrément interrompu.
 
 Le contrôle tous les trois ans et l'agrément limité aux accueils relais viennent de la loi de 2026 et restent inactifs jusque-là.
 
 ## Adoption
 
-Information sous deux mois, confirmation, décision sous neuf mois, avis favorable de la commission obligatoire, agrément de cinq ans, confirmation annuelle, entretien de la deuxième année. L'arrivée d'un enfant met fin à l'agrément.
+Information sous deux mois, confirmation, décision sous neuf mois, avis favorable de la commission obligatoire, agrément de cinq ans, confirmation annuelle, entretien de la deuxième année. Une attestation d'honorabilité de moins de six mois est demandée à la confirmation, puis chaque année. L'arrivée d'un enfant met fin à l'agrément ; pour un pupille placé, il reste valable jusqu'au jugement.
 
 ## Pupilles
 
-Les six cas d'admission et leurs délais, arrêté, recours, conseil de famille annuel, projet de vie. Un placement en vue d'adoption n'est enregistré qu'avec l'accord du conseil de famille, le consentement de l'enfant de plus de treize ans, et une fois le délai de recours passé.
+Les six cas d'admission et leurs délais, arrêté, recours, conseil de famille dans les deux mois de l'admission puis chaque année, projet de vie. Un placement en vue d'adoption n'est enregistré qu'avec l'accord du conseil de famille, et jamais pendant un recours. L'adoption demande le consentement de l'enfant de plus de treize ans, ou l'avis d'un administrateur ad hoc s'il ne peut pas consentir. La personne qui accueille déjà l'enfant peut l'adopter sans agrément.
 
 ## À retravailler avec un service
 
-- Relecture juridique des articles « à valider ».
 - Courriers et arrêtés (agrément, refus, admission), pièces de la GED, statistiques.
 - Avis de la commission consultative paritaire avant un retrait : noté comme étape, pas exigé.
 - Demande d'accès aux origines, adoption internationale, transfert de tutelle entre Départements : non traités.

@@ -112,10 +112,9 @@ class ReglesTests(Base):
         SuiviMesure.objects.create(mesure=m, type_suivi="RAPPORT", date=date(2026, 12, 1))
         self.assertEqual(self.libelles(m), {"Rapport de situation": date(2027, 12, 1), "Fin de la mesure": date(2028, 1, 14)})
 
-    def test_rapport_tous_les_six_mois_jusqu_a_trois_ans_avec_la_loi(self):
+    def test_rapport_tous_les_six_mois_avant_trois_ans(self):
+        """Article L. 223-5 du CASF, depuis la loi du 21 février 2022."""
         m = self.mesure(self.bebe)
-        self.assertEqual(self.libelles(m)["Rapport de situation"], m.date_debut + relativedelta(months=12))
-        self.loi()
         self.assertEqual(self.libelles(m)["Rapport de situation"], m.date_debut + relativedelta(months=6))
 
     def test_entourage_evalue_en_trois_mois_si_urgence(self):
@@ -142,6 +141,11 @@ class ReglesTests(Base):
         self.assertIn("peut s'opposer", texte)
         self.assertIn("qui y vivent", texte)
         a.date_information_parent = self.j
+        with mock.patch.object(normes, "DATE_LOI_2026", None):       # aide à domicile : un parent suffit déjà
+            self.assertNotIn("un seul des deux parents", " ".join(services.attentions(a)))
+            a.type_mesure = "ACCUEIL_PROVISOIRE"
+            self.assertIn("un seul des deux parents", " ".join(services.attentions(a)))
+            a.type_mesure = "AED"
         self.assertNotIn("peut s'opposer", " ".join(services.attentions(a)))
         ado = self.usager("TI-4", "Lou", self.j - relativedelta(years=17))
         self.assertIn("sera majeur", " ".join(services.attentions(self.mesure(ado, "AEMO"))))
@@ -347,10 +351,12 @@ class ReglesLegalesTests(Base):
                 self.assertTrue(r.versions)
                 self.assertTrue(all(v.article and v.regle for v in r.versions))
                 self.assertTrue(all(v.source for v in r.versions if v.verifie))
-        self.assertEqual(normes.valeur("AGE_RAPPORT_JEUNE", self.j), 2)
+                self.assertTrue(all(v.verifie for v in r.versions))
+        self.assertEqual(normes.valeur("AGE_RAPPORT_JEUNE", self.j), 3)      # L. 223-5 du CASF, depuis 2022
+        self.assertIsNone(normes.valeur("AF_CONTROLE", self.j))
         self.loi()
-        self.assertEqual(normes.valeur("AGE_RAPPORT_JEUNE", self.j), 3)
-        self.assertEqual(normes.valeur("AGE_RAPPORT_JEUNE", self.j - timedelta(days=60)), 2)
+        self.assertEqual(normes.valeur("AF_CONTROLE", self.j), 36)
+        self.assertIsNone(normes.valeur("AF_CONTROLE", self.j - timedelta(days=60)))
 
     def test_table_des_regles(self):
         c = self.client_de(self.referente)

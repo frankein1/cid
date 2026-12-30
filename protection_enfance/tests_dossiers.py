@@ -121,6 +121,10 @@ class JeunesMajeursTests(BaseDossiers):
         c = self.client_de(self.referente)
         self.assertContains(c.get("/protection-enfance/mesures/"), "entretien à prévoir")
         self.assertEqual(S.sorties_a_revoir(MesureProtection.objects.all())[0][1].date, fini.date_fin_reelle + relativedelta(months=6))
+        seize = self.usager("TI-14", "Ania", self.j - relativedelta(years=16))        # mineure émancipée
+        emancipee = self.mesure(enfant=seize, type_mesure="JEUNE_MAJEUR", statut="TERMINEE", date_fin_reelle=self.j)
+        self.assertIn(emancipee, [m for m, _ in S.sorties_a_revoir(MesureProtection.objects.all())])
+        emancipee.delete()
         r = c.post(f"/protection-enfance/mesures/{fini.numero}/suivi/", {"suivi-type_suivi": "ENT_SORTIE", "suivi-date": self.j})
         self.assertEqual(r.status_code, 302)
         self.assertEqual(S.sorties_a_revoir(MesureProtection.objects.all()), [])
@@ -157,7 +161,12 @@ class AssistantsFamiliauxTests(BaseDossiers):
 
     def test_diplome_sans_limite(self):
         a = self.dossier()
-        self.decider(self.af, "assistants-familiaux", a, "AGREE", date_debut=self.j, places=2, sans_limite="on")
+        envoi = dict(date_debut=self.j, places=2, sans_limite="on")
+        EtapeAssistant.objects.create(dossier=a, type_etape="DIPLOME", date=self.j)
+        r = self.decider(self.af, "assistants-familiaux", a, "AGREE", 422, **envoi)      # premier agrément : cinq ans
+        self.assertContains(r, "Un premier agrément dure cinq ans", status_code=422)
+        EtapeAssistant.objects.create(dossier=a, type_etape="RENOUVELLEMENT", date=self.j)
+        self.decider(self.af, "assistants-familiaux", a, "AGREE", **envoi)
         self.assertIsNone(a.date_fin)
         self.assertEqual(self.noms(a), {})
 
@@ -177,6 +186,14 @@ class AssistantsFamiliauxTests(BaseDossiers):
         r = c.post(f"/protection-enfance/mesures/{m1.numero}/accueil/", {
             "acc-type_lieu": "FOYER", "acc-assistant": a.pk, "acc-date_debut": self.j})
         self.assertEqual(r.status_code, 422)
+
+    def test_un_relais_ne_prend_pas_de_place(self):
+        a = self.agree()
+        for enfant, lieu in ((self.grand, "ASSISTANT_FAMILIAL"), (self.bebe, "ACCUEIL_RELAIS")):
+            LieuAccueil.objects.create(mesure=self.mesure(enfant=enfant), type_lieu=lieu, assistant=a, date_debut=self.j,
+                                       designation="Nadia EXEMPLE")
+        self.assertEqual((a.places_occupees(), a.accueils_en_cours().count()), (1, 2))
+        self.assertFalse(any("place" in x for x in S.attentions_assistant(a)))
 
     def test_etapes_et_droits(self):
         a = self.agree()
@@ -198,9 +215,9 @@ class AdoptionTests(BaseDossiers):
         c.save()
         self.assertEqual(self.noms(c), {"Décision d'agrément": c.date_confirmation + relativedelta(months=9)})
         self.assertTrue(any("évaluation sociale" in x for x in S.attentions_candidature(c)))
-        self.assertFalse(any("honorabilité" in x for x in S.attentions_candidature(c)))
+        self.assertTrue(any("honorabilité" in x and "treize" not in x for x in S.attentions_candidature(c)))
         self.loi()
-        self.assertTrue(any("honorabilité" in x for x in S.attentions_candidature(c)))
+        self.assertTrue(any("honorabilité" in x and "treize" in x for x in S.attentions_candidature(c)))
         r = self.decider(self.adoption, "adoption", c, "AGREE", 422, avis_commission="DEFAVORABLE", date_commission=self.j)
         self.assertContains(r, "avis conforme", status_code=422)
         self.assertEqual(c.statut, "INSTRUCTION")
@@ -245,13 +262,16 @@ class PupillesTests(BaseDossiers):
     def test_delais_d_admission(self):
         for cas, mois in (("1", 2), ("2", 2), ("3", 6), ("4", 2), ("5", 0), ("6", 0)):
             with self.subTest(cas=cas):
-                self.assertEqual(S.admission_possible(self.pupille(cas)), self.j + relativedelta(months=mois))
+                self.assertEqual(S.admission_possible(self.pupille(cas)),
+                                 self.j + relativedelta(months=mois) + timedelta(days=1 if mois else 0))
         p = self.pupille("3", self.j - relativedelta(months=5))
         self.decider(self.adoption, "pupilles", p, "ADMIS", 422)
-        p.date_recueil = self.j - relativedelta(months=6)
+        p.date_recueil = self.j - relativedelta(months=6, days=2)
         p.save()
         self.decider(self.adoption, "pupilles", p, "ADMIS")
         self.assertEqual(p.date_arrete, self.j)
+        self.assertEqual(self.noms(p)["Conseil de famille après l'admission"], self.j + relativedelta(months=2))
+        EtapePupille.objects.create(dossier=p, type_etape="CONSEIL", date=self.j)
         self.assertEqual(self.noms(p)["Conseil de famille (une fois par an)"], self.j + relativedelta(years=1))
 
     def test_placement(self):
@@ -264,18 +284,36 @@ class PupillesTests(BaseDossiers):
         placer = lambda code: self.decider(self.adoption, "pupilles", p, "PLACE", code, candidature=c.pk)
         self.assertContains(placer(422), "accord du conseil de famille", status_code=422)
         noter("ACCORD_CONSEIL", self.j)
-        self.assertContains(placer(422), "plus de 13 ans", status_code=422)
-        noter("ACCORD_ENFANT", self.j)
-        self.assertContains(placer(422), "délai de recours", status_code=422)
-        p.etapes.filter(type_etape="NOTIFICATION").update(date=self.j - timedelta(days=31))
+        noter("RECOURS", self.j - timedelta(days=3))
+        self.assertContains(placer(422), "recours contre l", status_code=422)
+        noter("FIN_RECOURS", self.j)
         placer(302)
         self.assertEqual((p.statut, p.candidature), ("PLACE", c))
         self.decider(self.adoption, "pupilles", p, "RESTITUE", 422)
         self.decider(self.adoption, "pupilles", p, "ADMIS")            # placement interrompu
         self.assertEqual((p.statut, p.candidature, p.date_arrete), ("ADMIS", None, fin))
         placer(302)
+        self.client_de(self.adoption).post(f"{RACINE}adoption/{c.numero}/etape/", {
+            "etape-type_etape": "ARRIVEE", "etape-date": self.j})
+        c.refresh_from_db()
+        self.assertEqual(c.statut, "AGREE")                            # maintenu jusqu'au jugement
+        r = self.decider(self.adoption, "pupilles", p, "ADOPTE", 422)
+        self.assertContains(r, "plus de 13 ans", status_code=422)
+        noter("ACCORD_ENFANT", self.j)
         self.decider(self.adoption, "pupilles", p, "ADOPTE")
         self.assertEqual(p.date_fin, self.j)
+        c.refresh_from_db()
+        self.assertEqual(c.statut, "CADUC")
+
+    def test_adoption_par_la_personne_qui_garde_l_enfant(self):
+        """Pas d'agrément nécessaire (art. L. 225-2 du CASF)."""
+        p = self.pupille("6", statut="ADMIS", date_arrete=self.j - relativedelta(months=3))
+        EtapePupille.objects.create(dossier=p, type_etape="ACCORD_CONSEIL", date=self.j)
+        self.decider(self.adoption, "pupilles", p, "PLACE", 422)
+        self.decider(self.adoption, "pupilles", p, "PLACE", personne_accueillante="on")
+        self.assertEqual((p.statut, p.candidature), ("PLACE", None))
+        self.decider(self.adoption, "pupilles", p, "ADMIS")
+        self.assertEqual(p.statut, "ADMIS")
 
     def test_droits_et_archivage(self):
         from beneficiaire.archivage import exclus

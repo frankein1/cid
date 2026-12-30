@@ -154,10 +154,10 @@ def attentions(mesure):
     if not mesure.judiciaire and mesure.statut == EN_COURS and not mesure.accord_parents:
         res.append("Indiquez qui a donné son accord écrit à cette mesure administrative.")
     if mesure.accord_parents == 'UN_SUR_DEUX':
-        if not loi:
+        if not loi and mesure.type_mesure not in (AED, TISF):      # aide à domicile : L. 222-2, un parent suffit
             res.append("L'accord d'un seul des deux parents n'est prévu que par la loi votée en décembre 2026, qui ne "
                        "s'applique pas à cette décision.")
-        elif mesure.type_mesure in (AED, TISF):
+        elif loi and mesure.type_mesure in (AED, TISF):
             res.append("Intervention au domicile : tous les titulaires de l'autorité parentale qui y vivent doivent "
                        "donner leur accord.")
         if loi and not mesure.date_information_parent:
@@ -182,7 +182,7 @@ def attentions(mesure):
                 res.append(f"{a.designation} : l'agrément n'est pas en cours.")
             elif a.assistant.type_agrement == 'RELAIS' and a.type_lieu != 'ACCUEIL_RELAIS':
                 res.append(f"{a.designation} : l'agrément ne permet que des accueils relais.")
-            elif a.assistant.places and len({x.mesure.enfant_id for x in a.assistant.accueils_en_cours()}) > a.assistant.places:
+            elif a.assistant.places and a.assistant.places_occupees() > a.assistant.places:
                 res.append(f"{a.designation} : plus d'enfants accueillis que de places agréées.")
         preavis = normes.valeur('AVIS_DEPARTEMENT', a.date_debut)
         if not a.hors_departement or not preavis or a.date_fin:
