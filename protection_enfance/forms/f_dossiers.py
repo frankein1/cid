@@ -16,7 +16,7 @@ from django.utils import timezone
 from protection_enfance import normes
 from protection_enfance.models import (AssistantFamilial, CandidatureAdoption, DemandeJeuneMajeur, EtapeAssistant,
                                        EtapeCandidature, EtapePupille, Pupille)
-from protection_enfance.models.m_dossiers import AGREE, BESOINS, REFUSE, RETIRE
+from protection_enfance.models.m_dossiers import AGREE, BESOINS, INSTRUCTION, REFUSE, RETIRE
 from protection_enfance.models.m_mesure import CAP_PIEF, CAP_REFERENT_ASE
 
 from .f_ip import _styler
@@ -216,6 +216,11 @@ class DecisionAssistantForm(DecisionForm):
             for champ in ('date_debut', 'places'):
                 if not cd.get(champ) and champ not in self.errors:
                     self.add_error(champ, "À renseigner pour un agrément.")
+            faites = set(self.dossier.etapes.values_list('type_etape', flat=True))
+            if cd.get('sans_limite') and ('DIPLOME' not in faites or (
+                    self.dossier.statut == INSTRUCTION and 'RENOUVELLEMENT' not in faites)):
+                self.add_error('sans_limite', "Seulement au renouvellement, une fois le diplôme obtenu : notez d'abord ces deux "
+                                              "étapes. Un premier agrément dure cinq ans (art. D. 421-22 du CASF).")
             maxi = normes.valeur('AF_PLACES', timezone.localdate())
             if (cd.get('places') or 0) > maxi and not cd.get('derogation', '').strip():
                 self.add_error('derogation', f"Au-delà de {maxi} places, indiquez le motif de la dérogation.")
@@ -224,7 +229,9 @@ class DecisionAssistantForm(DecisionForm):
 
 class DecisionCandidatureForm(DecisionForm):
     avis_commission = forms.ChoiceField(label="Avis de la commission", required=False,
-                                        choices=[('', "Sans passage en commission")] + CandidatureAdoption.AVIS)
+                                        choices=[('', "Sans passage en commission")] + CandidatureAdoption.AVIS,
+                                        help_text="Obligatoire pour un agrément. Prévu aussi avant un refus ou un retrait, sauf "
+                                                  "condamnation (art. L. 133-6 du CASF).")
     date_commission = forms.DateField(label="Commission du", required=False)
 
     def choix_possibles(self):
@@ -240,6 +247,8 @@ class DecisionCandidatureForm(DecisionForm):
 class DecisionPupilleForm(DecisionForm):
     candidature = forms.ModelChoiceField(label="Candidature retenue (placement)", required=False,
                                          queryset=CandidatureAdoption.objects.none())
+    personne_accueillante = forms.BooleanField(label="Adoption par la personne à qui l'enfant est déjà confié (sans agrément)",
+                                               required=False)
 
     def choix_possibles(self):
         return {'PROVISOIRE': ('ADMIS', 'RESTITUE'), 'ADMIS': ('PLACE', 'RESTITUE', 'FIN'),
@@ -250,7 +259,7 @@ class DecisionPupilleForm(DecisionForm):
             self.fields['statut'].help_text = "Le placement demande l'accord du conseil de famille."
             self.fields['candidature'].queryset = CandidatureAdoption.objects.filter(statut=AGREE)
         else:
-            del self.fields['candidature']
+            del self.fields['candidature'], self.fields['personne_accueillante']
         if self.dossier.statut == 'PLACE':
             self.fields['statut'].choices = [(c, "Placement interrompu, reste pupille" if c == 'ADMIS' else n)
                                              for c, n in self.fields['statut'].choices]

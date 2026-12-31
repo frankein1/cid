@@ -155,6 +155,13 @@ class AssistantFamilial(DossierASE):
         return self.accueils.filter(date_debut__lte=j, mesure__statut='EN_COURS').filter(
             models.Q(date_fin__isnull=True) | models.Q(date_fin__gte=j)).select_related('mesure__enfant')
 
+    def places_occupees(self):
+        """Enfants accueillis à titre permanent ; un relais ne prend pas de place (L. 421-5), sauf agrément de relais."""
+        qs = self.accueils_en_cours()
+        if self.type_agrement != 'RELAIS':
+            qs = qs.exclude(type_lieu='ACCUEIL_RELAIS')
+        return len({x.mesure.enfant_id for x in qs})
+
 
 class EtapeAssistant(Etape):
     TYPES = [('ENTRETIEN', "Entretien"), ('VISITE', "Visite au domicile"), ('HONORABILITE', "Contrôle d'honorabilité"),
@@ -273,10 +280,11 @@ class Pupille(DossierASE):
 
 
 class EtapePupille(Etape):
-    TYPES = [('NOTIFICATION', "Notification de l'arrêté"), ('INTERET', "Manifestation d'intérêt d'un proche"),
+    TYPES = [('NOTIFICATION', "Notification de l'arrêté reçue"), ('INTERET', "Manifestation d'intérêt d'un proche"),
              ('BILAN', "Bilan médical, psychologique et social"), ('CONSEIL', "Conseil de famille"),
              ('AUDITION', "Enfant entendu"), ('ACCORD_CONSEIL', "Accord du conseil de famille à l'adoption"),
-             ('ACCORD_ENFANT', "Consentement de l'enfant de plus de 13 ans"), ('RECOURS', "Recours"),
+             ('ACCORD_ENFANT', "Consentement de l'enfant de plus de 13 ans"), ('AVIS_ADHOC', "Avis de l'administrateur ad hoc (enfant hors d'état de consentir)"),
+             ('RECOURS', "Recours"), ('FIN_RECOURS', "Fin du recours (décision définitive)"),
              ('SUIVI', "Suivi du placement en vue d'adoption"), ('AUTRE', "Autre")]
     AUTO = [('DECISION', "Décision")]
     dossier = models.ForeignKey(Pupille, on_delete=models.CASCADE, related_name='etapes')

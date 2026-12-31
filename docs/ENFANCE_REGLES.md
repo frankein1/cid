@@ -9,9 +9,11 @@ Onglet **Aide sociale à l'enfance → Règles légales** : chaque règle, son a
 
 ## Ce que veulent dire les états
 
-- **Vérifiée** : l'article a été relu sur un texte officiel.
-- **Article à valider** : la règle vient d'une source publique sérieuse (guide ministériel, service-public.fr, décision de justice), mais l'article n'a pas été relu sur Légifrance. **Un juriste doit relire ces lignes avant une mise en service.**
+- **Vérifiée** : l'article a été relu sur un texte officiel. Le 30 décembre 2026, les articles cités du Code de l'action sociale et des familles et du Code civil ont été relus dans les [données ouvertes de Légifrance](https://echanges.dila.gouv.fr/OPENDATA/LEGI/), à jour au 29 décembre. Chaque règle renvoie à la version lue.
+- **Article à valider** : la règle vient d'une source publique sérieuse (guide ministériel, service-public.fr, décision de justice), mais l'article n'a pas été relu sur Légifrance. Aucune règle n'est dans ce cas aujourd'hui.
 - **Votée, pas encore applicable** : règle de la loi votée le 17 décembre 2026, non promulguée à la date de ce document.
+
+Cette relecture vérifie les délais, les seuils et les numéros d'articles. Elle ne remplace pas l'avis d'un juriste sur la façon dont le service les applique.
 
 ## Appliquer la loi de décembre 2026
 
