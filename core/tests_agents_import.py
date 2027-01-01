@@ -14,16 +14,20 @@
 
 from datetime import timedelta
 from pathlib import Path
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
+from django.db.models.signals import m2m_changed
 from django.test import TestCase
 from django.utils import timezone
 
 from core import agents_import as A
-from core.models import Profil
+from core.missions import MISSIONS
+from core.models import Profil, VocabulaireTerritoire
+from core.vocabulaire import oublier_vocabulaire
 from mds.models import MDS, UserMDSProfile
 
 User = get_user_model()
@@ -35,6 +39,8 @@ class Base(TestCase):
     @classmethod
     def setUpTestData(cls):
         call_command("init_profils", verbosity=0, stdout=open("/dev/null", "w"))
+        for _, code, libelle in MISSIONS:
+            Profil.objects.get_or_create(code=code, defaults={"nom": libelle})
         cls.admin = User.objects.create_superuser(username="admin-test", password="x-Test-12345!", matricule="ADM")
         cls.mds1, cls.mds2 = [MDS.objects.create(code_mds=c, nom=c, adresse="1 rue A", code_postal="13813",
                                                  ville="Adminville") for c in ("MDSTEST1", "MDSTEST2")]
@@ -102,12 +108,70 @@ class ComplementTests(Base):
         self.assertFalse(p.peut_gerer_utilisateurs or p.fonction)
 
     def test_export_reimporte_ne_change_rien(self):
-        u = self.agent("A1", "ADOPTION", first_name="Agathe", last_name="=1+1", email="a1@example.com")
+        u = self.agent("A1", "ADOPTION", MISSIONS[0][1], first_name="Agathe", last_name="=1+1", email="a1@example.com")
         UserMDSProfile.objects.create(user=u, mds=self.mds1, principale=True)
         texte = A.exporter()
-        self.assertIn("A1;'=1+1;Agathe;a1@example.com;MDSTEST1;ADOPTION", texte)
+        self.assertIn("A1;'=1+1;Agathe;a1@example.com;MDSTEST1;ADOPTION;1;0;", texte)
         self.assertNotIn("ADM;", texte)
         self.assertEqual(A.importer(texte.encode("utf-8"), self.admin), {"creation": 0, "modification": 0, "inchange": 1, "erreur": 0})
+
+
+class MissionsTests(Base):
+    """Une colonne par mission : 1 la donne, 0 la retire, vide ne change rien."""
+    T = "matricule;nom;prenom;profils;ip;aed\n"
+
+    def codes(self, matricule):
+        return set(User.objects.get(matricule=matricule).profils.values_list("code", flat=True))
+
+    def test_donner_et_retirer(self):
+        A.importer(self.T + "1;A;B;MDS_AGENTS_SOCIAUX;1;0\n2;C;D;MDS_AGENTS_SOCIAUX;;oui\n", self.admin)
+        self.assertEqual(self.codes("1"), {"MDS_AGENTS_SOCIAUX", "MISSION_IP"})
+        self.assertEqual(self.codes("2"), {"MDS_AGENTS_SOCIAUX", "MISSION_AED"})
+        bilan = A.importer(self.T + "1;;;;0;1\n2;;;;;\n", self.admin)
+        self.assertEqual((bilan["modification"], bilan["inchange"]), (1, 1))
+        self.assertEqual(self.codes("1"), {"MDS_AGENTS_SOCIAUX", "MISSION_AED"})
+        self.assertEqual(self.codes("2"), {"MDS_AGENTS_SOCIAUX", "MISSION_AED"})
+
+    def test_refus(self):
+        for ligne, attendu in [("1;A;B;;2;\n", "ip : mettre 1 ou 0"), ("1;A;B;MISSION_IP;0;\n", "ip : 0, alors que")]:
+            self.assertIn(attendu, " ".join(A.analyser(self.T + ligne, self.admin)[0]["erreurs"]))
+        sans_droit = self.agent("X1")
+        Profil.objects.filter(code="MISSION_AED").update(actif=False)
+        self.assertIn("mission absente", " ".join(A.analyser(self.T + "1;A;B;;;1\n", self.admin)[0]["erreurs"]))
+        with patch.object(User, "profils_attribuables", return_value=Profil.objects.none()):
+            self.assertIn("vous ne pouvez pas changer la mission",
+                          " ".join(A.analyser(self.T + "1;A;B;;1;\n", sans_droit)[0]["erreurs"]))
+
+
+class MissionParDefautTests(Base):
+    """Un profil peut donner une mission par défaut (cadre de MDS) : un 0 dans le fichier l'emporte, un vide la laisse."""
+    def test_zero_l_emporte(self):
+        mission = Profil.objects.get(code="MISSION_AV_PILOTE")
+        cadre = Profil.objects.get(code="MDS_RESPONSABLE")
+
+        def donner(sender, instance, action, pk_set, **kwargs):
+            if action == "post_add" and cadre.pk in pk_set:
+                instance.profils.add(mission)
+        m2m_changed.connect(donner, sender=User.profils.through)
+        self.addCleanup(m2m_changed.disconnect, donner, sender=User.profils.through)
+        A.importer("matricule;nom;prenom;profils;adultes_vulnerables_pilote\n"
+                   "1;A;B;MDS_RESPONSABLE;0\n2;C;D;MDS_RESPONSABLE;\n", self.admin)
+        self.assertFalse(User.objects.get(matricule="1").profils.filter(pk=mission.pk).exists())
+        self.assertTrue(User.objects.get(matricule="2").profils.filter(pk=mission.pk).exists())
+
+
+class TitresTests(Base):
+    def test_la_colonne_suit_le_vocabulaire_du_departement(self):
+        VocabulaireTerritoire.objects.create(structure="Maison de la Solidarité", structure_feminin=True)
+        self.addCleanup(oublier_vocabulaire)
+        self.assertIn("courriel;maison de la solidarite;profils;ip;aed;", A.modele())
+        for n, titre in enumerate(["Maison de la solidarité", "mds", "CMS"]):
+            A.importer(f"Matricule;Nom;Prénom;{titre}\nV{n};A;B;MDSTEST1\n", self.admin)
+            self.assertEqual(User.objects.get(matricule=f"V{n}").mds_principale, self.mds1)
+        with self.assertRaises(A.ErreurImport):                    # deux colonnes pour la même chose
+            A.analyser("matricule;nom;prenom;mds;cms\n1;A;B;MDSTEST1;\n", self.admin)
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(URL), "maison de la solidarite")
 
 
 class RefusTests(Base):
@@ -168,7 +232,7 @@ class PageTests(Base):
         self.client.force_login(self.admin)
         self.deposer("1;EXEMPLE;Agathe;;;\n")                    # un premier fichier correct, puis un fautif
         r = self.deposer("2;EXEMPLE;Agathe;;INCONNUE;\n")
-        self.assertContains(r, "MDS inconnue")
+        self.assertContains(r, "MDS : code inconnu")
         self.assertNotContains(r, "Enregistrer ces agents")
         self.client.post(URL, {"etape": "enregistrer"})
         self.assertFalse(User.objects.filter(matricule__in=["1", "2"]).exists())

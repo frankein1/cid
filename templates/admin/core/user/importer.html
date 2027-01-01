@@ -37,7 +37,7 @@
   <h2>Préparer le fichier</h2>
   <ol>
     <li>Télécharger <a href="{% url 'admin:core_user_importer_modele' %}"><b>le modèle vide</b></a>
-      ou <a href="{% url 'admin:core_user_importer_agents' %}"><b>la liste des agents actuels</b></a>, pour leur ajouter un profil ou une MDS.</li>
+      ou <a href="{% url 'admin:core_user_importer_agents' %}"><b>la liste des agents actuels</b></a>, pour leur ajouter un profil, une mission ou {{ vocab.structure.un }}.</li>
     <li>Le remplir dans un tableur, une ligne par agent ({{ max_lignes }} au plus par fichier).</li>
     <li>L'enregistrer en <b>CSV (séparateur point-virgule)</b> et le déposer ci-dessus.</li>
   </ol>
@@ -47,13 +47,15 @@
       <tr><td><b>matricule</b></td><td>Obligatoire. Il reconnaît l'agent, et devient son identifiant de connexion si le compte est créé. Mettre la colonne au format Texte pour garder les zéros du début.</td></tr>
       <tr><td><b>nom</b>, <b>prenom</b></td><td>Obligatoires pour un nouvel agent.</td></tr>
       <tr><td><b>courriel</b></td><td>Courriel professionnel, propre à chaque agent. Nécessaire pour ProConnect.</td></tr>
-      <tr><td><b>mds</b></td><td>Code de la MDS. Plusieurs : <code>MDS01|MDS02</code>, la première est la principale. Vide pour un service départemental.</td></tr>
+      <tr><td><b>{{ titre_structure }}</b></td><td>Code {{ vocab.structure.du }}. Plusieurs : séparés par <code>|</code>, la première est la principale. Vide pour un service départemental.</td></tr>
       <tr><td><b>profils</b></td><td>Code ou nom du profil. Plusieurs : séparés par <code>|</code>.</td></tr>
+      <tr><td><b>Une colonne par mission</b></td><td><b>1</b> si l'agent s'en occupe, <b>0</b> sinon. Vide : rien ne change.
+        <ul>{% for colonne, code, libelle in missions %}<li><code>{{ colonne }}</code> {{ libelle }}</li>{% endfor %}</ul></td></tr>
     </tbody>
   </table>
-  <p>Une case vide ne change rien. L'import ajoute des MDS et des profils mais n'en retire jamais : cela se fait dans la fiche de l'agent.
+  <p>Une case vide ne change rien. L'import ajoute des {{ vocab.structure }} et des profils mais n'en retire jamais : cela se fait dans la fiche de l'agent. Seules les missions se retirent par le fichier, avec 0.
     À la moindre erreur, rien n'est enregistré.</p>
-  <details><summary>Codes des MDS</summary><ul>{% for m in liste_mds %}<li><code>{{ m.code_mds }}</code> {{ m.nom }}</li>{% empty %}<li>Aucune MDS : créez-les d'abord dans l'administration.</li>{% endfor %}</ul></details>
+  <details><summary>Codes des {{ vocab.structure }}</summary><ul>{% for m in liste_mds %}<li><code>{{ m.code_mds }}</code> {{ m.nom }}</li>{% empty %}<li>Aucune structure : créez-les d'abord dans l'administration.</li>{% endfor %}</ul></details>
   <details><summary>Codes des profils que vous pouvez attribuer</summary><ul>{% for p in profils %}<li><code>{{ p.code }}</code> {{ p.nom }}</li>{% endfor %}</ul></details>
 </div>
 {% endblock %}

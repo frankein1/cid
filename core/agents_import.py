@@ -19,27 +19,56 @@ Import des agents par un fichier CSV (séparateur « ; »), pour ouvrir les comp
 
 - Le matricule reconnaît l'agent : compte absent, il est créé (identifiant = matricule) ; présent, il est complété.
 - mds : code(s) des MDS, séparés par « | » ; la première devient la MDS principale si l'agent n'en a pas.
+- Le titre de la colonne « mds » suit le vocabulaire du Département (« cms », « eds »…) ; les deux sont acceptés.
 - profils : code(s) ou nom(s) de profils, séparés par « | ».
-- Une case vide ne change rien. L'import AJOUTE des MDS et des profils, il n'en retire jamais (fiche de l'agent).
+- Une colonne par mission (core/missions.py : ip, aed, adultes_vulnerables…) : 1 si l'agent s'en occupe, 0 sinon.
+  L'organisation change d'un Département à l'autre, et d'une MDS à l'autre : rien n'est déduit du métier.
+- Une case vide ne change rien. Hors missions (0 la retire), l'import AJOUTE des MDS et des profils, il n'en retire jamais (fiche de l'agent).
 - Un compte créé n'a pas de mot de passe : ProConnect, ou « Réinitialiser le mot de passe » le jour de la remise.
 - À la moindre erreur, rien n'est enregistré. Chacun n'attribue que les profils auxquels il a droit
   (User.profils_attribuables) et ne modifie que les comptes qu'il peut gérer (User.peut_gerer_le_compte).
 """
 import csv
 import io
+import unicodedata
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
+from core.missions import MISSIONS
 from core.parametres_import import ErreurImport, _decoder
+from core.vocabulaire import vocab
 
 COLONNES = ["matricule", "nom", "prenom", "courriel", "mds", "profils"]
 SEPARATEUR = "|"
+MISSION_CODE = {colonne: code for colonne, code, _ in MISSIONS}
+OUI, NON = {"1", "oui", "x"}, {"0", "non"}
 MAX_LIGNES = 500          # au-delà, la page dépasserait le délai du serveur : plusieurs fichiers
 FORMULE = ("=", "+", "-", "@")
 CHAMPS = {"nom": "last_name", "prenom": "first_name", "courriel": "email"}
 CREATION, MODIFICATION, INCHANGE, ERREUR = "creation", "modification", "inchange", "erreur"
+
+
+# ------------------------------------------------------------------ titres des colonnes
+def _titre(texte):
+    """« Prénom » et « prenom » sont le même titre : minuscules, sans accent."""
+    texte = unicodedata.normalize("NFKD", (texte or "").strip().lower())
+    return " ".join("".join(c for c in texte if not unicodedata.combining(c)).split())
+
+
+# Noms courants des structures de proximité : acceptés même si le vocabulaire n'est pas encore réglé
+STRUCTURES = {"mds", "structure", "cms", "cdas", "eds", "mdsi", "utas"}
+
+
+def titres():
+    """Les titres du fichier, avec le mot du Département pour ses structures (Vocabulaire du Département)."""
+    return [_titre(vocab().structure.mot) if c == "mds" else c for c in COLONNES] + list(MISSION_CODE)
+
+
+def _colonne(titre):
+    titre = _titre(titre)
+    return "mds" if titre in STRUCTURES | {_titre(vocab().structure.mot)} else titre
 
 
 # ------------------------------------------------------------------ fichiers à télécharger
@@ -52,7 +81,7 @@ def _cellule(texte):
 def _csv(lignes):
     sortie = io.StringIO()
     w = csv.writer(sortie, delimiter=";", lineterminator="\n")
-    w.writerow(COLONNES)
+    w.writerow(titres())
     w.writerows([_cellule(c) for c in ligne] for ligne in lignes)
     return "\ufeff" + sortie.getvalue()           # BOM : le fichier s'ouvre correctement dans Excel
 
@@ -66,10 +95,12 @@ def exporter():
     """Les agents actuels, dans le format de l'import (sans les super-administrateurs ni les comptes désactivés)."""
     agents = (get_user_model().objects.filter(is_active=True, is_superuser=False)
               .prefetch_related("profils", "profils_mds__mds"))
+    codes = {a.pk: {p.code for p in a.profils.all()} for a in agents}
     return _csv([a.matricule, a.last_name, a.first_name, a.email,
                  SEPARATEUR.join(p.mds.code_mds for p in sorted(a.profils_mds.all(), key=lambda p: not p.principale)
                                  if p.est_actif and not p.herite_de_id),
-                 SEPARATEUR.join(sorted(p.code for p in a.profils.all()))] for a in agents)
+                 SEPARATEUR.join(sorted(codes[a.pk] - set(MISSION_CODE.values()))),
+                 *("1" if code in codes[a.pk] else "0" for code in MISSION_CODE.values())] for a in agents)
 
 
 # ------------------------------------------------------------------ lecture et vérification
@@ -77,20 +108,20 @@ def _lignes(contenu):
     texte = _decoder(contenu).lstrip("\ufeff")
     try:
         lecteur = csv.DictReader(io.StringIO(texte), delimiter=";")
-        titres = [(t or "").strip().lower() for t in lecteur.fieldnames or []]
-        lecteur.fieldnames = titres
+        colonnes = [_colonne(t) for t in lecteur.fieldnames or []]
+        lecteur.fieldnames = colonnes
         lignes = list(lecteur)
     except csv.Error:
         raise ErreurImport("Fichier illisible : enregistrez-le en CSV UTF-8 (séparateur point-virgule).")
-    inconnues = [t for t in titres if t and t not in COLONNES]
-    if not {"matricule", "nom", "prenom"} <= set(titres) or inconnues or len(titres) != len(set(titres)):
-        raise ErreurImport(f"Colonnes attendues : {';'.join(COLONNES)} (séparateur point-virgule).")
+    inconnues = [t for t in colonnes if t and t not in COLONNES and t not in MISSION_CODE]
+    if not {"matricule", "nom", "prenom"} <= set(colonnes) or inconnues or len(colonnes) != len(set(colonnes)):
+        raise ErreurImport(f"Colonnes attendues : {';'.join(titres())} (séparateur point-virgule).")
     resultat = []
     for n, brute in enumerate(lignes, start=2):
         if None in brute:
-            raise ErreurImport(f"Ligne {n} : trop de colonnes. Séparez plusieurs MDS ou profils par « {SEPARATEUR} ».")
+            raise ErreurImport(f"Ligne {n} : trop de colonnes. Séparez plusieurs {vocab().structure} ou profils par « {SEPARATEUR} ».")
         ligne = {}
-        for colonne in COLONNES:
+        for colonne in [*COLONNES, *MISSION_CODE]:
             valeur = (brute.get(colonne) or "").strip()
             ligne[colonne] = valeur[1:] if valeur[:1] == "'" and valeur[1:].startswith(FORMULE) else valeur
         if any(ligne.values()):
@@ -201,13 +232,39 @@ def analyser(contenu, auteur):
                 nouveaux_profils.append(profil)
                 changements.append(f"+ profil {profil.nom}")
 
+        # missions : 1 la donne, 0 la retire, vide ne change rien
+        profils_retires, refusees = [], []
+        for colonne, code, libelle in MISSIONS:
+            valeur = ligne[colonne].lower()
+            profil = profils.get(code.casefold())
+            if not valeur:
+                continue
+            if valeur not in OUI | NON:
+                erreurs.append(f"{colonne} : mettre 1 ou 0, et non « {ligne[colonne]} »")
+            elif profil is None:
+                erreurs.append(f"{colonne} : mission absente de CID (profil {code})")
+            elif valeur in NON and profil in nouveaux_profils:
+                erreurs.append(f"{colonne} : 0, alors que la colonne profils donne cette mission")
+            elif valeur in NON and profil.pk not in actuels:
+                refusees.append(profil)        # un profil ajouté peut la donner par défaut (cadre de MDS)
+            elif (valeur in OUI) == (profil.pk in actuels or profil in nouveaux_profils):
+                continue
+            elif profil.pk not in attribuables:
+                erreurs.append(f"vous ne pouvez pas changer la mission « {libelle} »")
+            elif valeur in OUI:
+                nouveaux_profils.append(profil)
+                changements.append(f"+ mission : {libelle}")
+            else:
+                profils_retires.append(profil)
+                changements.append(f"− mission retirée : {libelle}")
+
         # MDS
         rattachements = {p.mds_id: p for p in agent.profils_mds.all()} if compte else {}
         nouvelles_mds = []
         for texte in _valeurs(ligne["mds"]):
             mds = liste_mds.get(texte.upper())
             if mds is None:
-                erreurs.append(f"MDS inconnue ou fermée « {texte} »")
+                erreurs.append(f"{vocab().structure} : code inconnu ou structure fermée « {texte} »")
                 continue
             deja = rattachements.get(mds.pk)
             if mds in nouvelles_mds or (deja and deja.est_actif and not deja.herite_de_id):
@@ -220,11 +277,11 @@ def analyser(contenu, auteur):
             changements.append("compte désactivé : il le reste")
         if erreurs:
             operation = ERREUR
-        elif compte is not None and not (modifies or nouveaux_profils or nouvelles_mds):
+        elif compte is not None and not (modifies or nouveaux_profils or profils_retires or nouvelles_mds):
             operation = INCHANGE
         resultat.append({
             "n": n, "matricule": matricule, "agent": agent, "operation": operation, "changements": changements,
-            "erreurs": erreurs, "modifies": modifies, "profils": nouveaux_profils, "mds": nouvelles_mds})
+            "erreurs": erreurs, "modifies": modifies, "profils": nouveaux_profils, "retires": profils_retires + refusees, "mds": nouvelles_mds})
     return resultat
 
 
@@ -276,5 +333,7 @@ def importer(contenu, auteur):
                 continue
             if ligne["profils"]:
                 agent.profils.add(*ligne["profils"])
+            if ligne["retires"]:               # après les ajouts, qui peuvent donner des missions par défaut
+                agent.profils.remove(*ligne["retires"])
             _rattacher(agent, ligne["mds"], recalculer=bool(ligne["profils"]))
     return bilan

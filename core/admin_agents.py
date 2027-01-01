@@ -20,6 +20,7 @@ from django.shortcuts import redirect, render
 from django.urls import path
 
 from core import agents_import
+from core.missions import MISSIONS
 
 SESSION = "import_agents_csv"
 TAILLE_MAX = 2 * 1024 * 1024
@@ -97,6 +98,7 @@ class ImportAgentsMixin:
         resume = agents_import.resume(lignes) if lignes is not None else None
         return render(request, "admin/core/user/importer.html", {
             **self.admin_site.each_context(request), "title": "Importer des agents (CSV)", "form": form,
-            "erreur": erreur, "lignes": lignes, "resume": resume, "max_lignes": agents_import.MAX_LIGNES,
+            "erreur": erreur, "lignes": lignes, "resume": resume, "missions": MISSIONS, "max_lignes": agents_import.MAX_LIGNES,
+            "titre_structure": agents_import.titres()[agents_import.COLONNES.index("mds")],
             "a_enregistrer": bool(resume and not resume["erreur"] and (resume["creation"] or resume["modification"])),
             "profils": request.user.profils_attribuables(), "liste_mds": MDS.objects.filter(active=True)})
