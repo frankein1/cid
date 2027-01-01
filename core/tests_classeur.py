@@ -22,7 +22,6 @@ from openpyxl import Workbook, load_workbook
 
 from core import classeur as C
 from core.agents_import import ErreurImport
-from core.missions import MISSIONS
 from core.models import Profil, Service
 from mds.models import MDS, TypeStructure, UserMDSProfile
 
@@ -62,8 +61,6 @@ class Base(TestCase):
     @classmethod
     def setUpTestData(cls):
         call_command("init_profils", verbosity=0, stdout=io.StringIO())
-        for _, code, libelle in MISSIONS:
-            Profil.objects.get_or_create(code=code, defaults={"nom": libelle})
         cls.admin = User.objects.create_superuser(username="admin-test", password="x-Test-12345!", matricule="ADM")
 
     def traiter(self, enregistrer=True, **onglets):

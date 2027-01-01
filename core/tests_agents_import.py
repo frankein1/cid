@@ -20,7 +20,6 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
-from django.db.models.signals import m2m_changed
 from django.test import TestCase
 from django.utils import timezone
 
@@ -39,8 +38,6 @@ class Base(TestCase):
     @classmethod
     def setUpTestData(cls):
         call_command("init_profils", verbosity=0, stdout=open("/dev/null", "w"))
-        for _, code, libelle in MISSIONS:
-            Profil.objects.get_or_create(code=code, defaults={"nom": libelle})
         cls.admin = User.objects.create_superuser(username="admin-test", password="x-Test-12345!", matricule="ADM")
         cls.mds1, cls.mds2 = [MDS.objects.create(code_mds=c, nom=c, adresse="1 rue A", code_postal="13813",
                                                  ville="Adminville") for c in ("MDSTEST1", "MDSTEST2")]
@@ -69,7 +66,7 @@ class CreationTests(Base):
         u = User.objects.get(matricule="0123")
         self.assertEqual((u.username, u.last_name, u.first_name, u.email), ("0123", "EXEMPLE", "Agathe", "agathe@example.com"))
         self.assertEqual(u.email_professionnel, "agathe@example.com")
-        self.assertEqual(set(u.profils.values_list("code", flat=True)), {"MDS_RESPONSABLE", "ADOPTION"})
+        self.assertEqual(set(u.profils.values_list("code", flat=True)), {"MDS_RESPONSABLE", "ADOPTION", "MISSION_AV_PILOTE"})
         self.assertEqual(u.mds_principale, self.mds2)
         self.assertEqual(u.profils_mds.filter(principale=True).count(), 1)
         self.assertTrue(u.profils_mds.get(mds=self.mds1).peut_gerer_utilisateurs)      # cadre : gestionnaire local
@@ -163,13 +160,8 @@ class MissionParDefautTests(Base):
     """Un profil peut donner une mission par défaut (cadre de MDS) : un 0 dans le fichier l'emporte, un vide la laisse."""
     def test_zero_l_emporte(self):
         mission = Profil.objects.get(code="MISSION_AV_PILOTE")
-        cadre = Profil.objects.get(code="MDS_RESPONSABLE")
-
-        def donner(sender, instance, action, pk_set, **kwargs):
-            if action == "post_add" and cadre.pk in pk_set:
-                instance.profils.add(mission)
-        m2m_changed.connect(donner, sender=User.profils.through)
-        self.addCleanup(m2m_changed.disconnect, donner, sender=User.profils.through)
+        t = "matricule;nom;prenom;profils;adultes_vulnerables_pilote\n"
+        self.assertIn("donnée d'office", " ".join(A.analyser(t + "2;C;D;MDS_RESPONSABLE;\n", self.admin)[0]["changements"]))
         A.importer("matricule;nom;prenom;profils;adultes_vulnerables_pilote\n"
                    "1;A;B;MDS_RESPONSABLE;0\n2;C;D;MDS_RESPONSABLE;\n", self.admin)
         self.assertFalse(User.objects.get(matricule="1").profils.filter(pk=mission.pk).exists())
