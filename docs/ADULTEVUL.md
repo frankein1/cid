@@ -41,8 +41,8 @@ Quand le MASP est proposé et que la situation est visée, le suivi se saisit da
 
 ## Capacités et profils
 
-- `av_piloter` : qualifier, constituer la cellule, viser, renvoyer, clôturer. Profil **AV_PILOTE**.
-- `av_evaluer` : référent d'une cellule, rédiger et soumettre le rapport. Profil **AV_EVALUATEUR** (avec `peut_voir`).
+- `av_piloter` : qualifier, constituer la cellule, viser, renvoyer, clôturer. Mission **MISSION_AV_PILOTE**, donnée d'office aux cadres de MDS, à retirer si l'organisation est différente.
+- `av_evaluer` : référent d'une cellule, rédiger et soumettre le rapport. Mission **MISSION_AV**, cochée agent par agent (`MISSIONS.md`). Seuls ces agents sont proposés comme référents.
 - `peut_decider` : décision administrative du directeur (profil directeur existant).
 - `peut_voir` : accès au module et au recueil.
 

@@ -264,11 +264,11 @@ def est_jour_ferie(date_val):
     if not isinstance(date_val, date):
         date_val = date_val.date()
 
-    fixes = {
+    fixes = {       # (jour, mois)
         (1, 1), (1, 5), (8, 5), (14, 7),
         (15, 8), (1, 11), (11, 11), (25, 12)
     }
-    if (date_val.month, date_val.day) in fixes:
+    if (date_val.day, date_val.month) in fixes:
         return True
 
     y = date_val.year

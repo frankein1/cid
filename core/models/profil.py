@@ -12,6 +12,7 @@
 # core/models/profil.py
 
 from django.db import models
+from core.missions import PREFIXE
 from core.mixins import AuditedMixin
 from core.models.capacite import Capacite
 
@@ -45,6 +46,11 @@ class Profil(AuditedMixin):
         verbose_name = "Profil"
         verbose_name_plural = "Profils"
         ordering = ["code"]
+
+    @property
+    def est_mission(self):
+        """Mission confiée agent par agent (core/missions.py), et non un métier."""
+        return self.code.startswith(PREFIXE)
 
     def __str__(self):
         return self.nom
