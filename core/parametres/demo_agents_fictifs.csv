@@ -1,0 +1,9 @@
+matricule;nom;prenom;courriel;mds;profils
+DEMO-1001;EXEMPLE;Agathe;agathe.exemple@example.com;MDSTEST1;MDS_AGENTS_SOCIAUX
+DEMO-1002;MODELE;Bruno;bruno.modele@example.com;MDSTEST1;MDS_ADMINISTRATIFS
+DEMO-1003;FICTIF;Corinne;corinne.fictif@example.com;MDSTEST2;MDS_RESPONSABLE
+DEMO-1004;TESTARD;Denis;denis.testard@example.com;MDSTEST1|MDSTEST2;MDS_PMI_INFANTILE
+DEMO-1005;ESSAI;Elsa;elsa.essai@example.com;;Service de l'accueil familial
+DEMO-1006;SPECIMEN;Farid;farid.specimen@example.com;;Service adoption
+DEMO-1007;BROUILLON;Gisèle;gisele.brouillon@example.com;;ACCUEIL_FAMILIAL|ADOPTION
+AS3_MDS1;;;;MDSTEST2;

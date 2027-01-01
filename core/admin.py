@@ -18,6 +18,7 @@ from django.utils.translation import gettext_lazy as _
 from django.contrib.auth import get_user_model
 
 from .models import User
+from core.admin_agents import ImportAgentsMixin
 from core.models.capacite import Capacite
 from core.models.profil import Profil
 from mds.models import UserMDSProfile
@@ -40,7 +41,7 @@ class UserMDSProfileInline(admin.TabularInline):
 # ----------------------------------------------------------------------
 
 @admin.register(User)
-class UserAdmin(DjangoUserAdmin):
+class UserAdmin(ImportAgentsMixin, DjangoUserAdmin):
     form = UserChangeForm
     add_form = UserCreationForm
     inlines = [UserMDSProfileInline]
