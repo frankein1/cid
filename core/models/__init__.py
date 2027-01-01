@@ -23,7 +23,7 @@ from .configuration import Configuration
 from .audit import AuditLog
 from .modele_courrier import ModeleCourrier
 from .conservation import DureeConservation
-from .identite import IdentiteDepartement, ImportGeneralParametres
+from .identite import ClasseurDepartement, IdentiteDepartement, ImportGeneralParametres
 from .m_vocabulaire import VocabulaireTerritoire
 from .m_service_local import ServiceLocal
 
@@ -49,6 +49,7 @@ __all__ = [
     'DureeConservation',
     'IdentiteDepartement',
     'ImportGeneralParametres',
+    'ClasseurDepartement',
     'VocabulaireTerritoire',
     'ServiceLocal',
     'IdentiteProConnect',

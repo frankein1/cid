@@ -26,7 +26,7 @@ from django.utils import timezone
 
 from core import agents_import as A
 from core.missions import MISSIONS
-from core.models import Profil, VocabulaireTerritoire
+from core.models import Profil, Service, VocabulaireTerritoire
 from core.vocabulaire import oublier_vocabulaire
 from mds.models import MDS, UserMDSProfile
 
@@ -58,6 +58,11 @@ class Base(TestCase):
 
 
 class CreationTests(Base):
+    def test_la_limite_ne_compte_que_les_agents_a_ecrire(self):
+        self.importer("1;A;B;;;\n2;C;D;;;\n")
+        bilan = A.importer(TITRES + "1;A;B;;;\n2;C;D;;;\n3;E;F;;;\n", self.admin, limite=1)
+        self.assertEqual((bilan["creation"], bilan["inchange"]), (1, 2))
+
     def test_compte_complet(self):
         bilan = self.importer("0123;EXEMPLE;Agathe;Agathe@example.com;mdstest2|MDSTEST1;MDS_RESPONSABLE|service adoption\n")
         self.assertEqual(bilan["creation"], 1)
@@ -107,11 +112,22 @@ class ComplementTests(Base):
         self.assertTrue(p.est_actif and p.principale)
         self.assertFalse(p.peut_gerer_utilisateurs or p.fonction)
 
+    def test_service(self):
+        for code in ("DEF", "DAS"):
+            Service.objects.create(code=code, nom=code)
+        t = "matricule;nom;prenom;service\n"
+        A.importer(t + "1;A;B;def\n", self.admin)
+        self.assertEqual(A.importer(t + "1;;;\n", self.admin)["inchange"], 1)
+        self.assertEqual(User.objects.get(matricule="1").service_principal.code, "DEF")
+        A.importer(t + "1;;;DAS\n", self.admin)
+        self.assertEqual(User.objects.get(matricule="1").service_principal.code, "DAS")
+        self.assertIn("service inconnu", A.analyser(t + "1;;;XX\n", self.admin)[0]["erreurs"][0])
+
     def test_export_reimporte_ne_change_rien(self):
         u = self.agent("A1", "ADOPTION", MISSIONS[0][1], first_name="Agathe", last_name="=1+1", email="a1@example.com")
         UserMDSProfile.objects.create(user=u, mds=self.mds1, principale=True)
         texte = A.exporter()
-        self.assertIn("A1;'=1+1;Agathe;a1@example.com;MDSTEST1;ADOPTION;1;0;", texte)
+        self.assertIn("A1;'=1+1;Agathe;a1@example.com;MDSTEST1;;ADOPTION;1;0;", texte)
         self.assertNotIn("ADM;", texte)
         self.assertEqual(A.importer(texte.encode("utf-8"), self.admin), {"creation": 0, "modification": 0, "inchange": 1, "erreur": 0})
 
@@ -137,7 +153,7 @@ class MissionsTests(Base):
             self.assertIn(attendu, " ".join(A.analyser(self.T + ligne, self.admin)[0]["erreurs"]))
         sans_droit = self.agent("X1")
         Profil.objects.filter(code="MISSION_AED").update(actif=False)
-        self.assertIn("mission absente", " ".join(A.analyser(self.T + "1;A;B;;;1\n", self.admin)[0]["erreurs"]))
+        self.assertIn("mission désactivée ou absente", " ".join(A.analyser(self.T + "1;A;B;;;1\n", self.admin)[0]["erreurs"]))
         with patch.object(User, "profils_attribuables", return_value=Profil.objects.none()):
             self.assertIn("vous ne pouvez pas changer la mission",
                           " ".join(A.analyser(self.T + "1;A;B;;1;\n", sans_droit)[0]["erreurs"]))
@@ -164,7 +180,7 @@ class TitresTests(Base):
     def test_la_colonne_suit_le_vocabulaire_du_departement(self):
         VocabulaireTerritoire.objects.create(structure="Maison de la Solidarité", structure_feminin=True)
         self.addCleanup(oublier_vocabulaire)
-        self.assertIn("courriel;maison de la solidarite;profils;ip;aed;", A.modele())
+        self.assertIn("courriel;maison de la solidarite;service;profils;ip;aed;", A.modele())
         for n, titre in enumerate(["Maison de la solidarité", "mds", "CMS"]):
             A.importer(f"Matricule;Nom;Prénom;{titre}\nV{n};A;B;MDSTEST1\n", self.admin)
             self.assertEqual(User.objects.get(matricule=f"V{n}").mds_principale, self.mds1)
@@ -199,7 +215,8 @@ class RefusTests(Base):
 
     def test_fichier_mal_forme(self):
         for contenu in ("matricule,nom,prenom\n1,A,B\n", "matricule;nom;prenom;is_superuser\n1;A;B;1\n", TITRES,
-                        TITRES + "1;A;B;;;;ADOPTION\n", "", TITRES + "1;A;B;;;\n" * (A.MAX_LIGNES + 1)):
+                        TITRES + "1;A;B;;;;ADOPTION\n", "matricule;nom;prenom;\n1;A;B;x\n", "",
+                        TITRES + "".join(f"Z{n};A;B;;;\n" for n in range(A.MAX_LIGNES + 1))):
             with self.subTest(contenu[:40]), self.assertRaises(A.ErreurImport):
                 A.analyser(contenu, self.admin)
 

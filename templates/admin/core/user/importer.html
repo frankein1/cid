@@ -38,7 +38,7 @@
   <ol>
     <li>Télécharger <a href="{% url 'admin:core_user_importer_modele' %}"><b>le modèle vide</b></a>
       ou <a href="{% url 'admin:core_user_importer_agents' %}"><b>la liste des agents actuels</b></a>, pour leur ajouter un profil, une mission ou {{ vocab.structure.un }}.</li>
-    <li>Le remplir dans un tableur, une ligne par agent ({{ max_lignes }} au plus par fichier).</li>
+    <li>Le remplir dans un tableur, une ligne par agent ({{ max_lignes }} au plus à créer ou à compléter par fichier).</li>
     <li>L'enregistrer en <b>CSV (séparateur point-virgule)</b> et le déposer ci-dessus.</li>
   </ol>
   <table>
@@ -48,6 +48,7 @@
       <tr><td><b>nom</b>, <b>prenom</b></td><td>Obligatoires pour un nouvel agent.</td></tr>
       <tr><td><b>courriel</b></td><td>Courriel professionnel, propre à chaque agent. Nécessaire pour ProConnect.</td></tr>
       <tr><td><b>{{ titre_structure }}</b></td><td>Code {{ vocab.structure.du }}. Plusieurs : séparés par <code>|</code>, la première est la principale. Vide pour un service départemental.</td></tr>
+      <tr><td><b>service</b></td><td>Code de la direction ou du service. Facultatif.</td></tr>
       <tr><td><b>profils</b></td><td>Code ou nom du profil. Plusieurs : séparés par <code>|</code>.</td></tr>
       <tr><td><b>Une colonne par mission</b></td><td><b>1</b> si l'agent s'en occupe, <b>0</b> sinon. Vide : rien ne change.
         <ul>{% for colonne, code, libelle in missions %}<li><code>{{ colonne }}</code> {{ libelle }}</li>{% endfor %}</ul></td></tr>

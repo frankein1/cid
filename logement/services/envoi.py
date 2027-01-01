@@ -113,6 +113,8 @@ def pages_documents(documents):
 
 def lettre_mds(mds):
     from mds.models import MDS
+    if getattr(mds, "type_structure_id", None):       # nom choisi par le Département (Centre médico-social, antenne…)
+        return mds.type_structure.nom
     return "MDSP" if mds and mds.type_mds == MDS.PROXIMITE else "MDST"
 
 

@@ -22,13 +22,15 @@ from django.contrib.auth import get_user_model
 
 class Service(AuditedMixin):
     """
-    Organizational unit (SAPM, SL, SAS)
+    Organisation du Département : une direction, ou un service rattaché à une direction ou à un autre service.
+    L'arborescence tient dans « service_parent » ; chaque Département saisit la sienne (classeur, administration).
     """
     
     TYPES_SERVICE = [
-        ('CENTRAL', 'Central service'),
-        ('SUPPORT', 'Support service'),
-        ('TERRITOIRE', 'Territorial service'),
+        ('DIRECTION', 'Direction'),
+        ('CENTRAL', 'Service départemental'),
+        ('SUPPORT', 'Service support'),
+        ('TERRITOIRE', 'Service territorial'),
     ]
     
     code = models.CharField(
@@ -53,11 +55,10 @@ class Service(AuditedMixin):
     )
     
     direction = models.CharField(
+        "Direction (ancien champ)",
         max_length=100,
-        choices=[
-            ('ACTION_SOCIALE', "Direction de l'action sociale territoriale"),
-            ('ENFANCE_FAMILLE', 'Direction enfance-famille'),
-        ],
+        blank=True,
+        help_text="Remplacé par le rattachement à une direction.",
     )
     
     adresse = models.CharField(max_length=255, blank=True)
@@ -75,6 +76,8 @@ class Service(AuditedMixin):
     ordre = models.PositiveIntegerField(default=0)
     
     class Meta:
+        verbose_name = "Direction ou service"
+        verbose_name_plural = "Directions et services"
         ordering = ['ordre', 'nom']
         indexes = [
             models.Index(fields=['code']),
