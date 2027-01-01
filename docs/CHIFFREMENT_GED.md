@@ -6,7 +6,7 @@ Code : `ged/chiffrement.py`. La conception est reprise de Mon Suivi Social v2 (A
 ## Principe (« chiffrement d'enveloppe »)
 - **Une clé par fichier :** chaque fichier est chiffré en **AES-256-GCM** avec **sa propre clé**, tirée au hasard.
 - **Une clé maîtresse :** elle chiffre cette clé de fichier et ne sort jamais du gestionnaire de clés. Seule la clé de fichier *chiffrée* est rangée, dans l'en-tête du fichier.
-- **Le stockage** (pCloud, SeaweedFS…) ne voit que des fichiers illisibles, et la base de données ne contient aucune clé.
+- **Le stockage** (SeaweedFS en production, pCloud sur la démonstration) ne voit que des fichiers illisibles, et la base de données ne contient aucune clé.
 - **L'en-tête est authentifié :** un fichier ou un en-tête modifié est refusé à l'ouverture.
 - **Pour les agents, rien ne change :** CID déchiffre au téléchargement. Empreinte et taille restent celles du fichier en clair.
 - **Anciens fichiers :** ceux déposés avant l'activation restent lisibles en clair, jusqu'à leur chiffrement par la commande ci-dessous.

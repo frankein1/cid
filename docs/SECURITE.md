@@ -10,7 +10,8 @@ Le dépôt et l'instance de démonstration ne contiennent **que des données fic
 ## Authentification
 
 - Connexion par identifiant et mot de passe, ou par **ProConnect** (`PROCONNECT.md`).
-- Mots de passe : hachage Django ; un poivre optionnel (`PASSWORD_PEPPER`) peut être ajouté côté serveur ; une politique de mot de passe est appliquée par un middleware (`core/mot_de_passe.py`).
+- `SECRET_KEY` : avec `DEBUG=False`, CID refuse de démarrer avec la clé publique du dépôt.
+- Mots de passe : hachage **Argon2** ; les anciens mots de passe (PBKDF2) restent valides et passent en Argon2 à la connexion suivante. Un poivre optionnel (`PASSWORD_PEPPER`) peut être ajouté côté serveur : les mots de passe sont alors hachés en PBKDF2 avec ce poivre, et non en Argon2 ; une politique de mot de passe est appliquée par un middleware (`core/mot_de_passe.py`).
 
 ## Rôles et droits
 
@@ -35,15 +36,23 @@ Les modules à accès restreint (protection de l'enfance, adultes vulnérables, 
 
 ## Stockage des documents
 
-Ordre de choix, dans `ged/storage.py` :
+| Stockage | Usage | Quand CID le choisit (`ged/storage.py`) |
+|---|---|---|
+| **SeaweedFS** | **Production** : les documents restent sur les serveurs de la collectivité ou de son hébergeur | Par défaut, hors de Render et sans variable `PCLOUD_*` |
+| **pCloud** (WebDAV) | **Démonstration en ligne seulement**, avec des documents fictifs | Dès que `PCLOUD_USER` et `PCLOUD_PASSWORD` sont définis : il passe avant SeaweedFS |
+| **Temporaire** (`/tmp/ged_docs`) | Secours, jamais pour de vrais documents | Sur Render sans pCloud, ou si SeaweedFS ne répond pas au moment d'un dépôt |
 
-1. **pCloud** (WebDAV), dès que `PCLOUD_USER` et `PCLOUD_PASSWORD` sont définis. C'est le mode de production. Une erreur de pCloud remonte à l'utilisateur : il n'y a aucun repli.
-2. **Stockage temporaire** (`/tmp/ged_docs`) sur Render si pCloud n'est pas configuré. **Ces fichiers disparaissent au redémarrage ou au redéploiement de l'instance.**
-3. **SeaweedFS** dans les autres cas. En cas d'échec, le code bascule **en silence** sur le stockage temporaire (avertissement dans les journaux seulement).
+pCloud est un service commercial extérieur : il ne doit recevoir aucun document réel. **En production, ne jamais définir `PCLOUD_USER` ni `PCLOUD_PASSWORD`**, sinon les documents partent chez pCloud.
 
-SeaweedFS n'est donc pas utilisé en production : il reste une option pour un hébergement propre. Les tests remplacent le stockage par un dossier temporaire (`ged/tests_securite.py`).
+### À savoir avant de mettre SeaweedFS en service
 
-Une vérification est à faire avant toute mise en service : pCloud doit être configuré sur l'instance, sinon les documents seraient écrits dans le stockage temporaire.
+- **Repli silencieux, à corriger avant tout usage réel.** Si SeaweedFS ne répond pas pendant un dépôt, CID accepte le document et l'écrit dans le stockage temporaire, avec un simple avertissement dans les journaux. L'agent croit le document enregistré, mais CID ne sait plus le rouvrir, même une fois SeaweedFS revenu. Le dépôt devrait être refusé (`RESTE_A_FAIRE.md`). D'ici là, surveiller SeaweedFS et chercher « fallback temporaire » dans les journaux.
+- **Réseau fermé.** CID appelle SeaweedFS sans mot de passe ni jeton. Ses ports (9333, 8080, 8888 par défaut) ne doivent être joignables que depuis le serveur de CID.
+- **Un seul serveur de volumes.** CID envoie et lit tous les fichiers à l'adresse `SEAWEEDFS_VOLUME_URL`. Une installation répartie sur plusieurs serveurs de volumes demande une adaptation du code.
+- **Chiffrement** : activer la clé maîtresse avant le premier dépôt (`CHIFFREMENT_GED.md`). Sans elle, les fichiers sont rangés en clair.
+- **Sauvegardes** : le dossier de données de SeaweedFS se sauvegarde à part de la base, avec un essai de restauration.
+
+Installation et réglages : `INSTALLATION.md`, partie 8. Les tests remplacent le stockage par un dossier temporaire (`ged/tests_securite.py`) : ils ne vérifient pas SeaweedFS. Un essai à la main, le 1er janvier 2027 avec SeaweedFS 4.60 sur une seule machine, a validé le dépôt, la lecture et la suppression d'un fichier, en clair et chiffré.
 
 ## Conservation et RGPD
 

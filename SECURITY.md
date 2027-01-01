@@ -22,7 +22,10 @@ Les valeurs par défaut de `cid/settings.py` (`SECRET_KEY`, `DEBUG=True`, `ALLOW
 - `SECRET_KEY` : valeur aléatoire propre à l'instance ;
 - `DEBUG=False` ;
 - `ALLOWED_HOSTS` : le nom de domaine de l'instance ;
-- la clé maîtresse de la GED (voir `docs/CHIFFREMENT_GED.md`).
+- la clé maîtresse de la GED (voir `docs/CHIFFREMENT_GED.md`) ;
+- le stockage des documents : SeaweedFS, sur un réseau fermé. pCloud est réservé à la démonstration : ne pas définir `PCLOUD_USER` ni `PCLOUD_PASSWORD` (voir `docs/SECURITE.md`).
+
+Avec `DEBUG=False`, CID refuse de démarrer si `SECRET_KEY` n'est pas définie.
 
 ## Périmètre
 

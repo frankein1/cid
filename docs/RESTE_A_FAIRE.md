@@ -1,23 +1,19 @@
 <!-- docs/RESTE_A_FAIRE.md -->
 # Où en est CID, et ce qui reste à faire
 
-État au 22 décembre 2026 (branche `render`, après la PR 151). À lire en premier pour reprendre le projet.
+État au 1er janvier 2027 (branche `render`, après la PR 182). À lire en premier pour reprendre le projet.
 
 ## Où en est le code
 
 - L'installation à partir de zéro fonctionne (`INSTALLATION.md`).
-- 568 tests, aucun échec, 3 ignorés.
+- 679 tests, aucun échec, 3 ignorés ; la CI les lance tous, sur `render` et sur chaque pull request.
 - Aucune migration oubliée.
 
 ## 1. À corriger d'abord (petits travaux)
 
-- [ ] **CI : lancer tous les tests.** `pytest` ne collecte que les fichiers `test_*.py`, soit 105 tests sur 568. Dans `.github/workflows/ci.yml`, utiliser `python manage.py test --pattern="test*.py"`, ou ajouter `python_files = test_*.py tests_*.py tests.py` dans `pytest.ini`.
-- [ ] **CI : branche surveillée.** Elle se lance sur `main`, alors que la branche de travail est `render`. Les pull requests, elles, sont bien vérifiées.
-- [ ] **`render_start.py` : mot de passe administrateur de secours** écrit dans le code. Le supprimer, et ne créer le compte que si `ADMIN_PASSWORD` est défini, comme le fait déjà `install`.
-- [ ] **`runtime.txt`** indique Python 3.10, trop ancien pour Django 6.1 (3.12 au minimum).
-- [ ] **`CONTRIBUTING.md`** : mise en forme cassée, et commandes qui visent `main` au lieu de `render`.
+- [ ] **GED : refuser un dépôt quand SeaweedFS ne répond pas.** Aujourd'hui `ged/storage.py` écrit le document dans le stockage temporaire sans prévenir l'agent, et CID ne sait plus le rouvrir ensuite (`SECURITE.md`). À faire avant toute mise en production.
 - [ ] **Django** : le réglage `EMAIL_BACKEND` est annoncé comme obsolète, à remplacer par `MAILERS` avant Django 2028.
-- [ ] **Branches anciennes** : `claude/reglement-fsl` et `claude/reparer-render` sont entièrement fusionnées et peuvent être supprimées. `claude/entete-dossiers-sociaux` et `correctif-migrations-145` ont chacune un commit hors de `render` : à relire avant de supprimer.
+- [ ] **Style du code** : relevé `ruff` non bloquant dans la CI, code pas encore mis aux normes.
 
 ## 2. Modules à terminer
 
@@ -29,7 +25,7 @@
 
 ## 3. Adapter CID à d'autres Départements
 
-Déjà fait : vocabulaire réglable, identité du Département, règlement FSL paramétrable, moteur commun « plafonds et fréquence » (`core/plafonds.py`) appliqué au FSL et aux aides financières (`AIDES_PLAFONDS.md`), titre du décideur, noms des services et prestataires locaux (plateforme d'écoute, accueils mère-enfants).
+Déjà fait : vocabulaire réglable, identité du Département, règlement FSL paramétrable, moteur commun « plafonds et fréquence » (`core/plafonds.py`) appliqué au FSL et aux aides financières (`AIDES_PLAFONDS.md`), titre du décideur, types de structures, missions confiées agent par agent (`MISSIONS.md`), import des agents (`IMPORT_AGENTS.md`), classeur Excel de toute l'organisation (`CLASSEUR_DEPARTEMENT.md`), noms des services et prestataires locaux (plateforme d'écoute, accueils mère-enfants).
 
 - [ ] **Catalogue d'aides financières réglable** (nom, public, forme), à partir du modèle `TypeAide`. Les plafonds et la fréquence sont déjà réglables. Aujourd'hui, chaque aide est un cas particulier.
 - [ ] **Étapes du circuit après décision** activables en administration.
@@ -51,7 +47,7 @@ Déjà fait : vocabulaire réglable, identité du Département, règlement FSL p
 - [ ] Une collectivité responsable de traitement, avec l'avis de son DPO.
 - [ ] Analyse d'impact (AIPD) des modules sensibles.
 - [ ] Audit de sécurité externe : aucun à ce jour.
-- [ ] Hébergement adapté : la démonstration tourne sur des offres gratuites.
+- [ ] Hébergement adapté : la démonstration tourne sur des offres gratuites (Render, pCloud). En production, les documents vont dans SeaweedFS (`INSTALLATION.md`, partie 8).
 - [ ] Chiffrement de la GED activé, clé maîtresse sauvegardée hors de CID.
 - [ ] Sauvegardes de la base et des documents, avec un essai de restauration.
 - [ ] Tâches planifiées : `rappels_rdv`, `rappels_aides`, `rappels_ip`, `synchro_rdvsp`, `purger_journal` chaque jour ; `importer_data_inclusion` chaque mardi.
@@ -61,4 +57,4 @@ Déjà fait : vocabulaire réglable, identité du Département, règlement FSL p
 
 1. Suivre `INSTALLATION.md` jusqu'aux tests.
 2. Lire `PRESENTATION.md`, puis la note du module qui vous intéresse dans `docs/`.
-3. Corriger la CI (section 1) avant de toucher au reste : elle protège tout le travail suivant.
+3. Vérifier que la CI est verte avant et après chaque modification.

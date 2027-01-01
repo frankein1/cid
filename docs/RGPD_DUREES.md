@@ -5,7 +5,7 @@
 ## Le circuit
 
 1. *Administration → Durées de conservation (RGPD)* → **Télécharger le modèle (CSV)**. Le fichier est aussi dans `docs/rgpd/`.
-   - Une ligne par traitement de CID (23 traitements).
+   - Une ligne par traitement de CID (25 traitements).
    - On y trouve les réglages en vigueur : `actuel_base_active (en mois)`, `actuel_archivage_intermediaire (en mois)`, `actuel_point_de_depart`.
 2. Le **DPO** remplit, pour chaque ligne qui le concerne :
    - `duree_base_active (en mois)`, `point_de_depart`, `duree_archivage_intermediaire (en mois)` ;

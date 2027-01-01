@@ -1,136 +1,151 @@
 # Contribuer à ce projet / Contributing to this Project
 
----
+## 🇫🇷 Français
 
-###### 🇫🇷 Français ######
-
-Merci de votre intérêt pour cet outil destiné aux travailleurs sociaux ! 
+Merci de votre intérêt pour cet outil destiné aux travailleurs sociaux !
 Ce projet est conçu pour être libre, ouvert et évolutif grâce à la communauté.
 
 ### Comment contribuer ?
 
-Nous accueillons toutes les propositions d'améliorations, de corrections de bugs ou de nouvelles fonctionnalités. Voici la procédure détaillée à suivre :
+Nous accueillons toutes les propositions d'améliorations, de corrections de bugs ou de nouvelles fonctionnalités. La branche de travail est **`render`** : partez d'elle, et proposez vos modifications vers elle.
 
-1. **Fork le projet** : Cliquez sur le bouton "Fork" en haut à droite du dépôt pour créer une copie sur votre compte GitHub.
-2. **Clonez et créez une branche** : Clonez votre fork localement et créez une nouvelle branche dédiée à votre tâche.
+1. **Forkez le projet** : bouton « Fork » en haut à droite du dépôt, pour créer une copie sur votre compte GitHub.
+2. **Clonez votre fork et créez une branche** dédiée à votre tâche :
+
    ```bash
    git clone https://github.com/VOTRE_UTILISATEUR/cid.git
    cd cid
    git checkout -b feature/nouvelle-fonctionnalite
+   ```
 
-    Commitez vos changements : Faites vos modifications et validez-les avec des messages clairs.
+3. **Installez CID et lancez les tests** : voir `docs/INSTALLATION.md`.
+4. **Enregistrez vos changements** avec des messages clairs :
 
-    git add .
-    git commit -m "Ajout de la fonction X"
+   ```bash
+   git add .
+   git commit -m "Ajout de la fonction X"
+   ```
 
-    Poussez vers votre fork : Envoyez votre branche vers votre dépôt distant.
+5. **Mettez votre branche à jour** si le projet a évolué depuis votre fork, pour éviter les conflits de fusion :
 
-    git push origin feature/nouvelle-fonctionnalite
+   ```bash
+   # une seule fois : ajouter le dépôt original comme « upstream »
+   git remote add upstream https://github.com/frankein1/cid.git
 
-    Astuce importante : Avant de pousser, assurez-vous que votre fork est à jour avec le projet original. Si le projet a évolué depuis votre fork, mettez-le à jour pour éviter les conflits de fusion :
+   git fetch upstream
+   git merge upstream/render
+   ```
 
-    # Ajoutez le dépôt original comme "upstream"
-    git remote add upstream https://github.com/frankein1/cid.git
+6. **Poussez vers votre fork** :
 
-    # Récupérez les dernières mises à jour
-    git fetch upstream
+   ```bash
+   git push origin feature/nouvelle-fonctionnalite
+   ```
 
-    # Fusionnez la branche principale du projet original avec votre branche locale
-    git merge upstream/main
+7. **Ouvrez une pull request** vers la branche `render` du dépôt original (bouton « Compare & pull request ») :
+   - **Titre** : descriptif (ex. « Ajout du module de gestion des dossiers »).
+   - **Description** : ce que vous avez fait, pourquoi c'est utile pour les travailleurs sociaux, et comment tester.
+   - **Lien vers une issue** : si vous répondez à une demande existante, mentionnez-la (ex. « Closes #12 »).
 
-    # Poussez votre branche mise à jour vers VOTRE fork
-    git push origin feature/votre-branche
+Les tests se lancent automatiquement sur la pull request. Le mainteneur reçoit une notification pour examiner et éventuellement fusionner votre code.
 
-    Ouvrez une Pull Request (PR) : Allez sur le dépôt original et cliquez sur "Compare & pull request".
-        Titre : Soyez descriptif (ex: "Ajout du module de gestion des dossiers patients").
-        Description : Expliquez ce que vous avez fait, pourquoi c'est utile pour les travailleurs sociaux, et comment tester la fonctionnalité.
-        Lien vers une Issue : Si vous répondez à une demande existante, mentionnez-la (ex: "Closes #12").
-        Une fois la PR ouverte, le mainteneur recevra une notification pour examiner et potentiellement fusionner votre code.
+### Pourquoi ouvrir une pull request ?
 
-Pourquoi ouvrir une PR ?
+Notre objectif est de créer un outil communautaire riche. En ouvrant une pull request plutôt que de laisser votre code dans un fork isolé :
 
-Notre objectif est de créer un outil communautaire riche. En ouvrant une Pull Request plutôt que de laisser votre code dans un fork isolé :
+- vous permettez à la communauté de bénéficier de vos ajouts immédiatement ;
+- vous aidez à améliorer le projet principal pour tous les acteurs du social ;
+- vous facilitez l'intégration de fonctionnalités que je n'avais pas envisagées initialement.
 
-    Vous permettez à la communauté de bénéficier de vos ajouts immédiatement.
-    Vous aidez à améliorer le projet principal pour tous les acteurs du social.
-    Vous facilitez l'intégration de fonctionnalités que je n'avais pas envisagées initialement.
+**Note importante** : bien que la licence AGPLv3 garantisse que vos modifications restent open source, nous vous encourageons vivement à proposer vos améliorations par une pull request, pour qu'elles soient intégrées directement au projet principal. Cela évite la fragmentation de l'outil et assure que tout le monde bénéficie des mêmes évolutions.
 
-Note importante : Bien que la licence AGPLv3 garantisse que vos modifications restent open-source, nous vous encourageons vivement à proposer vos améliorations via une PR pour qu'elles soient intégrées directement au projet principal. Cela évite la fragmentation de l'outil et assure que tout le monde bénéficie des mêmes évolutions.
-Directives de code
+### Directives de code
 
-    Respectez le style de code existant (indentation, noms de variables, etc.).
-    Si vous ajoutez une fonctionnalité complexe, ajoutez des commentaires explicatifs et mettez à jour la documentation si nécessaire.
-    Assurez-vous que le code fonctionne sur les environnements cibles (navigateurs modernes, systèmes d'exploitation courants utilisés par les travailleurs sociaux).
-    Testez vos modifications localement avant de pousser.
+- Respectez le style de code existant (indentation, noms de variables, etc.).
+- Si vous ajoutez une fonctionnalité complexe, ajoutez des commentaires explicatifs.
+- **Mettez à jour la documentation** (`README.md`, `docs/`) dans la même pull request que le code qu'elle décrit.
+- Aucune donnée réelle dans le dépôt : ni usager, ni agent, ni document interne d'une collectivité (`docs/DONNEES_FICTIVES.md`).
+- Assurez-vous que le code fonctionne sur les environnements cibles (navigateurs modernes, systèmes d'exploitation courants utilisés par les travailleurs sociaux).
+- Testez vos modifications localement avant de pousser.
 
-Questions ?
+### Questions ?
 
-Si vous avez des questions sur la manière de contribuer, des problèmes techniques ou des besoins spécifiques du projet, n'hésitez pas à ouvrir une "Issue" pour en discuter.
+Pour toute question, problème technique ou besoin spécifique, ouvrez une « issue » pour en discuter. Pour une faille de sécurité, suivez `SECURITY.md` : pas de ticket public.
 
 Merci de faire partie de cette initiative pour le bien commun !
 
+---
 
-###### 🇬🇧 English ######
+## 🇬🇧 English
 
-Thank you for your interest in this tool designed for social workers! This project is built to be free, open, and evolving thanks to the community.
-How to Contribute
+Thank you for your interest in this tool designed for social workers!
+This project is built to be free, open, and evolving thanks to the community.
 
-We welcome all proposals for improvements, bug fixes, or new features. Here is the detailed procedure to follow:
+### How to contribute
 
-    Fork the project : Click the "Fork" button in the top right corner of the repository to create a copy on your GitHub account.
-    Clone and create a branch : Clone your fork locally and create a new branch dedicated to your task.
+We welcome all proposals for improvements, bug fixes, or new features. The working branch is **`render`**: start from it, and target it with your pull request.
 
-    git clone https://github.com/YOUR_USERNAME/cid.git
-    cd cid
-    git checkout -b feature/new-feature
+1. **Fork the project**: click the "Fork" button in the top right corner of the repository to create a copy on your GitHub account.
+2. **Clone your fork and create a branch** dedicated to your task:
 
-    Commit your changes : Make your modifications and validate them with clear messages.
+   ```bash
+   git clone https://github.com/YOUR_USERNAME/cid.git
+   cd cid
+   git checkout -b feature/new-feature
+   ```
 
-    git add .
-    git commit -m "Add feature X"
+3. **Install CID and run the tests**: see `docs/INSTALLATION.md` (in French).
+4. **Commit your changes** with clear messages:
 
-    Push to your fork : Send your branch to your remote repository.
+   ```bash
+   git add .
+   git commit -m "Add feature X"
+   ```
 
-    git push origin feature/new-feature
+5. **Update your branch** if the project has evolved since you forked it, to avoid merge conflicts:
 
-    Important Tip : Before pushing, ensure your fork is up-to-date with the original project. If the project has evolved since you forked it, update it to avoid merge conflicts:
+   ```bash
+   # once only: add the original repository as "upstream"
+   git remote add upstream https://github.com/frankein1/cid.git
 
-    # Add the original repository as "upstream"
-    git remote add upstream https://github.com/frankein1/cid.git
+   git fetch upstream
+   git merge upstream/render
+   ```
 
-    # Fetch the latest updates
-    git fetch upstream
+6. **Push to your fork**:
 
-    # Merge the main branch of the original project with your local branch
-    git merge upstream/main
+   ```bash
+   git push origin feature/new-feature
+   ```
 
-    # Push your updated branch to YOUR fork
-    git push origin feature/your-branch
+7. **Open a pull request** against the `render` branch of the original repository ("Compare & pull request" button):
+   - **Title**: be descriptive (e.g., "Add file management module").
+   - **Description**: explain what you did, why it is useful for social workers, and how to test it.
+   - **Link to an issue**: if you are addressing an existing request, mention it (e.g., "Closes #12").
 
-    Open a Pull Request (PR) : Go to the original repository and click "Compare & pull request".
-        Title : Be descriptive (e.g., "Add patient file management module").
-        Description : Explain what you did, why it is useful for social workers, and how to test the feature.
-        Link to an Issue : If you are addressing an existing request, mention it (e.g., "Closes #12").
-        Once the PR is opened, the maintainer will receive a notification to review and potentially merge your code.
+Tests run automatically on the pull request. The maintainer will receive a notification to review and potentially merge your code.
 
-Why Open a PR?
+### Why open a pull request?
 
-Our goal is to create a rich community tool. By opening a Pull Request instead of leaving your code in an isolated fork:
+Our goal is to create a rich community tool. By opening a pull request instead of leaving your code in an isolated fork:
 
-    You allow the community to benefit from your additions immediately.
-    You help improve the main project for all social sector actors.
-    You facilitate the integration of features I hadn't initially envisioned.
+- you allow the community to benefit from your additions immediately;
+- you help improve the main project for all social sector actors;
+- you facilitate the integration of features I hadn't initially envisioned.
 
-Important Note: While the AGPLv3 license ensures that your modifications remain open-source, we strongly encourage you to propose your improvements via a PR so they can be integrated directly into the main project. This avoids fragmenting the tool and ensures everyone benefits from the same evolutions.
-Code Guidelines
+**Important note**: while the AGPLv3 license ensures that your modifications remain open source, we strongly encourage you to propose your improvements via a pull request so they can be integrated directly into the main project. This avoids fragmenting the tool and ensures everyone benefits from the same evolutions.
 
-    Respect the existing code style (indentation, variable names, etc.).
-    If you add a complex feature, add explanatory comments and update the documentation if necessary.
-    Ensure the code works on target environments (modern browsers, common operating systems used by social workers).
-    Test your modifications locally before pushing.
+### Code guidelines
 
-Questions?
+- Respect the existing code style (indentation, variable names, etc.).
+- If you add a complex feature, add explanatory comments.
+- **Update the documentation** (`README.md`, `docs/`) in the same pull request as the code it describes.
+- No real data in the repository: no service users, no staff, no internal documents.
+- Ensure the code works on target environments (modern browsers, common operating systems used by social workers).
+- Test your modifications locally before pushing.
 
-If you have questions about how to contribute, encounter technical issues, or have specific project needs, please feel free to open an "Issue" to discuss.
+### Questions?
+
+If you have questions, technical issues, or specific project needs, please open an "issue" to discuss. For a security flaw, follow `SECURITY.md`: no public ticket.
 
 Thank you for being part of this initiative for the common good!

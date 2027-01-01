@@ -9,8 +9,8 @@ Traçabilité des accès aux dossiers (RGPD), inspirée de Mon Suivi Social. Cod
 |---|---|
 | Connexion, échec de connexion | `core/authentication/backends.py` (existant) |
 | Déconnexion | signal `user_logged_out` |
-| **Consultation** d'un dossier | middleware `JournalConsultationMiddleware`, vues listées dans `VUES_CONSULTEES` (fiche usager et sa modification, parcours RSA, contrat, prescription, réorientation, document de la GED) ; dédoublonnée : une même page rouverte par le même agent dans les 10 minutes n'est notée qu'une fois |
-| **Création, modification, suppression** | signaux sur `MODELES_JOURNALISES` (usager, lien familial, transfert, document GED, IP, demande et décision AFASE, rendez-vous, contrat, prescription, réorientation, compte) ; une modification garde l'**avant / après** des champs modifiés |
+| **Consultation** d'un dossier | middleware `JournalConsultationMiddleware`, vues listées dans `VUES_CONSULTEES` (fiche usager et sa modification, parcours RSA, contrat, prescription, réorientation, mesure de protection, document de la GED) ; dédoublonnée : une même page rouverte par le même agent dans les 10 minutes n'est notée qu'une fois |
+| **Création, modification, suppression** | signaux sur `MODELES_JOURNALISES` (usager, lien familial, transfert, document GED, IP, demande et décision AFASE, rendez-vous, contrat, prescription, réorientation, mesure de protection et lieu d'accueil, jeune majeur, assistant familial, adoption, pupille, paramètres enfance, compte) ; une modification garde l'**avant / après** des champs modifiés |
 | **Export, téléchargement** | middleware : réponse PDF, CSV ou pièce jointe, paramètre `export` ; téléchargement d'un document de la GED |
 
 - Seules les actions d'un **agent connecté** sont notées : les scripts (installation, démo, remise à zéro) ne remplissent pas le journal.
