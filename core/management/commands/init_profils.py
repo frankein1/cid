@@ -12,6 +12,7 @@
 # 📁 Emplacement : core/management/commands/init_profils.py
 from django.core.management.base import BaseCommand
 from django.core.management import call_command
+from core.missions import DEFINITIONS
 from core.models import Profil, Capacite
 
 
@@ -40,16 +41,9 @@ class Command(BaseCommand):
         ]
 
         PROFILS = [
-            {
-                "code": "AV_PILOTE",
-                "nom": "Adultes vulnérables – cadre de MDS (qualification, visa)",
-                "capacites": ['peut_voir', 'peut_lister', 'av_piloter', 'av_evaluer']
-            },
-            {
-                "code": "AV_EVALUATEUR",
-                "nom": "Adultes vulnérables – travailleur social évaluateur",
-                "capacites": ['peut_voir', 'av_evaluer']
-            },
+            # ---------------- MISSIONS, confiées agent par agent (core/missions.py) ----------------
+            *({"code": code, "nom": f"Mission – {libelle}", "capacites": capacites}
+              for _, code, libelle, capacites in DEFINITIONS),
             {
                 "code": "RU_SAS",
                 "nom": "Relation Usager – gestion SAS",
@@ -70,7 +64,8 @@ class Command(BaseCommand):
                 "capacites": [
                     'peut_voir', 'peut_lister', 'peut_creer', 'peut_modifier',
                     'peut_instruire', 'ged_televerser', 'peut_gestion_aides_aidfi',
-                    'peut_consulter_tous_usagers', 'ip_evaluer', 'ase_referent',
+                    'peut_consulter_tous_usagers',
+                    # IP, mesures ASE, adultes vulnérables : missions, agent par agent
                 ]
             },
             {
@@ -146,6 +141,9 @@ class Command(BaseCommand):
                 code=p["code"],
                 defaults={"nom": p["nom"], "actif": True}
             )
+
+            if not created and profil.est_mission:      # nom, activation et droits réglés par le Département : gardés
+                continue
 
             if not created:
                 profil.nom = p["nom"]

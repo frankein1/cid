@@ -265,7 +265,16 @@ Les demandes de démonstration portent le préfixe « [démo] » dans leur objet
 - **FICTIF Gérard** : cellule d'évaluation constituée, investigations en cours, MASP et signalement ARS proposés.
 - **FICTIF Odette** : rapport visé, protection juridique demandée (Tribunal judiciaire de Ville Centre, tutelle, pièces complètes).
 
-Les situations de démonstration portent le préfixe « [démo] » dans leur texte des faits ; la remise à zéro les supprime. `chef_mds1` (cadre) reçoit le profil AV_PILOTE, et `as1_mds1` (travailleur social) le profil AV_EVALUATEUR.
+Les situations de démonstration portent le préfixe « [démo] » dans leur texte des faits ; la remise à zéro les supprime. `chef_mds1` (cadre) a la mission de pilotage, `as1_mds1` celle d'évaluation.
+
+Missions des agents sociaux (`MISSIONS.md`) :
+
+| Compte | Missions |
+|---|---|
+| `as1_mds1` | IP, AEMO, accueils et placements, jeunes majeurs, adultes vulnérables |
+| `as2_mds1` | IP, TISF, adultes vulnérables |
+| `as3_mds1` | AED seulement |
+| `as1_mds2` | IP, adultes vulnérables |
 
 ## Messagerie : réaffectation et notes personnelles
 

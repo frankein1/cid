@@ -20,6 +20,11 @@ class CoreConfig(AppConfig):
     def ready(self):
         # On réactive l'importation des signaux
         import core.signals
+        # Missions données d'office avec certains profils (cadres de MDS)
+        from django.db.models.signals import m2m_changed
+        from core.missions import donner_missions_par_defaut
+        from core.models import User
+        m2m_changed.connect(donner_missions_par_defaut, sender=User.profils.through, dispatch_uid="missions-par-defaut")
         # Journal d'activité : créations, modifications, suppressions, déconnexions
         from django.contrib.auth.signals import user_logged_in, user_logged_out
         from core import journal
