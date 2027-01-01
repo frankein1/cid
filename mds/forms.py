@@ -15,6 +15,7 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 from .models import MDS, UserMDSProfile, MDSReception
+from core.missions import PREFIXE
 from core.models.profil import Profil
 from core.horaires import TexteHoraire
 
@@ -63,6 +64,13 @@ class MDSForm(forms.ModelForm):
 # ================================================================
 # 2. FORMULAIRE AJOUT AGENT (HYBRIDE : EXISTANT OU NOUVEAU)
 # ================================================================
+def _separer_missions(champs, profils):
+    """Le métier dans une liste, les missions (core/missions.py) en cases à cocher."""
+    champs['profil_core'].queryset = profils.exclude(code__startswith=PREFIXE)
+    champs['missions'].queryset = profils.filter(code__startswith=PREFIXE)
+    champs['missions'].label_from_instance = lambda p: p.nom.removeprefix("Mission – ")
+
+
 class UserMDSProfileForm(forms.ModelForm):
     mode = forms.ChoiceField(
         choices=[('existant', 'Agent existant'), ('nouveau', 'Créer un nouvel agent')],
@@ -89,6 +97,9 @@ class UserMDSProfileForm(forms.ModelForm):
         label="Profil métier (CORE)"
     )
 
+    missions = forms.ModelMultipleChoiceField(
+        queryset=Profil.objects.none(), required=False, widget=forms.CheckboxSelectMultiple, label="Missions confiées")
+
     class Meta:
         model = UserMDSProfile
         fields = ['date_debut', 'date_fin', 'principale', 'actif', 'fonction', 'role_specifique',
@@ -105,7 +116,7 @@ class UserMDSProfileForm(forms.ModelForm):
 
         # CORE : on ne propose que les profils que l'utilisateur peut attribuer
         if self.request:
-            self.fields['profil_core'].queryset = self.request.user.profils_attribuables()
+            _separer_missions(self.fields, self.request.user.profils_attribuables())
         
         if not self.instance.pk:
             self.initial['date_debut'] = timezone.now().date()
@@ -117,7 +128,7 @@ class UserMDSProfileForm(forms.ModelForm):
 
         common_class = 'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500'
         for name, field in self.fields.items():
-            if name != 'mode' and not isinstance(field.widget, (forms.CheckboxInput, forms.RadioSelect)):
+            if name != 'mode' and not isinstance(field.widget, (forms.CheckboxInput, forms.RadioSelect, forms.CheckboxSelectMultiple)):
                 field.widget.attrs.update({'class': common_class})
 
     def clean(self):
@@ -141,6 +152,9 @@ class UserMDSProfileUpdateForm(forms.ModelForm):
         required=False,
         label="Profil métier (CORE)"
     )
+
+    missions = forms.ModelMultipleChoiceField(
+        queryset=Profil.objects.none(), required=False, widget=forms.CheckboxSelectMultiple, label="Missions confiées")
     
     class Meta:
         model = UserMDSProfile
@@ -155,10 +169,10 @@ class UserMDSProfileUpdateForm(forms.ModelForm):
         gestionnaire = kwargs.pop('gestionnaire', None)
         super().__init__(*args, **kwargs)
         if gestionnaire:
-            self.fields['profil_core'].queryset = gestionnaire.profils_attribuables()
+            _separer_missions(self.fields, gestionnaire.profils_attribuables())
         common_class = 'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500'
         for name, field in self.fields.items():
-            if not isinstance(field.widget, forms.CheckboxInput):
+            if not isinstance(field.widget, (forms.CheckboxInput, forms.CheckboxSelectMultiple)):
                 field.widget.attrs.update({'class': common_class})
 
 # ================================================================

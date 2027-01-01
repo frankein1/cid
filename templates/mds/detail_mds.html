@@ -193,7 +193,7 @@
                 <div class="space-y-2">
                     {% for p in profiles %}
                         {# On vérifie si l'agent appartient à ce métier (en comparant avec son premier profil) #}
-                        {% if p.user.profils.first.nom == nom_profil or not p.user.profils.first and nom_profil == "Non défini" %}
+                        {% if p.user.profil_metier.nom == nom_profil or not p.user.profil_metier and nom_profil == "Non défini" %}
                             <div class="flex items-center text-xs text-gray-600 bg-white/50 p-2 rounded border border-transparent hover:border-gray-200 transition">
                                 <i class="fas fa-user text-[10px] mr-2 text-gray-400"></i>
                                 <span class="font-medium">{{ p.user.get_full_name }}</span>

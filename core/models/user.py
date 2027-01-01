@@ -14,6 +14,7 @@ from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
 from django.utils import timezone
 from datetime import timedelta
+from core.missions import PREFIXE
 from core.mixins import TimestampedMixin
 
 # ==========================================================================
@@ -239,6 +240,15 @@ class User(TimestampedMixin, AbstractUser):
     # ----------------------------------------------------------------------
 
     @property
+    def profils_metier(self):
+        """Profils de métier, sans les missions confiées à l'agent (core/missions.py)."""
+        return [p for p in self.profils.all() if not p.est_mission]
+
+    @property
+    def profil_metier(self):
+        return next(iter(self.profils_metier), None)
+
+    @property
     def est_cadre(self):
         """Alias : vérifie si l'utilisateur peut valider"""
         return self.a_la_capacite('peut_valider')
@@ -278,7 +288,7 @@ class User(TimestampedMixin, AbstractUser):
         - superuser : tous
         - administrateur (SUPER_ADMIN) : tous sauf SUPER_ADMIN
         - gestionnaire des accès : tous sauf SUPER_ADMIN et GESTIONNAIRE_ACCES
-        - gestionnaire local (cadre de MDS) : profils MDS uniquement
+        - gestionnaire local (cadre de MDS) : profils MDS et missions
         """
         from core.models import Profil
         qs = Profil.objects.filter(actif=True)
@@ -288,7 +298,7 @@ class User(TimestampedMixin, AbstractUser):
             return qs.exclude(code='SUPER_ADMIN').order_by('nom')
         if self.a_la_capacite('peut_gerer_acces'):
             return qs.exclude(code__in=self.PROFILS_RESERVES).order_by('nom')
-        return qs.filter(code__startswith='MDS_').order_by('nom')
+        return qs.filter(models.Q(code__startswith='MDS_') | models.Q(code__startswith=PREFIXE)).order_by('nom')
 
     def peut_gerer_le_compte(self, cible):
         """

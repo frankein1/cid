@@ -104,6 +104,18 @@
                     </section>
 
                     <section>
+                <div class="mt-6 p-4 bg-white rounded border border-gray-200">
+                    <p class="text-sm font-bold text-gray-700">{{ form.missions.label }}</p>
+                    <p class="text-xs text-gray-500 mb-3">Cochez ce dont l'agent s'occupe : chaque {{ vocab.structure }} choisit son organisation.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {% for case in form.missions %}
+                        <label class="flex items-start text-sm text-gray-800 cursor-pointer">{{ case.tag }}<span class="ml-3">{{ case.choice_label }}</span></label>
+                        {% endfor %}
+                    </div>
+                </div>
+                    </section>
+
+                    <section>
                         <div class="flex items-center mb-6">
                             <i class="fas fa-shield-alt text-orange-500 mr-3"></i>
                             <h2 class="text-sm font-black uppercase tracking-wider text-gray-600">Permissions spécifiques</h2>

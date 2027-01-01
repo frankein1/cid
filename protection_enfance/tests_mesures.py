@@ -57,6 +57,8 @@ class Base(TestCase):
     def agent(self, login, profil, mds=None):
         u = User.objects.create_user(login, password="x", matricule=login.upper(), first_name=login.title())
         u.profils.add(Profil.objects.get(code=profil))
+        if profil == "MDS_AGENTS_SOCIAUX":
+            u.profils.add(*Profil.objects.filter(code__startswith="MISSION_").exclude(code="MISSION_AV_PILOTE"))
         if mds:
             UserMDSProfile.objects.create(user=u, mds=mds, actif=True, principale=True)
         return u

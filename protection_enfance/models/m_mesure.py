@@ -29,7 +29,7 @@ from django.utils import timezone
 from .m_generique import generate_numero
 
 CAP_PILOTER_ASE = 'ase_piloter'      # cadre de MDS : ouvrir, modifier, terminer les mesures de sa MDS
-CAP_REFERENT_ASE = 'ase_referent'    # professionnel pouvant être référent d'une mesure
+CAP_REFERENT_ASE = 'ase_referent'    # professionnel pouvant être référent de toutes les mesures (PMI)
 CAP_PIEF = 'ip_pief'                 # inspecteur enfance famille : toutes les mesures
 
 TISF, AED, ACCUEIL_PROVISOIRE, JEUNE_MAJEUR = 'TISF', 'AED', 'ACCUEIL_PROVISOIRE', 'JEUNE_MAJEUR'
@@ -46,6 +46,17 @@ TYPES = [
         (PLACEMENT, "Placement judiciaire"),
     ]),
 ]
+# Mission par nature de mesure, confiée agent par agent (core/missions.py)
+CAP_PAR_TYPE = {TISF: 'ase_tisf', AED: 'ase_aed', AEMO: 'ase_aemo', ACCUEIL_PROVISOIRE: 'ase_accueil',
+                PLACEMENT: 'ase_accueil', JEUNE_MAJEUR: 'ase_jeune_majeur'}
+CAPS_REFERENT = tuple(dict.fromkeys((CAP_REFERENT_ASE, *CAP_PAR_TYPE.values())))
+
+
+def referent_possible(user, type_mesure):
+    """L'agent peut-il être désigné référent d'une mesure de cette nature ?"""
+    return user.a_la_capacite(CAP_REFERENT_ASE) or user.a_la_capacite(CAP_PAR_TYPE.get(type_mesure, CAP_REFERENT_ASE))
+
+
 JUDICIAIRES = (AEMO, PLACEMENT)
 AVEC_ACCUEIL = (ACCUEIL_PROVISOIRE, JEUNE_MAJEUR, PLACEMENT)
 

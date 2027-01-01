@@ -182,6 +182,24 @@ def organiser_mds_demo():
                                   user__username__in=["as2_mds1", "pmi_mds1"]).update(equipe_ip=True)
 
 
+# Missions des comptes de démonstration : des agents sociaux évaluent les IP, un autre suit les AED
+MISSIONS_DEMO = {
+    "as1_mds1": ["MISSION_IP", "MISSION_AEMO", "MISSION_ACCUEIL", "MISSION_JEUNES_MAJEURS", "MISSION_AV"],
+    "as2_mds1": ["MISSION_IP", "MISSION_TISF", "MISSION_AV"],
+    "as3_mds1": ["MISSION_AED"],
+    "as1_mds2": ["MISSION_IP", "MISSION_AV"],
+}
+
+
+def missions_demo():
+    from core.models import Profil
+    for username, codes in MISSIONS_DEMO.items():
+        u = User.objects.filter(username=username).first()
+        if u:
+            u.profils.remove(*[p for p in u.profils.all() if p.est_mission])
+            u.profils.add(*Profil.objects.filter(code__in=codes))
+
+
 COMPTES_INIT2 = ["as1_mds1", "as2_mds1", "as3_mds1", "aa1_mds1", "aa2_mds1", "cadre_mds1", "chef_mds1", "pmi_mds1", "crip_c1", "ief_p1"]
 
 
@@ -402,6 +420,7 @@ class Command(BaseCommand):
             self.mds2.responsable = self.u("chef_mds2")
             self.mds2.save(update_fields=["responsable"])
         organiser_mds_demo()
+        missions_demo()
         self.ts, self.ts_b, self.cadre, self.cadre2 = self.u("as1_mds1"), self.u("as2_mds1"), self.u("chef_mds1"), self.u("chef_mds2")
         self.ts2, self.uagaf, self.regie = self.u("as1_mds2"), self.u("uagaf_u1"), self.u("regie_r1")
         self.pief, self.crip, self.pmi = self.u("ief_p1"), self.u("crip_c1"), self.u("pmi_mds1")
@@ -1362,8 +1381,7 @@ class Command(BaseCommand):
 
         call_command("init_capacites", stdout=StringIO())
         call_command("init_profils", stdout=StringIO())
-        for user, code in ((self.cadre, "AV_PILOTE"), (self.ts, "AV_EVALUATEUR")):
-            user.profils.add(Profil.objects.get(code=code))
+        self.cadre.profils.add(Profil.objects.get(code="MISSION_AV_PILOTE"))
         mds1, ts, cadre, j = self.mds1, self.ts, self.cadre, self.j
 
         def creer(nom, prenom, statut, faits, **champs):

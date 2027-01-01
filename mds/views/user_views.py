@@ -105,6 +105,8 @@ def ajouter_utilisateur_mds(request, mds_id):
                     profil_core = form.cleaned_data.get('profil_core')
                     if profil_core:
                         user.profils.add(profil_core)
+                    user.profils.add(*form.cleaned_data.get('missions') or [])
+                    if profil_core:
                         profile.save()  # un cadre devient gestionnaire local de la MDS
                     
                     # 5. Gestion principale
@@ -151,10 +153,14 @@ def modifier_profil_utilisateur(request, mds_id, user_id):
                     profile = form.save()
                     
                     # Profil métier CORE
+                    # Missions cochées d'abord ; un agent qui devient cadre reçoit ensuite ses missions par défaut
+                    agent = profile.user
+                    agent.profils.remove(*form.fields['missions'].queryset)     # une mission désactivée n'est pas touchée
+                    agent.profils.add(*form.cleaned_data['missions'])
                     profil_core = form.cleaned_data.get('profil_core')
                     if profil_core:
-                        profile.user.profils.clear()
-                        profile.user.profils.add(profil_core)
+                        agent.profils.remove(*[p for p in agent.profils_metier if p != profil_core])
+                        agent.profils.add(profil_core)
                         profile.save()  # recalcule les droits locaux d'un cadre
                     
                     # ✅ CORRIGÉ : Gestion principale via UserMDSProfile uniquement
@@ -168,10 +174,11 @@ def modifier_profil_utilisateur(request, mds_id, user_id):
             except Exception as e:
                 messages.error(request, f"Erreur: {str(e)}")
     else:
-        initial_profil = profile.user.profils.first()
+        initial_profil = profile.user.profil_metier
         form = UserMDSProfileUpdateForm(
             instance=profile, 
-            initial={'profil_core': initial_profil},
+            initial={'profil_core': initial_profil,
+                     'missions': [p.pk for p in profile.user.profils.all() if p.est_mission]},
             gestionnaire=request.user,
         )
         

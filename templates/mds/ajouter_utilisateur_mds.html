@@ -169,6 +169,15 @@
                         Définir comme {{ vocab.structure }} {{ vocab.structure|genre:"principale,principal" }} <span class="text-gray-500 font-normal">(pour l'accueil par défaut)</span>
                     </label>
                 </div>
+                <div class="mt-6 p-4 bg-white rounded border border-gray-200">
+                    <p class="text-sm font-bold text-gray-700">{{ form.missions.label }}</p>
+                    <p class="text-xs text-gray-500 mb-3">Cochez ce dont l'agent s'occupe : chaque {{ vocab.structure }} choisit son organisation. Un cadre reçoit aussi le pilotage des adultes vulnérables, à décocher ensuite si besoin.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {% for case in form.missions %}
+                        <label class="flex items-start text-sm text-gray-800 cursor-pointer">{{ case.tag }}<span class="ml-3">{{ case.choice_label }}</span></label>
+                        {% endfor %}
+                    </div>
+                </div>
                 <div class="mt-6 flex items-center p-3 bg-white rounded border border-gray-200">
                     {{ form.equipe_ip }}
                     <label for="{{ form.equipe_ip.id_for_label }}" class="ml-3 block text-sm font-medium text-gray-800 cursor-pointer">

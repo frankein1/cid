@@ -29,9 +29,13 @@ from core.journal import JournalConsultationMiddleware
 from protection_enfance.forms import f_dossiers as F
 from protection_enfance.models import AssistantFamilial, CandidatureAdoption, DemandeJeuneMajeur, Pupille
 from protection_enfance.models.m_dossiers import CAP_ACCUEIL_FAMILIAL, CAP_ADOPTION
-from protection_enfance.models.m_mesure import CAP_PIEF, CAP_PILOTER_ASE, CAP_REFERENT_ASE
+from protection_enfance.models.m_mesure import (CAP_PAR_TYPE, CAP_PIEF, CAP_PILOTER_ASE, CAP_REFERENT_ASE,
+                                                JEUNE_MAJEUR)
 from protection_enfance.services import dossiers as S
 from protection_enfance.services.mesures import MesureError
+
+
+CAPS_JM = (CAP_REFERENT_ASE, CAP_PAR_TYPE[JEUNE_MAJEUR])
 
 
 def _cap(user, *capacites):
@@ -47,7 +51,7 @@ def _jm_visibles(user):
     if user.a_la_capacite(CAP_PILOTER_ASE):
         from mds.models import UserMDSProfile
         filtre |= Q(mds_id__in=UserMDSProfile.objects.filter(user=user, actif=True).values('mds_id'))
-    if user.a_la_capacite(CAP_REFERENT_ASE):
+    if _cap(user, *CAPS_JM):
         filtre |= Q(cree_par=user)
     return qs.filter(filtre)
 
@@ -122,7 +126,7 @@ class Genre:
 
 
 def _acces_jm(u):
-    return _cap(u, CAP_PIEF, CAP_PILOTER_ASE, CAP_REFERENT_ASE)
+    return _cap(u, CAP_PIEF, CAP_PILOTER_ASE, *CAPS_JM)
 
 
 GENRES = {g.cle: g for g in (

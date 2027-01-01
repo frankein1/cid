@@ -16,7 +16,7 @@ Le dépôt et l'instance de démonstration ne contiennent **que des données fic
 
 Les droits reposent sur trois niveaux :
 
-1. **Profil** (`core.Profil`) : ensemble de capacités attribué à un agent. Les profils de base sont créés par `python manage.py init_profils`.
+1. **Profil** (`core.Profil`) : ensemble de capacités attribué à un agent. Les profils de base sont créés par `python manage.py init_profils`. Les missions (IP, AED, adultes vulnérables…) s'y ajoutent agent par agent : `MISSIONS.md`.
 2. **Capacité** (`core.Capacite`) : un droit précis, par exemple `peut_voir`, `peut_lister`, `peut_decider`, `peut_administrer`, ou des capacités par module (`av_piloter`, `av_evaluer` pour les adultes vulnérables).
 3. **Rattachement à une MDS** (`mds.UserMDSProfile`) : un agent ne voit que les dossiers des MDS auxquelles il est rattaché. Les règles de rattachement, dont l'accès accordé au CODIR de la MDS de territoire, sont décrites dans `ORGANISATION_MDS.md`.
 

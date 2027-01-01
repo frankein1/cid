@@ -47,6 +47,8 @@ class BinomeTests(TestCase):
     def agent(self, login, profil):
         u = User.objects.create_user(login, password="x", matricule=login.upper(), first_name=login.title())
         u.profils.add(Profil.objects.get(code=profil))
+        if profil == "MDS_AGENTS_SOCIAUX":
+            u.profils.add(Profil.objects.get(code="MISSION_IP"))
         UserMDSProfile.objects.create(user=u, mds=self.mds, actif=True, principale=True)
         return u
 
