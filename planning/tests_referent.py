@@ -13,6 +13,7 @@
 """Règles du référent social (planning/referent.py). Données fictives."""
 from datetime import date, time, timedelta
 from io import StringIO
+from unittest.mock import patch
 
 from django.core.management import call_command
 from django.test import TestCase
@@ -32,7 +33,21 @@ from planning.models import (
 )
 
 
+class JoursFeriesTests(TestCase):
+    def test_jours_feries_2027(self):
+        from planning.utils import est_jour_ferie
+        feries = [d for d in (date(2027, 1, 1) + timedelta(days=i) for i in range(365)) if est_jour_ferie(d)]
+        self.assertEqual(feries, [date(2027, *md) for md in (
+            (1, 1), (3, 29), (5, 1), (5, 6), (5, 8), (5, 17), (7, 14), (8, 15), (11, 1), (11, 11), (12, 25))])
+
+
 class _Base(TestCase):
+    def setUp(self):
+        # Les créneaux sont posés aujourd'hui ou dans cinq jours : les tests doivent passer aussi un jour férié
+        ferie = patch("planning.utils.est_jour_ferie", return_value=False)
+        ferie.start()
+        self.addCleanup(ferie.stop)
+
     @classmethod
     def setUpTestData(cls):
         for cmd in ("init_capacites", "init_profils"):
@@ -87,6 +102,7 @@ class PrioritaireTests(_Base):
 
 class ExclusifTests(_Base):
     def setUp(self):
+        super().setUp()
         self.exclusif(astreintes=True, criteres_urgence="Expulsion imminente")
 
     def test_accueil_seulement_agenda_du_referent(self):
@@ -180,6 +196,7 @@ class ChangementReferentTests(_Base):
 
 class PasserellesTests(_Base):
     def setUp(self):
+        super().setUp()
         self.exclusif()
 
     def test_rdv_social_en_ligne_chez_un_autre_agent(self):
