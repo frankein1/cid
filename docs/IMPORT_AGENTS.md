@@ -9,7 +9,7 @@ Créez d'abord les MDS. Les profils existent déjà (`python manage.py init_prof
 
 ## Le fichier
 
-Séparateur point-virgule, une ligne par agent, 500 au plus par fichier. La page propose un modèle vide et la liste des agents actuels dans le même format.
+Séparateur point-virgule, une ligne par agent, 500 au plus à créer ou à compléter par fichier. La page propose un modèle vide et la liste des agents actuels dans le même format.
 
 ```
 matricule;nom;prenom;courriel;mds;profils;ip;aed
@@ -23,6 +23,7 @@ matricule;nom;prenom;courriel;mds;profils;ip;aed
 | `nom`, `prenom` | Obligatoires pour un nouvel agent. |
 | `courriel` | Propre à chaque agent. Nécessaire pour ProConnect. |
 | `mds` | Code(s) de MDS séparés par une barre verticale ; la première est la principale si l'agent n'en a pas encore. Vide pour un service départemental. |
+| `service` | Facultatif : code de la direction ou du service (un seul, il remplace le précédent). |
 | `profils` | Code(s) ou nom(s) de profils séparés par une barre verticale. |
 
 ### Une colonne par mission
@@ -46,6 +47,8 @@ Le titre de la colonne `mds` suit le **Vocabulaire du Département** (`cms`, `ed
 ## Mots de passe
 
 Un compte créé n'a **pas de mot de passe** : un mot de passe provisoire se devine (initiales et date), il ne doit pas attendre des semaines. Le jour de la remise : **Users** → cocher les agents → action **Réinitialiser le mot de passe**. Avec ProConnect, il n'y a rien à faire : l'agent est retrouvé par son courriel.
+
+Pour décrire d'un coup les structures, les services, les missions et les agents : `docs/CLASSEUR_DEPARTEMENT.md`.
 
 ## À régler ensuite, hors du fichier
 

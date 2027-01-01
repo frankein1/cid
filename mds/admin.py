@@ -11,7 +11,14 @@
 
 # mds/admin.py
 from django.contrib import admin
-from .models import MDS, MDSReception, DemiJourneeReception, UserMDSProfile
+from .models import MDS, MDSReception, DemiJourneeReception, TypeStructure, UserMDSProfile
+
+
+@admin.register(TypeStructure)
+class TypeStructureAdmin(admin.ModelAdmin):
+    list_display = ["nom", "feminin"]
+    search_fields = ["nom"]
+
 
 @admin.register(UserMDSProfile)
 class UserMDSProfileAdmin(admin.ModelAdmin):
@@ -30,7 +37,7 @@ class MDSAdmin(admin.ModelAdmin):
 
     fieldsets = (
         ("Identification", {
-            "fields": ("code_mds", "nom", "active", "type_mds", "mds_territoire"),
+            "fields": ("code_mds", "nom", "active", "type_mds", "mds_territoire", "type_structure"),
         }),
         ("Localisation", {
             "fields": ("adresse", "code_postal", "ville", "departement", "communes", "latitude", "longitude"),

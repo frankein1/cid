@@ -24,6 +24,26 @@ from datetime import time
 User = get_user_model()
 
 # ==========================================================================
+# 0. TYPES DE STRUCTURES (le mot de chaque Département)
+# ==========================================================================
+
+class TypeStructure(models.Model):
+    """Comment le Département appelle ses structures : « Centre médico-social », « antenne », « pôle des solidarités »…
+    Ce n'est qu'un nom : qui voit quoi dépend du rattachement d'une structure à une autre (MDS.mds_territoire)."""
+    nom = models.CharField("Nom", max_length=80, unique=True, help_text="Ex. « Centre médico-social », « antenne ».")
+    feminin = models.BooleanField("Féminin", default=False,
+                                  help_text="Coché : « Directeur de la … ». Décoché : « Directeur du … ».")
+
+    class Meta:
+        verbose_name = "Type de structure"
+        verbose_name_plural = "Types de structures"
+        ordering = ["nom"]
+
+    def __str__(self):
+        return self.nom
+
+
+# ==========================================================================
 # 1. MODÈLE MDS (Territoire)
 # ==========================================================================
 
@@ -101,6 +121,11 @@ class MDS(AuditedMixin):
         'self', on_delete=models.PROTECT, null=True, blank=True, related_name='mds_proximite',
         limit_choices_to={'type_mds': 'TERRITOIRE'}, verbose_name="MDS de territoire de rattachement",
         help_text="Pour une MDS de proximité seulement.")
+    type_structure = models.ForeignKey(
+        TypeStructure, on_delete=models.SET_NULL, null=True, blank=True, related_name='structures',
+        verbose_name="Nom du type dans ce Département",
+        help_text="Facultatif : remplace « MDS de territoire » ou « MDS de proximité » à l'écran et sur les courriers. "
+                  "Ne change pas les accès, qui dépendent du type et du rattachement ci-dessus.")
 
     class Meta:
         ordering = ['code_mds']
@@ -120,7 +145,15 @@ class MDS(AuditedMixin):
 
     @property
     def libelle_type(self):
+        if self.type_structure_id:
+            return self.type_structure.nom
         return "MDS de territoire" if self.type_mds == self.TERRITOIRE else "MDS de proximité"
+
+    @property
+    def type_avec_article(self):
+        """« de la MDS de territoire », « du Centre médico-social », « de l'antenne »."""
+        from core.vocabulaire import Terme
+        return Terme(self.libelle_type, self.type_structure.feminin if self.type_structure_id else True).du
 
     @staticmethod
     def _norme(texte):
@@ -320,10 +353,10 @@ class UserMDSProfile(AuditedMixin):
     ]
     CODIR = {DIRECTEUR, ADJOINT_ENFANCE, ADJOINT_PREVENTION, MEDECIN_PMI, SECRETAIRE_GENERAL}
     FONCTIONS_PROXIMITE = {CADRE_PROXIMITE, ADJOINT_PROXIMITE}
-    INTITULES = {DIRECTEUR: "Directeur de la", ADJOINT_ENFANCE: "Adjoint enfance de la",
-                 ADJOINT_PREVENTION: "Adjoint prévention de la", MEDECIN_PMI: "Médecin PMI de la",
-                 SECRETAIRE_GENERAL: "Secrétaire général de la", CADRE_PROXIMITE: "Cadre de proximité de la",
-                 ADJOINT_PROXIMITE: "Adjoint de proximité de la"}
+    INTITULES = {DIRECTEUR: "Directeur", ADJOINT_ENFANCE: "Adjoint enfance",
+                 ADJOINT_PREVENTION: "Adjoint prévention", MEDECIN_PMI: "Médecin PMI",
+                 SECRETAIRE_GENERAL: "Secrétaire général", CADRE_PROXIMITE: "Cadre de proximité",
+                 ADJOINT_PROXIMITE: "Adjoint de proximité"}
     fonction = models.CharField("Fonction", max_length=20, choices=FONCTIONS, blank=True)
     role_specifique = models.CharField(
         "Intitulé de la fonction (sur les courriers)", max_length=150, blank=True,
@@ -354,10 +387,10 @@ class UserMDSProfile(AuditedMixin):
         if not debut:
             return ""
         nom = self.mds.nom.strip()
-        if nom.upper().startswith("MDS "):
-            nom = nom[4:]
-        type_ = "MDS de territoire" if self.mds.type_mds == MDS.TERRITOIRE else "MDS de proximité"
-        return f"{debut} {type_} {nom}"
+        for prefixe in ("MDS", self.mds.libelle_type):        # « Directeur de la MDS … MDS TEST 01 »
+            if nom.upper().startswith(prefixe.upper() + " "):
+                nom = nom[len(prefixe) + 1:]
+        return f"{debut} {self.mds.type_avec_article} {nom}"
 
     @property
     def intitule(self):

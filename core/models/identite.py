@@ -75,3 +75,12 @@ class ImportGeneralParametres(IdentiteDepartement):
         proxy = True
         verbose_name = "Import général des paramètres"
         verbose_name_plural = "Import général des paramètres"
+
+
+class ClasseurDepartement(IdentiteDepartement):
+    """Entrée de menu de l'administration : le classeur Excel du Département (core/classeur.py ; pas de données propres)."""
+
+    class Meta:
+        proxy = True
+        verbose_name = "Classeur du Département (Excel)"
+        verbose_name_plural = "Classeur du Département (Excel)"

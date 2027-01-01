@@ -47,7 +47,7 @@ CONFIRMATION = "TOUT EFFACER"
 MODELES_CONSERVES = ["AidFi.ParametresAides", "AidFi.ReferentielMotifAFASE", "AidFi.MontantIndicatifAFASE",
                      "AidFi.MotifRefusAFASE", "AidFi.PlafondAide", "protection_enfance.TypeDanger",
                      "protection_enfance.ParametresEnfance", "core.Configuration",
-                     "core.ModeleCourrier", "core.DureeConservation", "core.ServiceLocal", "insertion.TypeActionInsertion", "insertion.ActionInsertion",
+                     "core.ModeleCourrier", "core.DureeConservation", "core.ServiceLocal", "mds.TypeStructure", "insertion.TypeActionInsertion", "insertion.ActionInsertion",
                      "insertion.QuestionAction", "insertion.ParametresRSA", "insertion.OrganismeOrientation",
                      "beneficiaire.ValeurListe", "beneficiaire.TypeAccompagnement", "connecteurs.ServiceInclusion",
                      "connecteurs.MotifRDVSP"]

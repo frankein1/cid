@@ -1,0 +1,59 @@
+{% extends "admin/base_site.html" %}
+{# templates/admin/core/classeurdepartement/importer.html #}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Accueil</a> › Classeur du Département</div>{% endblock %}
+{% block content %}
+{% if erreur %}<ul class="errorlist"><li>{{ erreur }}</li></ul>{% endif %}
+
+{% if compte_rendu is not None %}
+<h2>Ce que le classeur va changer</h2>
+{% if total.erreur %}<p class="errornote">{{ total.erreur }} ligne(s) en erreur : rien n'est enregistré. Corrigez le classeur, puis déposez-le de nouveau.</p>{% endif %}
+{% for b in compte_rendu %}
+<h3>Onglet {{ b.onglet }}</h3>
+<p><b>{{ b.resume.creation }}</b> à créer, <b>{{ b.resume.modification }}</b> à compléter,
+  <b>{{ b.resume.inchange }}</b> inchangé(s), <b>{{ b.resume.erreur }}</b> en erreur.</p>
+{% if b.resume.creation or b.resume.modification or b.resume.erreur %}
+<div style="overflow-x:auto"><table>
+  <thead><tr><th>Ligne</th><th>Code</th><th>Nom</th><th>Opération</th><th>Détail</th></tr></thead>
+  <tbody>{% for l in b.lignes %}{% if l.operation != "inchange" %}<tr>
+    <td>{{ l.n }}</td><td>{{ l.cle }}</td><td>{{ l.nom }}</td>
+    <td>{% if l.operation == "creation" %}Créer{% elif l.operation == "modification" %}Compléter{% else %}<b style="color:var(--error-fg)">Erreur</b>{% endif %}</td>
+    <td>{% for e in l.erreurs %}<div style="color:var(--error-fg)">{{ e }}</div>{% endfor %}{% if not l.erreurs %}{% for c in l.changements %}<div>{{ c }}</div>{% endfor %}{% endif %}</td>
+  </tr>{% endif %}{% endfor %}</tbody>
+</table></div>
+{% endif %}
+{% endfor %}
+{% if a_enregistrer %}
+<form method="post" style="margin:1em 0 2em">{% csrf_token %}
+  <input type="hidden" name="etape" value="enregistrer">
+  <input type="submit" value="Enregistrer le classeur">
+  <a href="{% url 'admin:core_classeurdepartement_changelist' %}" style="margin-left:1em">Annuler</a>
+</form>
+{% elif not total.erreur %}<p>Rien à changer : CID contient déjà tout cela.</p>{% endif %}
+<h2>Déposer un autre classeur</h2>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+  {{ form.as_p }}
+  <input type="submit" value="Vérifier le classeur">
+</form>
+<p>Rien n'est enregistré à cette étape : CID montre d'abord ce qui va changer.</p>
+
+<div style="max-width:62em">
+  <h2>Décrire votre {{ vocab.collectivite }} dans un seul fichier</h2>
+  <ol>
+    <li><a href="{% url 'admin:core_classeurdepartement_export' %}"><b>Télécharger le classeur</b></a>, prérempli avec ce que CID contient déjà.</li>
+    <li>Le compléter dans Excel ou LibreOffice. Chaque titre de colonne porte une note d'explication.</li>
+    <li>Le déposer ci-dessus.</li>
+  </ol>
+  <table>
+    <thead><tr><th>Onglet</th><th>Contenu</th></tr></thead>
+    <tbody>
+      <tr><td><b>structures</b></td><td>Une ligne par {{ vocab.structure }}, antenne… Le <b>type</b> est le mot que vous employez. Le <b>rattachement</b> dit de quelle structure elle dépend : l'encadrement de celle-ci verra ses dossiers.</td></tr>
+      <tr><td><b>services</b></td><td>Directions et services, et leur rattachement.</td></tr>
+      <tr><td><b>missions</b></td><td>Renommer une mission, ou la désactiver avec <b>0</b>. CID ne peut pas créer une mission qu'il ne connaît pas.</td></tr>
+      <tr><td><b>agents</b></td><td>Structure, service, profils, et <b>1</b> ou <b>0</b> pour chaque mission. {{ max_lignes }} agents au plus à créer ou à compléter à la fois.</td></tr>
+    </tbody>
+  </table>
+  <p>Une case ou un onglet vide ne change rien. Le classeur ne supprime rien. À la moindre erreur, rien n'est enregistré.</p>
+</div>
+{% endblock %}
