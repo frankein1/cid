@@ -36,7 +36,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
-from core.missions import MISSIONS
+from core.missions import MISSIONS, PAR_DEFAUT
 from core.parametres_import import ErreurImport, _decoder
 from core.vocabulaire import vocab
 
@@ -234,10 +234,13 @@ def analyser(contenu, auteur):
 
         # missions : 1 la donne, 0 la retire, vide ne change rien
         profils_retires, refusees = [], []
+        d_office = {code for p in nouveaux_profils for code in PAR_DEFAUT.get(p.code, ())}
         for colonne, code, libelle in MISSIONS:
             valeur = ligne[colonne].lower()
             profil = profils.get(code.casefold())
             if not valeur:
+                if code in d_office and profil and profil.pk not in actuels and profil not in nouveaux_profils:
+                    changements.append(f"+ mission : {libelle} (donnée d'office avec ce profil ; 0 pour l'éviter)")
                 continue
             if valeur not in OUI | NON:
                 erreurs.append(f"{colonne} : mettre 1 ou 0, et non « {ligne[colonne]} »")
