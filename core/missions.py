@@ -32,4 +32,20 @@ DEFINITIONS = [
     ("adultes_vulnerables_pilote", "MISSION_AV_PILOTE", "Piloter les adultes vulnérables (cadre : qualification, visa)",
      ["peut_voir", "peut_lister", "av_piloter", "av_evaluer"]),
 ]
+# Profils qui reçoivent une mission d'office (elle se retire ensuite agent par agent) : au Département 13, tous les
+# cadres de MDS qualifient les situations d'adultes vulnérables ; ailleurs, l'organisation peut être différente.
+CADRES_MDS = ("MDS_CADRES", "MDS_RESPONSABLE", "MDS_ADJOINT_RESPONSABLE", "MDS_DIRECTION_TERRITOIRE",
+              "MDS_ADJOINT_PREVENTION", "MDS_ADJOINT_ENFANCE_FAMILLE")
+PAR_DEFAUT = {code: ("MISSION_AV_PILOTE",) for code in CADRES_MDS}
+
 MISSIONS = [(colonne, code, libelle) for colonne, code, libelle, _ in DEFINITIONS]
+
+
+def donner_missions_par_defaut(sender, instance, action, reverse, pk_set, **kwargs):
+    """Signal m2m de User.profils : un agent qui devient cadre de MDS reçoit les missions prévues par PAR_DEFAUT."""
+    if action != "post_add" or reverse or not pk_set:
+        return
+    from core.models import Profil
+    codes = {m for p in Profil.objects.filter(pk__in=pk_set, code__in=PAR_DEFAUT) for m in PAR_DEFAUT[p.code]}
+    if codes:
+        instance.profils.add(*Profil.objects.filter(code__in=codes, actif=True))

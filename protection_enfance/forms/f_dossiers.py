@@ -17,7 +17,7 @@ from protection_enfance import normes
 from protection_enfance.models import (AssistantFamilial, CandidatureAdoption, DemandeJeuneMajeur, EtapeAssistant,
                                        EtapeCandidature, EtapePupille, Pupille)
 from protection_enfance.models.m_dossiers import AGREE, BESOINS, INSTRUCTION, REFUSE, RETIRE
-from protection_enfance.models.m_mesure import CAP_PIEF, CAP_REFERENT_ASE
+from protection_enfance.models.m_mesure import CAP_PAR_TYPE, CAP_PIEF, CAP_REFERENT_ASE, JEUNE_MAJEUR
 
 from .f_ip import _styler
 from .f_mesure import mds_de
@@ -93,7 +93,8 @@ class JeuneMajeurForm(DossierForm):
         from core.models import User
         self.fields['mds'].queryset = mds_de(self.user)
         self.fields['referent'].queryset = User.objects.filter(
-            is_active=True, profils__capacites__code=CAP_REFERENT_ASE, profils_mds__actif=True,
+            is_active=True, profils__actif=True,
+            profils__capacites__code__in=(CAP_REFERENT_ASE, CAP_PAR_TYPE[JEUNE_MAJEUR]), profils_mds__actif=True,
             profils_mds__mds__in=self.fields['mds'].queryset).distinct().order_by('last_name', 'first_name')
         self.fields['referent'].label_from_instance = lambda u: u.get_full_name() or u.username
 

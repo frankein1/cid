@@ -32,8 +32,8 @@
                     {{ profile.user.get_full_name }}
                 </h3>
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800 mt-2 uppercase tracking-wider">
-                    {% if profile.user.profils.first %}
-                        {{ profile.user.profils.first.nom }}
+                    {% if profile.user.profil_metier %}
+                        {{ profile.user.profil_metier.nom }}
                     {% else %}
                         Aucun profil
                     {% endif %}

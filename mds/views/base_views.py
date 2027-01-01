@@ -63,7 +63,7 @@ def detail_mds(request, mds_id):
     stats_profils = {}
     for p in profiles_actifs:
         # On va chercher le premier profil métier rattaché à l'User Django
-        profil_metier = p.user.profils.first()
+        profil_metier = p.user.profil_metier
         nom_metier = profil_metier.nom if profil_metier else "Non défini"
         stats_profils[nom_metier] = stats_profils.get(nom_metier, 0) + 1
 

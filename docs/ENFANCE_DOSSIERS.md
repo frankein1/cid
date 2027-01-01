@@ -4,7 +4,7 @@ Menu **Accompagnement → Aide sociale à l'enfance**. Chaque agent ne voit que 
 
 | Onglet | Capacité | Qui décide |
 |---|---|---|
-| Jeunes majeurs | `ase_referent` (ses demandes), `ase_piloter` (sa MDS), `ip_pief` (tout) | Cadre de la MDS ou inspecteur |
+| Jeunes majeurs | `ase_referent` ou mission « jeunes majeurs » (ses demandes), `ase_piloter` (sa MDS), `ip_pief` (tout) | Cadre de la MDS ou inspecteur |
 | Assistants familiaux | `af_gerer` | `af_gerer` |
 | Adoption | `adoption_gerer` | `adoption_gerer` |
 | Pupilles de l'État | `adoption_gerer`, `ip_pief` (sans décider) | `adoption_gerer` |

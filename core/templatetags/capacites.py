@@ -61,9 +61,10 @@ def acces_ip(user):
 @register.filter
 def acces_mesures(user):
     """Aide sociale à l'enfance : inspecteurs, cadres pilotes, référents, accueil familial et adoption."""
+    from protection_enfance.models.m_mesure import CAPS_REFERENT
     if not user or not user.is_authenticated:
         return False
-    return user.is_superuser or any(user.a_la_capacite(c) for c in ('ip_pief', 'ase_piloter', 'ase_referent', 'af_gerer',
+    return user.is_superuser or any(user.a_la_capacite(c) for c in ('ip_pief', 'ase_piloter', *CAPS_REFERENT, 'af_gerer',
                                                                     'adoption_gerer'))
 
 

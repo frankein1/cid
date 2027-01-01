@@ -60,7 +60,7 @@ def note_pdf(s, agent):
     droite = ParagraphStyle('d', parent=corps, alignment=2)
 
     mds = s.mds
-    profils = ", ".join(p.nom for p in agent.profils.all()) if agent else ""
+    profils = ", ".join(p.nom for p in agent.profils_metier) if agent else ""
     elements = [
         Paragraph(escape(nom_departement()), entete),
         Paragraph(escape(direction_departement()), entete),

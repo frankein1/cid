@@ -16,8 +16,8 @@ from django.utils import timezone
 
 from protection_enfance import normes
 from protection_enfance.models import LieuAccueil, MesureProtection, SuiviMesure
-from protection_enfance.models.m_mesure import (AEMO, CAP_PIEF, CAP_REFERENT_ASE, EN_COURS, JEUNE_MAJEUR,
-                                                MOTIFS_FIN, PLACEMENT)
+from protection_enfance.models.m_mesure import (AEMO, CAP_PIEF, CAPS_REFERENT, EN_COURS, JEUNE_MAJEUR,
+                                                MOTIFS_FIN, PLACEMENT, referent_possible)
 from protection_enfance.services import mesures as services
 
 from .f_ip import _styler
@@ -59,7 +59,7 @@ class MesureForm(forms.ModelForm):
             Q(pk__in=mds_de(user).values('pk')) | Q(pk=m.mds_id or 0)).order_by('nom')
         self.fields['mds'].required = True
         from core.models import User
-        referents = Q(is_active=True, profils__actif=True, profils__capacites__code=CAP_REFERENT_ASE,
+        referents = Q(is_active=True, profils__actif=True, profils__capacites__code__in=CAPS_REFERENT,
                       profils__capacites__actif=True)
         self.fields['referent'].queryset = User.objects.filter(
             pk__in=User.objects.filter(referents | Q(pk=m.referent_id or 0)).values('pk'),
@@ -105,6 +105,10 @@ class MesureForm(forms.ModelForm):
         if referent and mds and referent.pk != self.instance.referent_id and not referent.profils_mds.filter(
                 mds=mds, actif=True).exists():
             self.add_error('referent', f"Ce professionnel n'est pas rattaché à {mds}.")
+        if referent and type_mesure and referent.pk != self.instance.referent_id and not referent_possible(
+                referent, type_mesure):
+            self.add_error('referent', "Ce professionnel n'a pas la mission correspondant à cette mesure. "
+                                       "Elle se coche dans sa fiche d'agent.")
         # Champs sans objet pour cette nature de mesure
         if type_mesure in (AEMO, PLACEMENT):
             cd['accord_parents'], cd['date_information_parent'] = '', None

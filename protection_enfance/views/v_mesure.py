@@ -24,14 +24,14 @@ from django.views.decorators.http import require_POST
 from protection_enfance.forms.f_mesure import FinForm, LieuAccueilForm, MesureForm, SuiviForm
 from protection_enfance.models import MesureProtection, ParametresEnfance
 from protection_enfance.models.m_mesure import (A_COMPLETER, AVEC_ACCUEIL, CAP_PIEF, CAP_PILOTER_ASE,
-                                                CAP_REFERENT_ASE, EN_COURS, STATUTS_MESURE, TYPES)
+                                                CAPS_REFERENT, EN_COURS, STATUTS_MESURE, TYPES)
 from protection_enfance.services import mesures as services
 from protection_enfance.services.mesures import MesureError
 from protection_enfance.views.v_ip import get_ip
 
 
 def acces_mesures(user):
-    return user.is_superuser or any(user.a_la_capacite(c) for c in (CAP_PIEF, CAP_PILOTER_ASE, CAP_REFERENT_ASE))
+    return user.is_superuser or any(user.a_la_capacite(c) for c in (CAP_PIEF, CAP_PILOTER_ASE, *CAPS_REFERENT))
 
 
 def peut_creer(user):

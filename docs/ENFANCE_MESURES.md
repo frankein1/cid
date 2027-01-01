@@ -19,11 +19,12 @@ Registre des mesures d'un enfant suivi par l'aide sociale à l'enfance : aides �
 |---|---|---|
 | `ip_pief` | Inspecteur enfance famille | Toutes les mesures |
 | `ase_piloter` | Cadres de MDS | Ouvrir, modifier, renouveler, terminer les mesures de leurs MDS |
-| `ase_referent` | Travailleurs sociaux, PMI | Être désigné référent : voir la mesure, noter le suivi et les lieux d'accueil |
+| `ase_referent` | PMI | Être désigné référent de toute mesure |
+| `ase_aed`, `ase_aemo`, `ase_tisf`, `ase_accueil`, `ase_jeune_majeur` | Missions, agent par agent (`MISSIONS.md`) | Pour cette nature de mesure, être désigné référent : voir la mesure, noter le suivi et les lieux d'accueil |
 
 Les autres agents ne voient ni la mesure ni son existence sur la fiche de l'enfant. Consultations et modifications sont inscrites au journal d'activité. Un enfant ayant une mesure, même terminée, n'est jamais proposé à l'archivage.
 
-Sur un serveur déjà installé, la migration donne `ase_piloter` aux profils qui pilotent les IP et `ase_referent` à ceux qui les évaluent. Il n'y a pas de commande à lancer.
+Sur un serveur déjà installé, la migration donne `ase_piloter` aux profils qui pilotent les IP et `ase_referent` à ceux qui les évaluent ; une seconde remplace, pour les agents sociaux, `ase_referent` par les missions. Il n'y a pas de commande à lancer.
 
 ## Règles légales et choix locaux
 

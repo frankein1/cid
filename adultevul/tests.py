@@ -36,9 +36,9 @@ class BaseAdulteVulnerable(TestCase):
                                       ville="Bourg-Littoral")
         self.autre = MDS.objects.create(code_mds="AV2", nom="MDS AV B", adresse="1 rue B", code_postal="13814",
                                         ville="Ville Centre")
-        self.cadre = self.agent("cadre", self.mds, "AV_PILOTE")
-        self.ts = self.agent("ts", self.mds, "AV_EVALUATEUR")
-        self.autre_cadre = self.agent("autre", self.autre, "AV_PILOTE")
+        self.cadre = self.agent("cadre", self.mds, "MISSION_AV_PILOTE")
+        self.ts = self.agent("ts", self.mds, "MISSION_AV")
+        self.autre_cadre = self.agent("autre", self.autre, "MISSION_AV_PILOTE")
         self.directeur = self.agent("dir", self.mds, None, capacites=["peut_decider"])
 
     def agent(self, login, mds, profil, capacites=()):
@@ -81,7 +81,7 @@ class CircuitAdulteVulnerableTests(BaseAdulteVulnerable):
         self.assertEqual(s.historique.count(), 1)
 
     def test_recueil_refuse_hors_mds(self):
-        autre = self.agent("hors", self.autre, "AV_EVALUATEUR")
+        autre = self.agent("hors", self.autre, "MISSION_AV")
         with self.assertRaises(PermissionDenied):
             creer_situation(self.situation(), autre)
 
@@ -187,7 +187,7 @@ class CircuitAdulteVulnerableTests(BaseAdulteVulnerable):
 
     def test_evaluateur_hors_referents_ne_peut_pas_soumettre(self):
         s = self.qualifiee()
-        autre_ts = self.agent("ts2", self.mds, "AV_EVALUATEUR")
+        autre_ts = self.agent("ts2", self.mds, "MISSION_AV")
         self.cellule_complete(s)
         self.assertFalse(peut_evaluer(autre_ts, s))
         self.assertTrue(peut_evaluer(self.ts, s))

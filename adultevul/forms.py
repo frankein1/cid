@@ -12,6 +12,7 @@
 # adultevul/forms.py
 from django import forms
 from django.contrib.auth import get_user_model
+from django.db.models import Q
 
 from mds.models import UserMDSProfile
 from .models import (
@@ -102,7 +103,12 @@ class CelluleForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if mds is not None:
             ids = UserMDSProfile.objects.filter(mds=mds, actif=True).values_list('user_id', flat=True)
-            self.fields['referents'].queryset = User.objects.filter(pk__in=ids, is_active=True).order_by('last_name', 'username')
+            # Seuls les agents ayant la mission « adultes vulnérables » pourront rédiger le rapport ; ceux déjà désignés restent
+            deja = self.instance.referents.values_list('pk', flat=True) if self.instance.pk else []
+            habilites = User.objects.filter(profils__actif=True, profils__capacites__actif=True,
+                                            profils__capacites__code='av_evaluer', pk__in=ids, is_active=True)
+            self.fields['referents'].queryset = User.objects.filter(
+                Q(pk__in=habilites.values('pk')) | Q(pk__in=list(deja))).order_by('last_name', 'username')
         self.fields['urgence'].choices = URGENCES
         self.fields['modalites'].choices = MODALITES
         self.fields['propositions'].initial = self.instance.propositions if self.instance.pk else []
