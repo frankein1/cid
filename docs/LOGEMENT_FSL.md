@@ -104,7 +104,7 @@ Le gestionnaire est choisi d'après le code postal de l'usager. Il reste modifia
 
 ## Fichiers
 
-- `logement/models.py` : GestionnaireFSL, FormulaireOfficiel, DemandeFSL.
+- `logement/models/m_fsl.py` : GestionnaireFSL, FormulaireOfficiel, DemandeFSL.
 - `logement/services/` :
   - `fsl.py` : rubriques, préremplissage, pièces, plafonds ;
   - `circuit.py` : circuit de la demande ;

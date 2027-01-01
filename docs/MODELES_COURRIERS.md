@@ -13,9 +13,15 @@ Les textes des courriers produits par CID se modifient sans toucher au code : **
 | Convocation des enfants (à l'adulte qui les héberge) | `IP_CONVOCATION_ENFANTS` |
 | Relance en recommandé d'un adulte absent | `IP_LRAR_ADULTES` |
 | Relance en recommandé : enfants absents | `IP_LRAR_ENFANTS` |
+| Invitation à prendre en ligne le rendez-vous de renouvellement du contrat | `RSA_INVITATION_RDV` |
 | Contrat santé : demande de certificat au médecin traitant | `RSA_CERTIFICAT_MEDECIN` |
 | Notification au bénéficiaire de la décision sur son contrat | `RSA_NOTIFICATION_DECISION` |
 | Notification au bénéficiaire de la décision de réorientation | `RSA_NOTIFICATION_REORIENTATION` |
+| 1re convocation pour le diagnostic social et financier (DSF) | `EXP_CONVOCATION_DSF` |
+| 2e et dernière convocation pour le DSF | `EXP_CONVOCATION_DSF_2` |
+| Convocation avant une commission (expulsions) | `EXP_CONVOCATION_COMMISSION` |
+| Relance avant une commission (rendez-vous non honoré) | `EXP_RELANCE_COMMISSION` |
+| Courrier au bailleur accompagnant le questionnaire du DSF | `EXP_QUESTIONNAIRE_BAILLEUR` |
 
 Tant qu'un modèle n'est pas modifié, CID imprime son **texte d'origine** : un texte générique, écrit pour CID, identique aux courriers d'avant les modèles. L'en-tête (MDS, destinataire, lieu et date), le numéro de recommandé et les signatures des professionnels restent ajoutés par CID.
 

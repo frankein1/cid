@@ -24,7 +24,7 @@ python manage.py init_demo            # données de démonstration (facultatif)
 python manage.py runserver
 ```
 
-Variables utiles : `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `ADMIN_PASSWORD`. Base PostgreSQL : `ALWAYSDATA_NAME`, `ALWAYSDATA_USER`, `ALWAYSDATA_PASSWORD`, `ALWAYSDATA_HOST` en local, `DATABASE_URL` sur Render. Les valeurs par défaut ne servent qu'au développement.
+Variables utiles : `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `ADMIN_PASSWORD`. Base PostgreSQL : `ALWAYSDATA_NAME`, `ALWAYSDATA_USER`, `ALWAYSDATA_PASSWORD`, `ALWAYSDATA_HOST` en local, `DATABASE_URL` sur Render. Les valeurs par défaut ne servent qu'au développement : avec `DEBUG=False`, CID refuse de démarrer sans `SECRET_KEY`.
 
 Identité du Département (aucun nom ni logo de collectivité n'est publié dans le dépôt) : **Administration → Identité du Département** (nom, direction, logo, code du département, courriel du support). Sans logo, les courriers réservent un cadre « Espace logo ». Valeurs par défaut, si la fiche est vide : variables `CID_DEPARTEMENT_NOM` (« Département d… »), `CID_DEPARTEMENT_DIRECTION`, `CID_DEPARTEMENT_LOGO` (chemin d'une image), `CID_DEPARTEMENT_CODE` (vide), `CID_SUPPORT_EMAIL`.
 
@@ -32,9 +32,9 @@ Identité du Département (aucun nom ni logo de collectivité n'est publié dans
 
 - **Django** : une application par domaine (`beneficiaire`, `ged`, `planning`, `insertion`, `logement`, `protection_enfance`, `adultevul`, `ru`, `connecteurs`, etc.). `core` contient les utilisateurs, profils, capacités, journal et outils communs.
 - **Base** : PostgreSQL.
-- **Documents** : GED chiffrée (`docs/CHIFFREMENT_GED.md`), stockage pCloud en production (SeaweedFS en option, stockage temporaire en secours : voir `docs/SECURITE.md`).
+- **Documents** : GED chiffrée (`docs/CHIFFREMENT_GED.md`), stockage **SeaweedFS en production**, sur les serveurs de la collectivité. pCloud ne sert qu'à la démonstration en ligne. Détail : `docs/SECURITE.md`.
 - **Calcul des droits** : moteur OpenFisca, installé dans un environnement séparé à cause de ses dépendances (`requirements-openfisca.txt`, `docs/SIMULATION_DROITS.md`).
-- **Intégrations** : ProConnect, API Particulier (bac à sable), RDV Service Public (passerelle désactivée par défaut).
+- **Intégrations** : ProConnect, API Particulier (bac à sable), RDV Service Public et rdv-insertion (passerelles désactivées par défaut), data·inclusion (fichiers publics).
 
 ## Documentation
 
@@ -44,4 +44,4 @@ Le dossier `docs/` contient une note par module et par sujet transversal (RGPD, 
 
 - Projet en développement : certains modules sont complets, d'autres partiels. Voir `docs/PRESENTATION.md`.
 - Pas d'audit de sécurité externe à ce jour (`docs/SECURITE.md`).
-- Le paramétrage (MDS, profils, circuits) est propre au Département qui déploie l'outil.
+- Le paramétrage (structures, profils, missions, circuits) est propre au Département qui déploie l'outil. Un classeur Excel permet de tout saisir en une fois (`docs/CLASSEUR_DEPARTEMENT.md`).

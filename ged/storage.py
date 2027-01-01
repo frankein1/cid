@@ -65,9 +65,9 @@ def _identifiants_pcloud():
 class SeaweedFSStorage(Storage):
     """
     Stockage UNIQUE de la GED. Trois modes, par ordre de priorité :
-      1. pCloud (WebDAV)  : si PCLOUD_USER et PCLOUD_PASSWORD sont définis
+      1. pCloud (WebDAV)  : démonstration seulement, si PCLOUD_USER et PCLOUD_PASSWORD sont définis
       2. temporaire /tmp  : sur Render sans pCloud (fichiers perdus au redémarrage)
-      3. SeaweedFS        : en local
+      3. SeaweedFS        : production (serveurs de la collectivité) ; voir docs/SECURITE.md
     """
 
     _pcloud_dossier_pret = False   # le dossier n'est créé qu'une fois par processus

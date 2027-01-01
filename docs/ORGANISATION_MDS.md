@@ -10,7 +10,7 @@
 | Rattachement | — | dépend d'une MDS de territoire (champ « MDS de territoire de rattachement ») |
 | Pilotage des IP | l'adjoint(e) enfance (sinon le responsable de la MDS) | le cadre de proximité (sinon le responsable de la MDS) |
 
-Le type et le rattachement se règlent sur la fiche de la MDS. Le responsable de la MDSp et/ou son adjoint participent au CODIR de la MDST : c'est une réunion, CID n'a rien à gérer pour cela.
+Le type et le rattachement se règlent sur la fiche de la MDS, ou par le classeur Excel (`CLASSEUR_DEPARTEMENT.md`). Chaque Département peut donner ses propres noms à ses structures (Administration → Types de structures) : ce nom ne change pas les droits, qui dépendent du rattachement. Le responsable de la MDSp et/ou son adjoint participent au CODIR de la MDST : c'est une réunion, CID n'a rien à gérer pour cela.
 
 ## Qui voit quoi
 
@@ -25,7 +25,7 @@ Le type et le rattachement se règlent sur la fiche de la MDS. Le responsable de
 
 ## Équipe IP
 
-Le cadre coche **Équipe IP** sur le rattachement des professionnels qui évaluent les informations préoccupantes (*Gestion des agents* → modifier l'agent). Ils sont proposés **en premier** pour le binôme (mention « équipe IP »), puis les autres du moins chargé au plus chargé. Le cadre reste libre de son choix ; un membre de l'équipe qui suit la famille n'est pas proposé pour elle. Pour le médecin PMI de la MDS de territoire, la case se coche sur son rattachement à la MDS de territoire et vaut aussi dans les MDS de proximité.
+Pour être choisi dans un binôme, un agent social doit avoir la mission « IP enfance » (`MISSIONS.md`). Le cadre coche **Équipe IP** sur le rattachement des professionnels qui évaluent les informations préoccupantes (*Gestion des agents* → modifier l'agent). Ils sont proposés **en premier** pour le binôme (mention « équipe IP »), puis les autres du moins chargé au plus chargé. Le cadre reste libre de son choix ; un membre de l'équipe qui suit la famille n'est pas proposé pour elle. Pour le médecin PMI de la MDS de territoire, la case se coche sur son rattachement à la MDS de territoire et vaut aussi dans les MDS de proximité.
 
 Une note du cadre de territoire se dépose dans la GED en **Divers** : l'objet et la date suffisent à la retrouver.
 

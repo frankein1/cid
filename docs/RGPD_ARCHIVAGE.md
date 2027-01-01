@@ -7,7 +7,7 @@ Menus : **Cadre → Archivage RGPD** (cadres de MDS, capacité `rgpd_archiver`) 
 Un dossier est proposé à l'archivage quand il n'a **aucune activité depuis 3 ans**.
 - Ce qui compte comme activité : la fiche, les rendez-vous (y compris à venir), les aides, le RSA, les documents de la GED, les messages, les liens familiaux, les transferts…
 - Qui le voit : les cadres de la MDS du dossier.
-- Exception : les dossiers liés à une **information préoccupante** (comme famille, adulte ou enfant) ou à des **rendez-vous IP ou enfance** ne sont **jamais proposés**.
+- Exception : les dossiers liés à une **information préoccupante** (comme famille, adulte ou enfant) à une **mesure de protection**, à une demande **jeune majeur**, à un dossier de **pupille** ou à des **rendez-vous IP ou enfance** ne sont **jamais proposés**.
 
 Le cadre coche les dossiers, choisit un motif (fin d'accompagnement, sans nouvelles, déménagement, réorientation, décès, autre) et archive. Seuls les dossiers réellement proposés peuvent être archivés.
 

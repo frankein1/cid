@@ -10,7 +10,7 @@ France Travail, Soliguide, emplois de l'inclusion, Missions locales…), décrit
 
 ## Étape 1 (cette version) : fichiers ouverts, sans jeton
 - CID télécharge les fichiers CSV de data.gouv.fr (structures, puis services), les lit **en flux** et ne garde que
-  les départements de `DATA_INCLUSION_DEPARTEMENTS` (« 13 » par défaut ; plusieurs : « 13,84 »). Un service sans
+  les départements de `DATA_INCLUSION_DEPARTEMENTS` (par défaut, le code saisi dans Identité du Département ; plusieurs : « 13,84 »). Un service sans
   adresse est gardé si sa zone d'éligibilité couvre le département.
 - **Mise à jour** : page « Mise à jour » (administrateurs) → « Mettre à jour maintenant » (quelques minutes, en
   arrière-plan) ; en production, planifier `python manage.py importer_data_inclusion` **chaque mardi** (fichiers
