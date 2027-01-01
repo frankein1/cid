@@ -47,6 +47,8 @@ Sur Render, `render_start.py` lance `init2` puis `init_demo` à chaque démarrag
 
 Le **super-administrateur** n'est pas créé ici : `install` le crée avec le mot de passe de la variable `ADMIN_PASSWORD`.
 
+**Essayer l'import des agents** (voir `docs/IMPORT_AGENTS.md`) : Administration → Users → **Importer des agents (CSV)**, avec `core/parametres/demo_agents_fictifs.csv`. Le fichier crée sept agents fictifs (`DEMO-1001` à `DEMO-1007`, dont trois pour l'accueil familial et l'adoption) et rattache `as3_mds1` à MDS TEST 02. Ces agents restent après `--reinitialiser` ; la remise à zéro totale les efface.
+
 **Réinitialiser un mot de passe** (Admin → Utilisateurs → action « Réinitialiser le mot de passe (et forcer le changement) ») donne un mot de passe **provisoire** : initiales du prénom et du nom, puis la date du jour (jjmmaaaa), par exemple `AS01112026` ; il faut le changer à la connexion suivante. Pour un compte de démonstration, le mot de passe `demo123&` revient à la prochaine réinitialisation du jeu.
 
 ## MDS

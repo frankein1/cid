@@ -1,0 +1,61 @@
+{% extends "admin/base_site.html" %}
+{# templates/admin/core/user/importer.html #}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Accueil</a> › <a href="{% url 'admin:core_user_changelist' %}">Utilisateurs</a> › Importer des agents</div>{% endblock %}
+{% block content %}
+{% if erreur %}<ul class="errorlist"><li>{{ erreur }}</li></ul>{% endif %}
+
+{% if lignes is not None %}
+<h2>Ce que l'import va faire</h2>
+<p><b>{{ resume.creation }}</b> compte(s) à créer, <b>{{ resume.modification }}</b> à compléter,
+  <b>{{ resume.inchange }}</b> inchangé(s), <b>{{ resume.erreur }}</b> en erreur.</p>
+{% if resume.erreur %}<p class="errornote">Rien n'est enregistré. Corrigez les lignes en erreur dans le fichier, puis déposez-le de nouveau.</p>{% endif %}
+<div style="overflow-x:auto"><table>
+  <thead><tr><th>Ligne</th><th>Matricule</th><th>Agent</th><th>Opération</th><th>Détail</th></tr></thead>
+  <tbody>{% for l in lignes %}<tr>
+    <td>{{ l.n }}</td><td>{{ l.matricule }}</td><td>{{ l.agent.last_name }} {{ l.agent.first_name }}</td>
+    <td>{% if l.operation == "creation" %}Créer{% elif l.operation == "modification" %}Compléter{% elif l.operation == "inchange" %}Inchangé{% else %}<b style="color:var(--error-fg)">Erreur</b>{% endif %}</td>
+    <td>{% for e in l.erreurs %}<div style="color:var(--error-fg)">{{ e }}</div>{% endfor %}{% if not l.erreurs %}{% for c in l.changements %}<div>{{ c }}</div>{% endfor %}{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% if a_enregistrer %}
+<form method="post" style="margin:1em 0 2em">{% csrf_token %}
+  <input type="hidden" name="etape" value="enregistrer">
+  <input type="submit" value="Enregistrer ces agents">
+  <a href="{% url 'admin:core_user_importer' %}" style="margin-left:1em">Annuler</a>
+</form>
+{% endif %}
+<h2>Déposer un autre fichier</h2>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+  {{ form.as_p }}
+  <input type="submit" value="Vérifier le fichier">
+</form>
+<p>Rien n'est enregistré à cette étape : CID montre d'abord ce qu'il va faire.</p>
+
+<div style="max-width:62em">
+  <h2>Préparer le fichier</h2>
+  <ol>
+    <li>Télécharger <a href="{% url 'admin:core_user_importer_modele' %}"><b>le modèle vide</b></a>
+      ou <a href="{% url 'admin:core_user_importer_agents' %}"><b>la liste des agents actuels</b></a>, pour leur ajouter un profil, une mission ou {{ vocab.structure.un }}.</li>
+    <li>Le remplir dans un tableur, une ligne par agent ({{ max_lignes }} au plus par fichier).</li>
+    <li>L'enregistrer en <b>CSV (séparateur point-virgule)</b> et le déposer ci-dessus.</li>
+  </ol>
+  <table>
+    <thead><tr><th>Colonne</th><th>Contenu</th></tr></thead>
+    <tbody>
+      <tr><td><b>matricule</b></td><td>Obligatoire. Il reconnaît l'agent, et devient son identifiant de connexion si le compte est créé. Mettre la colonne au format Texte pour garder les zéros du début.</td></tr>
+      <tr><td><b>nom</b>, <b>prenom</b></td><td>Obligatoires pour un nouvel agent.</td></tr>
+      <tr><td><b>courriel</b></td><td>Courriel professionnel, propre à chaque agent. Nécessaire pour ProConnect.</td></tr>
+      <tr><td><b>{{ titre_structure }}</b></td><td>Code {{ vocab.structure.du }}. Plusieurs : séparés par <code>|</code>, la première est la principale. Vide pour un service départemental.</td></tr>
+      <tr><td><b>profils</b></td><td>Code ou nom du profil. Plusieurs : séparés par <code>|</code>.</td></tr>
+      <tr><td><b>Une colonne par mission</b></td><td><b>1</b> si l'agent s'en occupe, <b>0</b> sinon. Vide : rien ne change.
+        <ul>{% for colonne, code, libelle in missions %}<li><code>{{ colonne }}</code> {{ libelle }}</li>{% endfor %}</ul></td></tr>
+    </tbody>
+  </table>
+  <p>Une case vide ne change rien. L'import ajoute des {{ vocab.structure }} et des profils mais n'en retire jamais : cela se fait dans la fiche de l'agent. Seules les missions se retirent par le fichier, avec 0.
+    À la moindre erreur, rien n'est enregistré.</p>
+  <details><summary>Codes des {{ vocab.structure }}</summary><ul>{% for m in liste_mds %}<li><code>{{ m.code_mds }}</code> {{ m.nom }}</li>{% empty %}<li>Aucune structure : créez-les d'abord dans l'administration.</li>{% endfor %}</ul></details>
+  <details><summary>Codes des profils que vous pouvez attribuer</summary><ul>{% for p in profils %}<li><code>{{ p.code }}</code> {{ p.nom }}</li>{% endfor %}</ul></details>
+</div>
+{% endblock %}
