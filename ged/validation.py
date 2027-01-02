@@ -18,6 +18,29 @@ INTERDITES = {"exe", "bat", "cmd", "com", "msi", "scr", "ps1", "vbs", "js", "jar
               "svg", "hta", "dll", "lnk"}
 
 
+# Premiers octets attendus : un fichier renommé (page web en « .pdf ») est refusé
+_ZIP, _OLE = (b"PK\x03\x04",), (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1",)
+SIGNATURES = {
+    "pdf": (b"%PDF-",), "jpg": (b"\xff\xd8\xff",), "jpeg": (b"\xff\xd8\xff",), "png": (b"\x89PNG\r\n\x1a\n",),
+    "gif": (b"GIF87a", b"GIF89a"), "tif": (b"II*\x00", b"MM\x00*"), "tiff": (b"II*\x00", b"MM\x00*"),
+    "docx": _ZIP, "xlsx": _ZIP, "pptx": _ZIP, "odt": _ZIP, "ods": _ZIP, "zip": _ZIP, "doc": _OLE, "xls": _OLE,
+}
+
+
+def contenu_conforme(fichier):
+    """Le contenu correspond-il à l'extension ? (vrai si l'extension n'a pas de signature connue)"""
+    ext = os.path.splitext(getattr(fichier, "name", "") or "")[1].lower().lstrip(".")
+    attendues = SIGNATURES.get(ext)
+    if not attendues:
+        return True
+    fichier.seek(0)
+    debut = fichier.read(1024)
+    fichier.seek(0)
+    if ext == "pdf":                                   # des octets parasites avant l'en-tête sont tolérés par la norme
+        return attendues[0] in debut
+    return debut.startswith(attendues)
+
+
 def extensions(type_doc):
     """Extensions autorisées d'un type, normalisées (« .PDF » et « pdf » valent « pdf »)."""
     return [str(e).strip().lower().lstrip(".") for e in (type_doc.extensions_autorisees or []) if str(e).strip()]
@@ -36,4 +59,6 @@ def erreurs_fichier(fichier, type_doc):
     if not ext or ext in INTERDITES or (autorisees and ext not in autorisees):
         erreurs.append(f"« {nom} » : extension {('.' + ext) if ext else '(aucune)'} non autorisée"
                        + (f" (autorisées : {', '.join(autorisees)})." if autorisees else "."))
+    elif getattr(fichier, "size", 0) and not contenu_conforme(fichier):
+        erreurs.append(f"« {nom} » n'est pas un vrai fichier .{ext} : son contenu ne correspond pas à son extension.")
     return erreurs

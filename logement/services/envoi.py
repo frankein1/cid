@@ -43,7 +43,6 @@ def contenu_document(doc):
     from ged.storage import SeaweedFSStorage
     version = doc.versions.first()
     fid = version.seaweedfs_id if version else doc.seaweedfs_id
-    extension = version.extension if version else doc.extension
     if not fid:
         return None
     try:
@@ -52,7 +51,7 @@ def contenu_document(doc):
         f.close()
     except Exception:
         return None
-    return f"{doc.titre}.{extension}", octets
+    return doc.nom_fichier, octets
 
 
 def pages_document(doc):

@@ -46,13 +46,13 @@ def check_ged_alerts(beneficiaire):
 @register.filter
 def peut_modifier_ged(document, user):
     """
-    Règle GED UNIQUE :
-    délègue au modèle DocumentGED.
+    Modifier / supprimer un document déjà affiché à l'agent (règles : ged/droits.py).
     """
     if not user or not user.is_authenticated:
         return False
 
-    return document.peut_etre_modifie_par(user)
+    from ged.droits import peut_gerer
+    return peut_gerer(user, document, deja_lu=True)
 
 
 # Les filtres de capacités (a_la_capacite, peut, peut_agir) sont centralisés

@@ -30,6 +30,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 
 from AidFi.models.m_cap import TitreCAP, valeurs_cap, InventaireCAP
 from AidFi.services.afase_pdf import get_styles_cid, draw_page_template
+from ged.effacement import depot_atomique
 
 
 # =============================================================================
@@ -223,7 +224,7 @@ def prevenir_cloture_paierie(demande, regisseur):
 # CLÔTURE (feuille signée scannée → GED)
 # =============================================================================
 
-@transaction.atomic
+@depot_atomique()
 def cloturer(demande, fichier, user, request=None):
     from ged.models import DocumentGED, DocumentType
     from AidFi.models.m_generique import PieceJustificative

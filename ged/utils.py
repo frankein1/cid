@@ -14,10 +14,7 @@ ged/utils.py - VERSION CONVERTIE CID 2026
 Moteur de filtrage et de validation des droits GED
 """
 
-from django.db.models import Q
 from django.core.exceptions import PermissionDenied
-from .models import DocumentGED
-from mds.models import UserMDSProfile
 
 def check_document_permission(user, document, action='view'):
     """
@@ -45,49 +42,9 @@ def check_document_permission(user, document, action='view'):
     return True
 
 def get_documents_for_user(user):
-    """
-    Retourne le QuerySet des documents accessibles (CORE).
-    Traduit en requête la règle de DocumentGED.peut_etre_vu_par :
-    Territoire (MDS) + Confidentialité (capacités).
-    """
-    from django.contrib.contenttypes.models import ContentType
-    from beneficiaire.models import Beneficiaire
-
-    # 1. ACCÈS TOTAL : administrateur (inclut le superuser)
-    if user.a_la_capacite('peut_administrer'):
-        return DocumentGED.objects.all()
-
-    # Sans capacité de consultation : aucun document (comme le modèle)
-    if not user.a_la_capacite('peut_voir'):
-        return DocumentGED.objects.none()
-
-    # 2. FILTRE DE CONFIDENTIALITÉ (capacités CORE)
-    # ------------------------------------------------------
-    if user.a_la_capacite('peut_valider'):
-        # Cadres : tous les niveaux, y compris TRES_CONFIDENTIEL
-        profil_filter = Q()
-    else:
-        # Agents : accès standard + documents où ils sont nommément autorisés
-        profil_filter = Q(confidentialite__in=['PUBLIC', 'RESTREINT']) | \
-                        Q(confidentialite='CONFIDENTIEL', agents_autorises=user)
-
-    # 3. FILTRE DE TERRITORIALITÉ (Barrière MDS)
-    # ------------------------------------------------------
-    user_mds_ids = UserMDSProfile.objects.filter(
-        user=user,
-        actif=True
-    ).values_list('mds_id', flat=True)
-
-    beneficiaire_type = ContentType.objects.get_for_model(Beneficiaire)
-    territoire_filter = Q(
-        content_type=beneficiaire_type,
-        object_id__in=Beneficiaire.objects.filter(mds_id__in=user_mds_ids).values('id')
-    )
-
-    # Documents du territoire visibles selon la confidentialité
-    qs = DocumentGED.objects.filter(territoire_filter & profil_filter)
-
-    return qs.distinct()
+    """Documents que l'agent peut lire, hors pièces des IP, relations usagers et messages (règles : ged/droits.py)."""
+    from .droits import documents_visibles
+    return documents_visibles(user)
 
 
 # =============================================================================

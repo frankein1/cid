@@ -109,7 +109,11 @@
             {% for piece in pieces %}
                 <li class="flex items-center justify-between border-b pb-2">
                     <div>
+                        {% if piece.document_ged and piece.pk not in pieces_lisibles %}
+                        <span class="text-gray-500 italic">Pièce annexe</span>
+                        {% else %}
                         <span class="font-medium">{{ piece.document_ged.titre|default:"Document supprimé" }}</span>
+                        {% endif %}
                         <span class="text-xs text-gray-500 ml-2">{{ piece.get_type_piece_display }}</span>
                         {% if piece.obligatoire %}
                             <span class="text-red-500 text-xs ml-2">(obligatoire)</span>
@@ -121,7 +125,9 @@
                         {% else %}
                             <span class="text-orange-500 text-sm">⏳ en attente</span>
                         {% endif %}
-                        {% if piece.document_ged %}
+                        {% if piece.document_ged and piece.pk not in pieces_lisibles %}
+                        <span class="ml-3 text-xs text-gray-400">(réservée à la MDS)</span>
+                        {% elif piece.document_ged %}
                         <a href="{% url 'ged:download_document' piece.document_ged.id %}" class="ml-3 text-blue-500">📥</a>
                         {% else %}
                         <span class="ml-3 text-xs text-gray-400">(document supprimé de la GED)</span>
@@ -201,7 +207,7 @@
                     <form method="post" action="{% url 'AidFi:afase_transmettre' demande.id %}" class="space-y-2 text-sm border-t pt-3">
                         {% csrf_token %}
                         <p class="font-semibold">Envoi au service de contrôle :</p>
-                        <label class="flex items-center gap-2"><input type="radio" name="mode_envoi" value="MAIL" checked> par mail {{ vocab.controle.au }} (pièces jointes de la GED)</label>
+                        <label class="flex items-center gap-2"><input type="radio" name="mode_envoi" value="MAIL" checked> par mail {{ vocab.controle.au }} (PDF de la décision ; les pièces annexes restent à la MDS)</label>
                         <label class="flex items-center gap-2"><input type="radio" name="mode_envoi" value="IMPRIME"> imprimé (si {{ vocab.controle.le }} l'exige)</label>
                         <p class="font-semibold">Paiement à :</p>
                         <label class="flex items-center gap-2"><input type="radio" name="paiement_a" value="FAMILLE" {% if decision.paiement_a != "ORGANISME" %}checked{% endif %}> la famille (RIB de la famille)</label>

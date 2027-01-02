@@ -26,7 +26,7 @@ Le cadre de la MDS (ou l'administrateur) peut :
 - **Confirmation :** l'administrateur coche les dossiers et tape `EFFACER`.
 
 L'effacement supprime :
-- le dossier et tout ce qui en dépend, y compris les documents de la GED et leurs fichiers ;
+- le dossier et tout ce qui en dépend, y compris les documents de la GED, leurs fichiers et leur historique (les titres peuvent citer l'usager). Si le stockage ne répond pas, le fichier est effacé plus tard (`SECURITE.md`) ;
 - les aides financières rattachées. À vérifier avant de confirmer : les durées de conservation propres aux pièces comptables.
 
 L'effacement ne supprime pas tout :

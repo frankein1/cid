@@ -6,7 +6,7 @@
 ## Où en est le code
 
 - L'installation à partir de zéro fonctionne (`INSTALLATION.md`).
-- 686 tests, aucun échec, 3 ignorés ; la CI les lance tous, sur `render` et sur chaque pull request.
+- 711 tests, aucun échec, 3 ignorés ; la CI les lance tous, sur `render` et sur chaque pull request.
 - Aucune migration oubliée.
 
 ## 1. À corriger d'abord (petits travaux)
@@ -48,8 +48,9 @@ Déjà fait : vocabulaire réglable, identité du Département, règlement FSL p
 - [ ] Audit de sécurité externe : aucun à ce jour.
 - [ ] Hébergement adapté : la démonstration tourne sur des offres gratuites (Render, pCloud). En production, les documents vont dans SeaweedFS (`INSTALLATION.md`, partie 8).
 - [ ] Chiffrement de la GED activé, clé maîtresse sauvegardée hors de CID.
+- [ ] Copie des documents de chaque MDS vers le serveur central, une à deux fois par jour (`INSTALLATION.md`, partie 8).
 - [ ] Sauvegardes de la base et des documents, avec un essai de restauration.
-- [ ] Tâches planifiées : `rappels_rdv`, `rappels_aides`, `rappels_ip`, `synchro_rdvsp`, `purger_journal` chaque jour ; `importer_data_inclusion` chaque mardi.
+- [ ] Tâches planifiées : `rappels_rdv`, `rappels_aides`, `rappels_ip`, `synchro_rdvsp`, `purger_journal`, `entretien_ged` chaque jour ; `importer_data_inclusion` chaque mardi.
 - [ ] Ne pas utiliser `render_start.py` tel quel : il crée les données de démonstration.
 
 ## Par où reprendre

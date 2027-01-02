@@ -325,6 +325,11 @@ def purger_si_besoin():
                 alerter()
             except Exception as e:   # noqa: BLE001
                 logger.error("Hébergement d'urgence (échéances, durées de conservation) : %s", e)
+            try:
+                from ged.entretien import entretien
+                entretien(maximum=20)
+            except Exception as e:   # noqa: BLE001
+                logger.error("GED (expirations, fichiers à effacer) : %s", e)
             Configuration.objects.filter(pk=c.pk).update(valeur=aujourd_hui)
             if n:
                 logger.info("Journal d'activité : %s ligne(s) purgée(s)", n)

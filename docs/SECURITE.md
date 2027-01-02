@@ -23,6 +23,25 @@ Les droits reposent sur trois niveaux :
 
 Les modules à accès restreint (protection de l'enfance, adultes vulnérables, RU) ajoutent leurs propres capacités ; un droit de voir la MDS ne suffit pas à voir ces dossiers.
 
+## Accès aux documents
+
+Code : `ged/droits.py`, seul endroit où ces règles sont écrites. Tests : `ged/tests_droits.py`.
+
+| Qui | Ouvrir | Modifier, remplacer, supprimer |
+|---|---|---|
+| Référent de l'usager, dans sa MDS actuelle | Oui | Oui, sauf les documents de décision |
+| Cadres de la MDS actuelle | Oui | Oui |
+| Autres agents de la MDS actuelle | Oui | Non. Si l'usager n'a pas de référent : l'agent qui a déposé le document |
+| Agents de l'ancienne MDS, après un changement de site | Oui, pour les documents qui existaient au moment du transfert | Non |
+| Agents d'une autre structure | Non, sauf s'ils sont **nommés** : binôme d'une IP en cours, référent d'une situation d'adulte vulnérable en cours, ou « agent autorisé » sur le document (suivi conjoint) | Non |
+| Service de contrôle des AFASE | Le PDF de la décision validée par le cadre, une fois le dossier transmis. Jamais les pièces annexes | Non |
+
+- Les **documents de décision** (AFASE, CAP, recours) ne sont modifiables que par les cadres. Dossier archivé : par personne.
+- La **confidentialité** s'ajoute : « Nominatif » limite la lecture aux agents autorisés, à l'auteur du dépôt et aux cadres ; « Direction » aux cadres.
+- L'inspecteur enfance-famille et la régie centrale ouvrent les pièces des dossiers qu'ils ont à décider ou à payer.
+- Le **mail** de transmission au service de contrôle des AFASE contient lui aussi le PDF de la décision seul.
+- Le contenu d'un fichier déposé doit correspondre à son extension : une page web renommée en `.pdf` est refusée.
+
 ## Traçabilité
 
 - **Journal d'activité** (`JOURNAL_ACTIVITE.md`) : consultations des dossiers, créations, modifications (avec avant / après des champs modifiés) et suppressions sont enregistrées dans `core.AuditLog`, avec l'agent et l'usager concerné.
@@ -48,7 +67,10 @@ pCloud est un service commercial extérieur : il ne doit recevoir aucun document
 
 - **Une panne ne fait perdre aucun document.** Si SeaweedFS ne répond pas, le dépôt est refusé et l'agent est prévenu : « Document refusé : le stockage des documents ne répond pas ». Rien n'est écrit ailleurs. Un message avec pièce jointe n'est pas envoyé, et une décision AFASE, dont le PDF doit être archivé, n'est pas enregistrée : l'agent recommence une fois SeaweedFS revenu.
 - **Réseau fermé.** CID appelle SeaweedFS sans mot de passe ni jeton. Ses ports (9333, 8080, 8888 par défaut) ne doivent être joignables que depuis le serveur de CID.
-- **Un seul serveur de volumes.** CID envoie et lit tous les fichiers à l'adresse `SEAWEEDFS_VOLUME_URL`. Une installation répartie sur plusieurs serveurs de volumes demande une adaptation du code.
+- **Panne pendant une lecture.** L'agent voit un message, pas une page d'erreur.
+- **Fichiers à effacer.** Un fichier n'est effacé qu'une fois la suppression du document enregistrée dans la base. Si SeaweedFS ne répond pas, l'effacement est noté et réessayé par `python manage.py entretien_ged`, et une fois par jour à la première connexion. La liste est dans *Administration → Fichiers à effacer du stockage*.
+- **Une seule adresse.** CID envoie et lit tous les fichiers à l'adresse `SEAWEEDFS_VOLUME_URL`. Avec plusieurs serveurs de volumes, celui de cette adresse doit pouvoir joindre les autres (essai réussi avec deux serveurs, janvier 2027).
+- **Copie centrale.** La copie des bases des MDS vers un serveur central se règle dans SeaweedFS, pas dans CID (`INSTALLATION.md`, partie 8). Un effacement fait dans une MDS n'atteint la copie centrale qu'à la copie suivante : en tenir compte pour le RGPD.
 - **Chiffrement** : activer la clé maîtresse avant le premier dépôt (`CHIFFREMENT_GED.md`). Sans elle, les fichiers sont rangés en clair.
 - **Sauvegardes** : le dossier de données de SeaweedFS se sauvegarde à part de la base, avec un essai de restauration.
 

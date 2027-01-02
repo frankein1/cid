@@ -50,6 +50,10 @@ class DemandeRegieForm(forms.Form):
             f = cd.get(champ)
             if f and f.size > TAILLE_MAX:
                 self.add_error(champ, "Fichier trop volumineux (10 Mo maximum).")
+            elif f:
+                from ged.validation import contenu_conforme
+                if f.name.lower().rsplit('.', 1)[-1] not in ('pdf', 'jpg', 'jpeg', 'png') or not contenu_conforme(f):
+                    self.add_error(champ, "Formats acceptés : PDF, JPG, PNG.")
         return cd
 
 

@@ -9,6 +9,7 @@ Code : `ged/chiffrement.py`. La conception est reprise de Mon Suivi Social v2 (A
 - **Le stockage** (SeaweedFS en production, pCloud sur la démonstration) ne voit que des fichiers illisibles, et la base de données ne contient aucune clé.
 - **L'en-tête est authentifié :** un fichier ou un en-tête modifié est refusé à l'ouverture.
 - **Pour les agents, rien ne change :** CID déchiffre au téléchargement. Empreinte et taille restent celles du fichier en clair.
+- **Noms de fichiers :** le stockage ne reçoit qu'un nom neutre (`document.pdf`), car un nom comme « CNI_NOM_Prénom.pdf » resterait lisible à côté d'un contenu chiffré. Les fichiers déposés avant janvier 2027 gardent leur ancien nom dans le stockage.
 - **Anciens fichiers :** ceux déposés avant l'activation restent lisibles en clair, jusqu'à leur chiffrement par la commande ci-dessous.
 
 ## Activer

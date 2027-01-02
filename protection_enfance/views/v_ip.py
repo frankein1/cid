@@ -234,16 +234,20 @@ def ip_piece(request, ip_id):
     titre = (request.POST.get('titre') or '').strip()[:200]
     if not fichier or not titre:
         messages.error(request, "Indiquez un titre et choisissez un fichier.")
-    elif fichier.size > 10 * 1024 * 1024:
-        messages.error(request, "Fichier trop volumineux (10 Mo maximum).")
     else:
+        from ged.effacement import depot_atomique
         from ged.models import DocumentGED, DocumentType
+        from ged.validation import erreurs_fichier
         type_doc, _ = DocumentType.objects.get_or_create(
             code="IP_PIECE", defaults={"nom": "Pièce d'information préoccupante", "categorie": "divers",
                                        "extensions_autorisees": ["pdf", "jpg", "jpeg", "png"],
                                        "taille_max_mb": 10, "est_sensible": True, "actif": True})
+        erreurs = erreurs_fichier(fichier, type_doc)
+        if erreurs:
+            messages.error(request, " ".join(erreurs))
+            return redirect('protection_enfance:ip_detail', ip_id=ip.numero)
         try:
-            with transaction.atomic():
+            with depot_atomique():
                 doc = DocumentGED.objects.create(content_object=ip, type_document=type_doc, titre=titre,
                                                  confidentialite="TRES_CONFIDENTIEL", uploaded_by=user)
                 doc.add_new_version(buffer=fichier, filename=fichier.name, user=user,

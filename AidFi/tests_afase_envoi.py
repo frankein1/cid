@@ -24,18 +24,22 @@ def _dossier():
     usager = SimpleNamespace(nom="MONOP", prenom="Jean")
     decision = SimpleNamespace(montant_accorde="120,00", organisme_paiement="",
                                get_paiement_a_display=lambda: "la famille")
-    pieces = mock.MagicMock()
-    pieces.filter.return_value = []
-    demande = SimpleNamespace(pk=7, mds=mds, beneficiaire=usager, decision=decision,
-                              pieces_justificatives=mock.MagicMock())
-    demande.pieces_justificatives.filter.return_value.select_related.return_value = pieces
+    demande = SimpleNamespace(pk=7, mds=mds, beneficiaire=usager, decision=decision)
     return demande
 
 
 USER = SimpleNamespace(get_full_name=lambda: "Agent Test", username="as1_mds1")
 
 
+PDF = ("AFASE_7_DECISION.pdf", b"%PDF-1.4 fictif")
+
+
 class EnvoiAFASETests(TestCase):
+    def setUp(self):
+        p = mock.patch('AidFi.services.afase_circuit._pdf_decision', return_value=PDF)
+        p.start()
+        self.addCleanup(p.stop)
+
     @override_settings(EMAIL_BACKEND='dummy')
     def test_mail_refuse_si_messagerie_non_reglee(self):
         with self.assertRaisesMessage(circuit.CircuitErreur, "messagerie de CID n'est pas réglée"):
@@ -50,9 +54,8 @@ class EnvoiAFASETests(TestCase):
         destinataires, objet, message, pdf, nom_pdf, documents = envoyer.call_args.args
         self.assertEqual(destinataires, ['uagaf@exemple.fr'])
         self.assertIn("AFASE n° 7", objet)
-        self.assertIsNone(pdf)
-        self.assertEqual(documents, [])
-        # Aucune pièce réelle : le minimum du CSV (AFASE : dossier 4 + pièces 5) est compté à l'enregistrement
+        self.assertEqual((nom_pdf, pdf, documents), (*PDF, []))
+        # PDF fictif sans page : le minimum du CSV (AFASE : dossier 4 + pièces 5) est compté à l'enregistrement
         self.assertEqual((enregistrer.call_args.args[1], enregistrer.call_args.args[3:]), ('AFASE', ('MAIL', 0, 0)))
 
     @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend', AFASE_UAGAF_EMAILS=[])

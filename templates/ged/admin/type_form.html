@@ -1,0 +1,28 @@
+<!-- /templates/ged/admin/type_form.html -->
+{% extends "base.html" %}
+
+{% block title %}Type de document{% endblock %}
+
+{% block content %}
+<style>
+    .champs input:not([type=checkbox]), .champs select, .champs textarea {
+        width: 100%; border: 1px solid #d1d5db; border-radius: .5rem; padding: .5rem .75rem; background: #fff; }
+</style>
+<div class="container mx-auto px-4 py-8 max-w-2xl">
+    <h1 class="text-3xl font-black mb-6">{% if form.instance.pk %}Modifier le type « {{ form.instance.nom }} »{% else %}Nouveau type de document{% endif %}</h1>
+    <form method="post" class="bg-white border border-gray-200 rounded-2xl shadow p-8 space-y-6 champs">
+        {% csrf_token %}
+        {% for champ in form %}
+        <div>
+            <label for="{{ champ.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-1">{{ champ.label }}{% if champ.field.required %} *{% endif %}</label>
+            {{ champ }}
+            {% for erreur in champ.errors %}<p class="mt-1 text-sm text-red-600 font-bold">{{ erreur }}</p>{% endfor %}
+        </div>
+        {% endfor %}
+        <div class="flex justify-between border-t pt-6">
+            <a href="{% url 'ged:document_type_list' %}" class="px-6 py-2 text-gray-600 font-bold">Annuler</a>
+            <button type="submit" class="bg-indigo-600 text-white px-8 py-2 rounded-lg font-bold">Enregistrer</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

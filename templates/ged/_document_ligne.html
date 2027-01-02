@@ -19,7 +19,7 @@
     </td>
 
     <td class="px-6 py-4">
-        {{ doc.get_statut_display }}
+        {% if doc.statut == 'VALIDE' %}Validé{% else %}{{ doc.statut }}{% endif %}
     </td>
 
     <td class="px-6 py-4 text-right">

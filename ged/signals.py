@@ -10,84 +10,30 @@
 # =============================================================================
 
 """
-ged/signals.py — GED V2 CID
-Traçabilité automatique & nettoyage SeaweedFS
+ged/signals.py — suppression d'un document : ses fichiers sont effacés du stockage (ged/effacement.py).
+Le dépôt est tracé par DocumentGED.create_from_buffer et add_new_version.
 """
 
-import logging
-from django.db.models.signals import post_save, post_delete
+from django.db.models.signals import post_delete
 from django.dispatch import receiver
 
-from .models import (
-    DocumentGED,
-    DocumentVersion,
-    HistoriqueDocument,
-)
-from .storage import SeaweedFSStorage
+from .effacement import demander_effacement
+from .models import DocumentGED, DocumentVersion
 
-logger = logging.getLogger(__name__)
-
-@receiver(post_save, sender=DocumentGED)
-def trace_document_creation(sender, instance, created, **kwargs):
-    if created:
-        HistoriqueDocument.objects.create(
-            document=instance,
-            action="CREATION_DOCUMENT",
-            utilisateur=instance.uploaded_by,
-            commentaire="Création du document GED",
-        )
-
-@receiver(post_save, sender=DocumentVersion)
-def trace_document_version(sender, instance, created, **kwargs):
-    """
-    Trace la création d’une version de document.
-    """
-    if created:
-        HistoriqueDocument.objects.create(
-            document=instance.document,
-            action="CREATION_VERSION",
-            utilisateur=instance.cree_par,
-            commentaire=f"Ajout de la version v{instance.numero}"
-        )
 
 @receiver(post_delete, sender=DocumentVersion)
-def cleanup_seaweedfs_on_delete(sender, instance, **kwargs):
-    """
-    SUPPRESSION PHYSIQUE CENTRALISÉE SeaweedFS
-    Une version = un fichier = un fid
-    """
-    if not instance.seaweedfs_id:
-        return
-
-    try:
-        storage = SeaweedFSStorage()
-        if storage.exists(instance.seaweedfs_id):
-            storage.delete(instance.seaweedfs_id)
-            logger.info(
-                f"SeaweedFS purge OK fid={instance.seaweedfs_id}"
-            )
-    except Exception as e:
-        logger.error(
-            f"ERREUR PURGE SeaweedFS fid={instance.seaweedfs_id} : {e}"
-        )
-
+def effacer_fichier_de_la_version(sender, instance, **kwargs):
+    """Une version = un fichier = un identifiant."""
+    if instance.seaweedfs_id:
+        demander_effacement(instance.seaweedfs_id)
 
 
 @receiver(post_delete, sender=DocumentGED)
-def cleanup_fichier_v1_on_delete(sender, instance, **kwargs):
+def effacer_fichier_v1(sender, instance, **kwargs):
     """
-    Documents créés par create_from_buffer (pièces d'aides, pièces jointes de la messagerie, courriers…) :
-    leur fichier n'est référencé que par DocumentGED.seaweedfs_id, sans DocumentVersion. Sans ce nettoyage,
-    supprimer le document laissait le fichier dans le stockage (pCloud sur Render).
-    Les fichiers des versions sont purgés par cleanup_seaweedfs_on_delete (versions supprimées en cascade).
+    Documents créés par create_from_buffer (pièces jointes de la messagerie, relation usager, saisines COPP…) :
+    leur fichier n'est référencé que par DocumentGED.seaweedfs_id, sans DocumentVersion.
     """
     fid = instance.seaweedfs_id
-    if not fid or DocumentVersion.objects.filter(seaweedfs_id=fid).exists():
-        return
-    try:
-        storage = SeaweedFSStorage()
-        if storage.exists(fid):
-            storage.delete(fid)
-            logger.info(f"Purge du fichier du document supprimé OK fid={fid}")
-    except Exception as e:
-        logger.error(f"ERREUR purge du fichier du document supprimé fid={fid} : {e}")
+    if fid and not DocumentVersion.objects.filter(seaweedfs_id=fid).exists():
+        demander_effacement(fid)
