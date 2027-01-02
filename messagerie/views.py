@@ -23,6 +23,7 @@ from django.http import JsonResponse
 from io import BytesIO  # ✅ AJOUTÉ pour create_from_buffer()
 from .models import ISSUE_CHOICES, MODE_CONTACT_CHOICES, MOTIFS_CONTACT, Message, StatutLecture
 from ged.models import DocumentGED, DocumentType, DocumentCategorie
+from ged.effacement import depot_atomique
 from ged.storage import StockageIndisponible
 from django.contrib.contenttypes.models import ContentType
 from core.models import User
@@ -295,7 +296,7 @@ def nouveau_message(request, beneficiaire_id=None):
                 return redirect(request.get_full_path())
 
             # Message et pièces jointes ensemble : si un fichier est refusé, rien n'est envoyé
-            with transaction.atomic():
+            with depot_atomique():
                 # Créer le message
                 nouveau_msg = Message.objects.create(
                     expediteur=request.user,
@@ -406,7 +407,7 @@ def repondre_message(request, message_id):
 
         # Réponse et pièces jointes ensemble : si un fichier est refusé, rien n'est envoyé
         try:
-            with transaction.atomic():
+            with depot_atomique():
                 # Créer la réponse
                 reponse = Message.objects.create(
                     expediteur=request.user,

@@ -1,0 +1,36 @@
+<!-- /templates/ged/document_form.html -->
+{% extends "base.html" %}
+
+{% block title %}Modifier un document{% endblock %}
+
+{% block content %}
+<style>
+    .champs input:not([type=checkbox]), .champs select, .champs textarea {
+        width: 100%; border: 1px solid #d1d5db; border-radius: .5rem; padding: .5rem .75rem; background: #fff; }
+</style>
+<div class="container mx-auto px-4 py-8 max-w-3xl">
+    <h1 class="text-3xl font-black mb-2"><i class="fas fa-edit mr-2 text-indigo-600"></i>Modifier le document</h1>
+    <p class="text-gray-500 mb-6">{{ document.titre }}</p>
+
+    <form method="post" enctype="multipart/form-data" class="bg-white border border-gray-200 rounded-2xl shadow p-8 space-y-6 champs">
+        {% csrf_token %}
+        {% for erreur in form.non_field_errors %}
+        <p class="text-sm text-red-600 font-bold">{{ erreur }}</p>
+        {% endfor %}
+        {% for champ in form %}
+        <div>
+            <label for="{{ champ.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-1">
+                {% if champ.name == "file" %}Remplacer le fichier{% else %}{{ champ.label }}{% endif %}{% if champ.field.required %} *{% endif %}
+            </label>
+            {{ champ }}
+            {% if champ.help_text %}<p class="mt-1 text-xs text-gray-500">{{ champ.help_text }}</p>{% endif %}
+            {% for erreur in champ.errors %}<p class="mt-1 text-sm text-red-600 font-bold">{{ erreur }}</p>{% endfor %}
+        </div>
+        {% endfor %}
+        <div class="flex justify-between border-t pt-6">
+            <a href="{% url 'ged:document_detail' pk=document.pk %}" class="px-6 py-2 text-gray-600 font-bold">Annuler</a>
+            <button type="submit" class="bg-indigo-600 text-white px-8 py-2 rounded-lg font-bold hover:bg-indigo-700">Enregistrer</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

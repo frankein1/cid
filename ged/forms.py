@@ -15,9 +15,9 @@ Maintien de toute la logique métier originale avec compatibilité Capacités.
 """
 
 from django import forms
-from django.core.exceptions import ValidationError
-from django.utils import timezone
-from .models import DocumentGED, DocumentType, DocumentCategorie
+from django.db.models import Q
+
+from .models import DocumentGED, DocumentType
 
 class DocumentGEDForm(forms.ModelForm):
     # Champ virtuel pour l'upload
@@ -59,6 +59,17 @@ class DocumentGEDForm(forms.ModelForm):
         if self.instance.pk:
             self.fields['file'].required = False
             self.fields['file'].help_text = "Laissez vide pour conserver le fichier actuel."
+            # Un type retiré depuis le dépôt reste proposé pour ce document
+            self.fields['type_document'].queryset = DocumentType.objects.filter(
+                Q(actif=True) | Q(pk=self.instance.type_document_id))
+
+        from core.models import User
+        champ = self.fields['agents_autorises']
+        champ.queryset = User.objects.filter(Q(is_active=True) | Q(pk__in=self.instance.agents_autorises.values('pk')
+                                             if self.instance.pk else [])).order_by('last_name', 'first_name', 'username')
+        champ.label = "Agents autorisés (suivi conjoint)"
+        champ.help_text = ("Agents d'un autre service qui peuvent lire ce document, sans pouvoir le modifier. "
+                           "Ctrl + clic pour en choisir plusieurs ou en retirer.")
         
         if user:
             # SÉCURITÉ 2026 : Utilisation des Capacités CORE
@@ -74,15 +85,6 @@ class DocumentGEDForm(forms.ModelForm):
             
             # Le queryset reste : DocumentType.objects.filter(actif=True)
             # Déjà défini dans le champ type_document ci-dessus
-
-    def clean_file(self):
-        file = self.cleaned_data.get('file')
-        # Validation spécifique si nouveau fichier
-        if file:
-            # On pourrait ajouter ici une validation globale de sécurité 
-            # avant la validation par type
-            pass
-        return file
 
     def clean(self):
         cleaned_data = super().clean()
@@ -123,6 +125,10 @@ class DocumentGEDForm(forms.ModelForm):
 
 
 class DocumentTypeForm(forms.ModelForm):
+    extensions_autorisees = forms.CharField(
+        label="Extensions autorisées", widget=forms.TextInput(attrs={
+            'class': 'form-control', 'placeholder': 'pdf, jpg, png (séparés par des virgules)'}))
+
     class Meta:
         model = DocumentType
         fields = [
@@ -133,19 +139,23 @@ class DocumentTypeForm(forms.ModelForm):
             'code': forms.TextInput(attrs={'class': 'form-control'}),
             'nom': forms.TextInput(attrs={'class': 'form-control'}),
             'categorie': forms.Select(attrs={'class': 'form-select'}),
-            'extensions_autorisees': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'pdf, jpg, png (séparés par des virgules)'
-            }),
             'taille_max_mb': forms.NumberInput(attrs={'class': 'form-control'}),
             'est_sensible': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'actif': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from .validation import extensions
+        self.initial['extensions_autorisees'] = ", ".join(extensions(self.instance))
+
     def clean_extensions_autorisees(self):
-        data = self.cleaned_data.get('extensions_autorisees')
-        if isinstance(data, str):
-            # Nettoyage propre : minuscules, sans points, sans espaces
-            extensions = [ext.strip().lower().replace('.', '') for ext in data.split(',') if ext.strip()]
-            return extensions
-        return data
+        from .validation import INTERDITES
+        valeurs = [e.strip().lower().lstrip('.') for e in self.cleaned_data['extensions_autorisees'].split(',')]
+        valeurs = [e for e in valeurs if e]
+        refusees = [e for e in valeurs if e in INTERDITES]
+        if refusees:
+            raise forms.ValidationError(f"Extensions dangereuses, jamais acceptées : {', '.join(refusees)}.")
+        if not valeurs:
+            raise forms.ValidationError("Indiquez au moins une extension.")
+        return valeurs

@@ -17,6 +17,7 @@ from .models import (
     HistoriqueDocument,
     PartageDocument,
     DocumentVersion,
+    FichierAEffacer,
 )
 
 @admin.register(DocumentType)
@@ -84,3 +85,18 @@ class HistoriqueDocumentAdmin(admin.ModelAdmin):
 @admin.register(PartageDocument)
 class PartageDocumentAdmin(admin.ModelAdmin):
     list_display = ('document', 'email_destinataire', 'date_expiration', 'utilise')
+
+
+@admin.register(FichierAEffacer)
+class FichierAEffacerAdmin(admin.ModelAdmin):
+    """Lecture seule : la liste se vide d'elle-même (entretien_ged)."""
+    list_display = ('fid', 'demande_le', 'essais')
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

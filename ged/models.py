@@ -25,7 +25,7 @@ from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.core.files.base import ContentFile
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 
 from .storage import SeaweedFSStorage
@@ -33,6 +33,20 @@ from .storage import SeaweedFSStorage
 import os
 import hashlib
 import uuid
+from contextlib import contextmanager
+
+
+@contextmanager
+def _fichier_depose(fid):
+    """Après le dépôt d'un fichier : si l'écriture en base échoue, le fichier est retiré du stockage."""
+    from .effacement import effacer_maintenant, noter_depot
+    try:
+        with transaction.atomic():
+            yield
+    except BaseException:
+        effacer_maintenant(fid)
+        raise
+    noter_depot(fid)
 
 
 def get_default_extensions():
@@ -95,7 +109,7 @@ class DocumentGED(models.Model):
     # Sécurité
     # -------------------------------
     CONF_CHOICES = [
-        ("PUBLIC", "Public (agents du Département)"),
+        ("PUBLIC", "Public (agents de la MDS)"),
         ("RESTREINT", "MDS Uniquement"),
         ("CONFIDENTIEL", "Nominatif (Agents autorisés)"),
         ("TRES_CONFIDENTIEL", "Direction / Cadres uniquement"),
@@ -152,27 +166,22 @@ class DocumentGED(models.Model):
         buffer.seek(0)
         raw = buffer.read()
 
-        storage = SeaweedFSStorage()
-        fid = storage.save(filename, ContentFile(raw, name=filename))
-
-        content_type = ContentType.objects.get_for_model(content_object)
-
-        doc = cls.objects.create(
-            content_type=content_type,
-            object_id=content_object.pk,
-            type_document=type_document,
-            titre=filename,
-            description=raison,
-            seaweedfs_id=fid,
-            extension=os.path.splitext(filename)[1].lower().replace(".", ""),
-            confidentialite=confidentialite,
-            uploaded_by=user,
-        )
-
-        doc._uploaded_file = ContentFile(raw, name=filename)
-        doc.save()
-
-        doc.log_action("GENERATION", user, raison, request)
+        fid = SeaweedFSStorage().save(filename, ContentFile(raw, name=filename))
+        with _fichier_depose(fid):
+            doc = cls.objects.create(
+                content_type=ContentType.objects.get_for_model(content_object),
+                object_id=content_object.pk,
+                type_document=type_document,
+                titre=filename,
+                description=raison,
+                seaweedfs_id=fid,
+                extension=os.path.splitext(filename)[1].lower().replace(".", ""),
+                taille_octets=len(raw),
+                hash_md5=hashlib.md5(raw).hexdigest(),
+                confidentialite=confidentialite,
+                uploaded_by=user,
+            )
+            doc.log_action("CREATION", user, raison, request)
         return doc
 
     # -------------------------------
@@ -193,29 +202,30 @@ class DocumentGED(models.Model):
         buffer.seek(0)
         raw = buffer.read()
 
-        storage = SeaweedFSStorage()
-        fid = storage.save(filename, ContentFile(raw, name=filename))
+        fid = SeaweedFSStorage().save(filename, ContentFile(raw, name=filename))
+        with _fichier_depose(fid):
+            last = self.versions.first()
+            numero = last.numero + 1 if last else 1
+            premier = last is None and not self.seaweedfs_id   # sinon un fichier existait déjà (ancien format)
 
-        last = self.versions.first()
-        numero = last.numero + 1 if last else 1
+            version = DocumentVersion.objects.create(
+                document=self,
+                numero=numero,
+                seaweedfs_id=fid,
+                extension=os.path.splitext(filename)[1].lower().replace(".", ""),
+                taille_octets=len(raw),
+                hash_md5=hashlib.md5(raw).hexdigest(),
+                cree_par=user,
+            )
 
-        version = DocumentVersion.objects.create(
-            document=self,
-            numero=numero,
-            seaweedfs_id=fid,
-            extension=os.path.splitext(filename)[1].lower().replace(".", ""),
-            taille_octets=len(raw),
-            hash_md5=hashlib.md5(raw).hexdigest(),
-            cree_par=user,
-        )
+            # cache V1
+            self.extension = version.extension
+            self.taille_octets = version.taille_octets
+            self.hash_md5 = version.hash_md5
+            self._uploaded_file = None
+            self.save(update_fields=["extension", "taille_octets", "hash_md5"])
 
-        # cache V1
-        self.extension = version.extension
-        self.taille_octets = version.taille_octets
-        self.hash_md5 = version.hash_md5
-        self.save(update_fields=["extension", "taille_octets", "hash_md5"])
-
-        self.log_action("NOUVELLE_VERSION", user, raison, request)
+            self.log_action("CREATION" if premier else "NOUVELLE_VERSION", user, raison, request)
         return version
 
     def generate_hash(self, file_content):
@@ -234,91 +244,23 @@ class DocumentGED(models.Model):
     # Sécurité
     # -------------------------------
     def peut_etre_vu_par(self, user):
-        """
-        Contrôle d'accès pour la consultation.
-        - Vérifie la territorialité (MDS)
-        - Vérifie la confidentialité
-        - Vérifie les capacités CORE
-        """
-        if user.is_superuser:
-            return True
-
-        objet = self.content_object
-        if objet is None:
-            return False      # dossier d'origine introuvable : pas d'accès par défaut
-
-        # Pièce jointe déposée directement sur un message (message sans usager) : seuls l'expéditeur, le destinataire
-        # et la personne en copie de ce message ou d'un message du même fil qui la joint
-        from messagerie.models import Message
-        if isinstance(objet, Message):
-            return any(user.pk in (m.expediteur_id, m.destinataire_id, m.copie_id)
-                       for m in [objet, *self.messages_lies.all()])
-
-        # Relation Usager : la pièce suit exactement les habilitations du dossier,
-        # y compris la barrière avant notification explicite du SAS à la MDS.
-        if getattr(getattr(objet, "_meta", None), "app_label", None) == "ru":
-            return bool(hasattr(objet, "peut_etre_vu_par") and objet.peut_etre_vu_par(user))
-
-        # IP : les pièces suivent les droits de l'IP (CRIP, inspecteurs, cadres de la MDS, binôme)
-        from protection_enfance.models import InformationPreoccupante
-        if isinstance(objet, InformationPreoccupante):
-            return objet.peut_voir(user)
-
-        # Dérogations métier (confirmées par Fred, 6/11/2026) : le contrôle AFASE, l'inspecteur enfance-famille et la
-        # régie centrale voient TOUTES les pièces des dossiers qui leur sont transmis, quel que soit leur niveau de
-        # confidentialité, sans barrière territoriale : c'est leur mission de contrôle et de paiement.
-        # 0. Service de contrôle AFASE : uniquement les pièces des dossiers qui lui ont été transmis
-        if user.a_la_capacite("afase_controle"):
-            from AidFi.models.m_generique import PieceJustificative
-            if PieceJustificative.objects.filter(
-                    document_ged=self,
-                    demande__statut__in=('TRANSMISE_CONTROLE', 'PAIEMENT_DEMANDE', 'CLOTUREE'),
-                    demande__demandeafase__decision__date_transmission_controle__isnull=False).exists():
-                return True
-
-        # 0 ter. Inspecteur enfance-famille : pièces des AFASE des familles avec une mesure ASE
-        if user.a_la_capacite("ip_pief"):
-            from AidFi.models.m_generique import PieceJustificative
-            if PieceJustificative.objects.filter(
-                    document_ged=self,
-                    demande__demandeafase__mesure_ase__in=('ENFANT_CONFIE', 'ASSISTANCE_EDUCATIVE')).exclude(
-                    demande__statut='BROUILLON').exists():
-                return True
-
-        # 0 bis. Régie centrale : facture et RIB du tiers des régies d'urgence accordées
-        if user.a_la_capacite("cap_regie_centrale"):
-            from AidFi.models.m_generique import PieceJustificative
-            if PieceJustificative.objects.filter(
-                    document_ged=self, demande__statut__in=('TRANSMISE_PAIERIE', 'CLOTUREE'),
-                    demande__demanderegie__isnull=False).exists():
-                return True
-
-        # 1. Vérification territoriale (via le bénéficiaire)
-        if not user.peut_agir_sur_objet(objet, "peut_voir"):
-            return False
-        
-        # 2. Vérification de la confidentialité
-        if self.confidentialite == "TRES_CONFIDENTIEL":
-            return user.a_la_capacite("peut_valider")
-        
-        if self.confidentialite == "CONFIDENTIEL":
-            return (
-                self.agents_autorises.filter(pk=user.pk).exists()
-                or user.a_la_capacite("peut_valider")
-            )
-        
-        # PUBLIC ou RESTREINT : accessible si territorialité OK
-        return True
+        """Lecture : règles dans ged/droits.py (les mêmes que celles de la liste des documents)."""
+        from .droits import peut_lire
+        return peut_lire(user, self)
 
     def peut_etre_modifie_par(self, user):
-        """
-        Contrôle pour la modification.
-        - L'uploader d'origine peut modifier
-        - Les cadres peuvent modifier
-        """
-        if user.a_la_capacite("peut_valider"):
-            return True
-        return self.uploaded_by == user
+        """Modifier, remplacer le fichier, supprimer : règles dans ged/droits.py."""
+        from .droits import peut_gerer
+        return peut_gerer(user, self)
+
+    @property
+    def nom_fichier(self):
+        """Nom proposé au téléchargement : le titre et l'extension, sans la répéter."""
+        version = self.versions.first()
+        extension = (version.extension if version else self.extension) or ""
+        if not extension or self.titre.lower().endswith(f".{extension.lower()}"):
+            return self.titre
+        return f"{self.titre}.{extension}"
 
     def log_action(self, action, user, commentaire="", request=None):
         HistoriqueDocument.objects.create(
@@ -398,3 +340,18 @@ class PartageDocument(models.Model):
 
     def est_valide(self):
         return not self.utilise and timezone.now() < self.date_expiration
+
+
+class FichierAEffacer(models.Model):
+    """Fichier dont le document est supprimé, pas encore effacé du stockage (voir ged/effacement.py)."""
+    fid = models.CharField("Identifiant du fichier", max_length=100, unique=True)
+    demande_le = models.DateTimeField("Suppression demandée le", auto_now_add=True)
+    essais = models.PositiveIntegerField("Essais", default=0)
+
+    class Meta:
+        verbose_name = "Fichier à effacer du stockage"
+        verbose_name_plural = "Fichiers à effacer du stockage"
+        ordering = ["demande_le"]
+
+    def __str__(self):
+        return self.fid

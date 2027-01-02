@@ -284,21 +284,6 @@ SEAWEEDFS_FILER_URL = get_env('SEAWEEDFS_FILER_URL', 'http://localhost:8888')
 GED_STOCKAGE_TEMPORAIRE = (get_env('GED_STOCKAGE_TEMPORAIRE', '').strip().lower() in ('1', 'true', 'oui')
                            or 'pytest' in sys.modules or sys.argv[1:2] == ['test'])
 
-if 'RENDER' in os.environ:
-    try:
-        import seaweedfs_bin
-        from seaweedfs_bin import SeaweedFS
-        SEAWEEDFS_CLIENT = SeaweedFS(SEAWEEDFS_MASTER_URL)
-        print("✅ SeaweedFS réel chargé")
-    except ImportError:
-        print("⚠️  SeaweedFS-bin non disponible, activation du MOCK INTELLIGENT")
-        from ged.seaweedfs_mock import seaweedfs_client
-        SEAWEEDFS_CLIENT = seaweedfs_client
-else:
-    from ged.seaweedfs_mock import seaweedfs_client
-    SEAWEEDFS_CLIENT = seaweedfs_client
-    print("✅ GED Mock activé (développement local)")
-
 # ============================================================
 # LOGGING
 # ============================================================

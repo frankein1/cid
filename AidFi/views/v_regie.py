@@ -74,8 +74,9 @@ def regie_urgence_create(request, beneficiaire_id):
         type_regie, _ = TypeAide.objects.get_or_create(
             code='REGIE', defaults={'nom': "Régie d'urgence", 'description': "Versement d'urgence par la régie centrale",
                                     'actif': True, 'cree_par': request.user})
+        from ged.effacement import depot_atomique
         try:
-            with transaction.atomic():
+            with depot_atomique():
                 demande = DemandeRegie(
                     beneficiaire=beneficiaire, demandeur=beneficiaire, type_aide=type_regie,
                     montant_sollicite=cd['montant'], motivation=cd['motivation'],

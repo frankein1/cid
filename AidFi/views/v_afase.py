@@ -27,6 +27,7 @@ from AidFi.services.afase_pdf import generer_pdf_afase
 from AidFi.services import afase_circuit as circuit, plafonds_aides
 from ged.services import stocker_pdf_afase
 from ged.forms import DocumentGEDForm
+from ged.effacement import depot_atomique
 from ged.storage import StockageIndisponible, texte_echec
 from beneficiaire.models import Beneficiaire
 
@@ -176,6 +177,8 @@ def afase_detail(request, demande_id):
             "pieces_manquantes": circuit.pieces_manquantes(demande),
             "can_transmettre": circuit.peut_transmettre(request.user, demande),
             "vue_controle": vue_controle,
+            "pieces_lisibles": {p.pk for p in demande.pieces_justificatives.select_related("document_ged")
+                                if p.document_ged and p.document_ged.peut_etre_vu_par(request.user)},
             "can_ajouter_piece": _peut_ajouter_piece(request.user, demande),
             "delais": afase_delais.etat(demande),
             "recours": getattr(demande, "recours", None),
@@ -368,7 +371,7 @@ def afase_decision(request, demande_id):
         form = DecisionAFASEForm(request.POST, instance=decision)
         if form.is_valid():
             try:
-                with transaction.atomic():
+                with depot_atomique():
                     decision = form.save(commit=False)
                     decision.demande = demande
                     decision.decide_par = request.user

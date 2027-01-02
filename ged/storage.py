@@ -40,6 +40,20 @@ class StockageIndisponible(IOError):
         super().__init__(message)
 
 
+class LectureIndisponible(IOError):
+    """Le document existe, mais le stockage ou sa clé de chiffrement ne répond pas. Le texte s'affiche à l'agent."""
+
+    def __init__(self, message="Document momentanément illisible : le stockage des documents ne répond pas. "
+                               "Réessayez dans quelques minutes."):
+        super().__init__(message)
+
+
+def nom_neutre(nom):
+    """« CNI_DURAND.pdf » → « document.pdf » : le stockage ne doit pas connaître le nom des usagers."""
+    ext = os.path.splitext(nom or '')[1].lower()
+    return f"document{ext}" if ext[1:].isalnum() and len(ext) <= 6 else "document"
+
+
 def texte_echec(erreur, defaut):
     """Message pour l'agent : celui du stockage indisponible, sinon le texte propre à l'écran."""
     return str(erreur) if isinstance(erreur, StockageIndisponible) else defaut
@@ -117,9 +131,18 @@ class SeaweedFSStorage(Storage):
     
     # ==================== CŒUR DU STOCKAGE ====================
     
+    def get_available_name(self, name, max_length=None):
+        return name   # le stockage attribue lui-même un identifiant unique : aucune collision possible
+
     def _save(self, name, content):
         """Sauvegarde un fichier, retourne un FID (chiffré au préalable si une clé est configurée)."""
-        content = self._chiffrer(name, content)
+        name = nom_neutre(name)
+        try:
+            content = self._chiffrer(name, content)
+        except chiffrement.ErreurChiffrement as e:
+            logger.error(f"❌ GED : chiffrement impossible, dépôt refusé : {e}")
+            raise StockageIndisponible("Document refusé : le chiffrement des documents est indisponible. "
+                                       "Le fichier n'a pas été enregistré. Réessayez dans quelques minutes.") from e
         if self.use_pcloud:
             return self._save_pcloud(name, content)
         if self.use_temporary:
@@ -155,7 +178,7 @@ class SeaweedFSStorage(Storage):
             response.raise_for_status()
             assignment = response.json()
             
-            files = {'file': content}
+            files = {'file': (name, content)}
             upload_response = requests.post(
                 f"{self.volume_url}/{assignment['fid']}", 
                 files=files, 
@@ -180,7 +203,12 @@ class SeaweedFSStorage(Storage):
             fichier = self._open_temporary(fid)
         else:
             fichier = self._open_seaweedfs(fid)
-        return ContentFile(chiffrement.dechiffrer(fichier.read()), name=fid)
+        try:
+            return ContentFile(chiffrement.dechiffrer(fichier.read()), name=fid)
+        except chiffrement.ErreurChiffrement as e:
+            logger.error(f"❌ GED : déchiffrement impossible de {fid} : {e}")
+            raise LectureIndisponible("Document illisible : son déchiffrement a échoué. Réessayez dans quelques "
+                                      "minutes, puis prévenez l'administrateur de CID.") from e
 
     def open_brut(self, fid):
         """Contenu tel qu'il est stocké (chiffré ou non) : pour la commande chiffrer_ged et les contrôles."""
@@ -222,14 +250,16 @@ class SeaweedFSStorage(Storage):
         raise FileNotFoundError(f"Fichier {fid} non trouvé")
     
     def _open_seaweedfs(self, fid):
-        """Votre code REST original"""
+        """Lit le fichier ; FileNotFoundError s'il n'existe pas, LectureIndisponible si SeaweedFS ne répond pas."""
         try:
-            response = requests.get(f"{self.volume_url}/{fid}", stream=True, timeout=5)
+            response = requests.get(f"{self.volume_url}/{fid}", timeout=(5, 60))
+            if response.status_code == 404:
+                raise FileNotFoundError(f"Fichier {fid} absent de SeaweedFS")
             response.raise_for_status()
             return ContentFile(response.content, name=fid)
         except requests.exceptions.RequestException as e:
-            logger.error(f"Fichier {fid} introuvable: {e}")
-            raise Exception("Erreur de lecture.")
+            logger.error(f"❌ Lecture de {fid} impossible : {e!r}")
+            raise LectureIndisponible() from e
     
     def exists(self, name):
         fid = name
@@ -246,10 +276,11 @@ class SeaweedFSStorage(Storage):
             try:
                 response = requests.head(f"{self.volume_url}/{fid}", timeout=3)
                 return response.status_code == 200
-            except:
+            except requests.exceptions.RequestException:
                 return False
     
     def delete(self, name):
+        """Efface le fichier. True s'il n'existe plus (effacé ou déjà absent), False si l'effacement a échoué."""
         fid = name
         if fid.startswith(PCLOUD_PREFIX):
             return self._delete_pcloud(fid)
@@ -259,12 +290,12 @@ class SeaweedFSStorage(Storage):
             matches = glob.glob(os.path.join(self.temp_dir, pattern))
             for path in matches:
                 os.remove(path)
-            return bool(matches)
+            return True
         else:
             try:
                 response = requests.delete(f"{self.volume_url}/{fid}", timeout=5)
-                return response.status_code == 200
-            except:
+                return response.status_code in (200, 202, 204, 404)   # SeaweedFS répond 202
+            except requests.exceptions.RequestException:
                 return False
     
     def url(self, name):
@@ -340,10 +371,7 @@ class SeaweedFSStorage(Storage):
 
     def _save_pcloud(self, name, content):
         """Envoie le fichier sur pCloud, retourne l'identifiant (FID) à conserver en base."""
-        self._pcloud_preparer_dossier()
-
-        base = os.path.basename(name).replace(' ', '_')
-        fid = f"{PCLOUD_PREFIX}{uuid.uuid4().hex[:16]}_{base}"[:100]
+        fid = f"{PCLOUD_PREFIX}{uuid.uuid4().hex[:16]}_{name}"[:100]
 
         if hasattr(content, 'seek'):
             content.seek(0)
@@ -354,16 +382,26 @@ class SeaweedFSStorage(Storage):
         else:
             data = content
 
-        r = requests.put(self._pcloud_chemin(fid), data=data, auth=self.pcloud_auth, timeout=120)
-        self._pcloud_verifier(r, "envoi du fichier")
+        try:
+            self._pcloud_preparer_dossier()
+            r = requests.put(self._pcloud_chemin(fid), data=data, auth=self.pcloud_auth, timeout=120)
+            self._pcloud_verifier(r, "envoi du fichier")
+        except IOError as e:       # réseau ou refus de pCloud (requests.RequestException est une IOError)
+            logger.error(f"❌ [pCloud] dépôt refusé : {e!r}")
+            raise StockageIndisponible() from e
         logger.info(f"☁️ [pCloud] {name} → {fid}")
         return fid
 
     def _open_pcloud(self, fid):
-        r = requests.get(self._pcloud_chemin(fid), auth=self.pcloud_auth, timeout=120)
+        try:
+            r = requests.get(self._pcloud_chemin(fid), auth=self.pcloud_auth, timeout=120)
+            if r.status_code != 404:
+                self._pcloud_verifier(r, "lecture du fichier")
+        except IOError as e:
+            logger.error(f"❌ [pCloud] lecture impossible : {e!r}")
+            raise LectureIndisponible() from e
         if r.status_code == 404:
             raise FileNotFoundError(f"Fichier {fid} absent de pCloud")
-        self._pcloud_verifier(r, "lecture du fichier")
         return ContentFile(r.content, name=fid)
 
     def _exists_pcloud(self, fid):
@@ -376,6 +414,6 @@ class SeaweedFSStorage(Storage):
     def _delete_pcloud(self, fid):
         try:
             r = requests.delete(self._pcloud_chemin(fid), auth=self.pcloud_auth, timeout=30)
-            return r.status_code in (200, 204)
+            return r.status_code in (200, 204, 404)
         except requests.exceptions.RequestException:
             return False

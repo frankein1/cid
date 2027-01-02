@@ -7,7 +7,7 @@
     <nav class="flex text-sm text-gray-500 font-medium mb-6 uppercase tracking-wider">
         <a href="{% url 'ged:document_list' %}" class="hover:text-indigo-600">GED</a>
         <span class="mx-2">/</span>
-        {% if document.content_object %}
+        {% if document.content_object.code_interne %}
             <a href="{% url 'beneficiaire:detail_beneficiaire' code_interne=document.content_object.code_interne %}" class="hover:text-indigo-600">Dossier {{ document.content_object.nom }}</a>
             <span class="mx-2">/</span>
         {% endif %}
@@ -25,7 +25,7 @@
                     <span class="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-[10px] font-black"><i class="fas fa-eye-slash mr-1"></i> CONFIDENTIEL</span>
                 {% endif %}
                 <span class="px-3 py-1 {% if document.statut == 'VALIDE' %}bg-green-100 text-green-700{% else %}bg-gray-100 text-gray-600{% endif %} rounded-full text-[10px] font-black">
-                    {{ document.get_statut_display|upper }}
+                    {% if document.statut == 'VALIDE' %}VALIDÉ{% else %}{{ document.statut }}{% endif %}
                 </span>
             </div>
         </div>
@@ -67,10 +67,10 @@
                 
                 {% if document.agents_autorises.exists %}
                 <div class="mt-6">
-                    <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Accès restreints</h3>
+                    <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Agents autorisés</h3>
                     <div class="flex flex-wrap gap-2">
                         {% for agent in document.agents_autorises.all %}
-                            <span class="bg-indigo-50 text-indigo-700 px-2 py-1 rounded text-[10px] font-bold border border-indigo-100">{{ agent.get_full_name }}</span>
+                            <span class="bg-indigo-50 text-indigo-700 px-2 py-1 rounded text-[10px] font-bold border border-indigo-100">{{ agent.get_full_name|default:agent.username }}</span>
                         {% endfor %}
                     </div>
                 </div>

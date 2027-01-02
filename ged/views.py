@@ -26,6 +26,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.views.generic import (
     CreateView, DetailView, ListView, UpdateView, DeleteView
 )
+from django.db import transaction
 from django.urls import reverse_lazy
 from django.http import FileResponse, HttpResponseForbidden
 from django.contrib.auth.decorators import login_required
@@ -40,26 +41,32 @@ from .models import (
     DocumentGED,
     DocumentType,
     HistoriqueDocument,
-    DocumentCategorie,
 )
-from .forms import DocumentGEDForm
-from .storage import SeaweedFSStorage, texte_echec
+from .forms import DocumentGEDForm, DocumentTypeForm
+from .effacement import depot_atomique
+from .storage import LectureIndisponible, SeaweedFSStorage, texte_echec
 
-from mds.models import UserMDSProfile
 from beneficiaire.models import Beneficiaire
-try:
-    from mds.models import UserMDSProfile
-except ImportError:
-    UserMDSProfile = None
 
 logger = logging.getLogger(__name__)
+
+
+class AccesVerifie(LoginRequiredMixin):
+    """Connexion d'abord (sinon page de connexion), puis le contrôle propre à la page : une réponse de refus ou None."""
+    def verifier(self):
+        raise NotImplementedError
+
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
+        return self.verifier() or super().dispatch(request, *args, **kwargs)
 
 
 # =============================================================================
 # UPLOAD DOCUMENT
 # =============================================================================
 
-class DocumentUploadView(LoginRequiredMixin, CreateView):
+class DocumentUploadView(AccesVerifie, CreateView):
     """
     Téléversement de documents liés à un bénéficiaire.
     Sécurité :
@@ -70,12 +77,12 @@ class DocumentUploadView(LoginRequiredMixin, CreateView):
     form_class = DocumentGEDForm
     template_name = 'ged/document_upload.html'
 
-    def dispatch(self, request, *args, **kwargs):
-        if not request.user.a_la_capacite('peut_creer'):
-            raise PermissionDenied(
-                "Vous n'avez pas la capacité d'ajouter des documents."
-            )
-        return super().dispatch(request, *args, **kwargs)
+    def verifier(self):
+        if not self.request.user.a_la_capacite('peut_creer'):
+            raise PermissionDenied("Vous n'avez pas la capacité d'ajouter des documents.")
+        self.beneficiaire = get_object_or_404(Beneficiaire, code_interne=self.kwargs.get('code_interne'))
+        if not self.beneficiaire.peut_etre_vu_par(self.request.user):
+            return HttpResponseForbidden("Accès refusé : périmètre territorial non autorisé.")
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -83,55 +90,24 @@ class DocumentUploadView(LoginRequiredMixin, CreateView):
         return kwargs
 
     def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        code_interne = self.kwargs.get('code_interne')
-        context['beneficiaire'] = get_object_or_404(
-            Beneficiaire, code_interne=code_interne
-        )
-        return context
+        return super().get_context_data(beneficiaire=self.beneficiaire, **kwargs)
 
     def form_valid(self, form):
-        code_interne = self.kwargs.get('code_interne')
-        beneficiary = get_object_or_404(
-            Beneficiaire, code_interne=code_interne
-        )
-
-        # --- BARRIÈRE TERRITORIALE ---
-        if not beneficiary.peut_etre_vu_par(self.request.user):
-            return HttpResponseForbidden(
-                "Accès refusé : périmètre territorial non autorisé."
-            )
-
-        file = self.request.FILES.get('file')
+        fichier = form.cleaned_data['file']
         document = form.save(commit=False)
-
-        # Liaison GenericFK
-        document.content_object = beneficiary
+        document.content_object = self.beneficiaire
         document.uploaded_by = self.request.user
-        document._uploaded_file = file  # hash + taille
-
-        document.save()
-        form.save_m2m()
-
-        # --- STOCKAGE PHYSIQUE (version 1) ---
         try:
-            document.add_new_version(
-                buffer=file, filename=file.name,
-                user=self.request.user, raison="Version initiale",
-                request=self.request,
-            )
+            with depot_atomique():
+                document.save()
+                form.save_m2m()
+                document.add_new_version(buffer=fichier, filename=fichier.name, user=self.request.user,
+                                         raison="Dépôt sur la fiche de l'usager", request=self.request)
         except Exception as e:
-            document.delete()
+            logger.exception("GED : dépôt refusé")
+            document.pk = None                         # rien n'a été créé : le formulaire reste un nouveau dépôt
             form.add_error('file', texte_echec(e, "Erreur technique de stockage."))
             return self.form_invalid(form)
-
-        # --- AUDIT ---
-        document.log_action(
-            'CREATION',
-            self.request.user,
-            f"Document lié au bénéficiaire {beneficiary.nom}",
-            self.request,
-        )
 
         messages.success(self.request, "Document archivé avec succès.")
         return redirect('ged:document_detail', pk=document.pk)
@@ -141,19 +117,15 @@ class DocumentUploadView(LoginRequiredMixin, CreateView):
 # CONSULTATION DOCUMENT
 # =============================================================================
 
-class DocumentDetailView(LoginRequiredMixin, DetailView):
+class DocumentDetailView(AccesVerifie, DetailView):
     """Affichage du document + historique."""
     model = DocumentGED
     template_name = 'ged/document_detail.html'
     context_object_name = 'document'
 
-    def dispatch(self, request, *args, **kwargs):
-        document = self.get_object()
-        if not document.peut_etre_vu_par(request.user):
-            return HttpResponseForbidden(
-                "Vous n'avez pas les droits pour consulter ce document."
-            )
-        return super().dispatch(request, *args, **kwargs)
+    def verifier(self):
+        if not self.get_object().peut_etre_vu_par(self.request.user):
+            return HttpResponseForbidden("Vous n'avez pas les droits pour consulter ce document.")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -168,34 +140,28 @@ class DocumentDetailView(LoginRequiredMixin, DetailView):
 # LISTE DOCUMENTS
 # =============================================================================
 
-class DocumentListView(LoginRequiredMixin, ListView):
-    """
-    Liste globale GED avec filtrage :
-    - confidentialité
-    - capacités CORE
-    - barrière MDS
-    """
+class DocumentListView(AccesVerifie, ListView):
+    """Documents que l'agent peut lire (règles : ged/droits.py), pour toute la GED ou pour un usager."""
     model = DocumentGED
     template_name = 'ged/document_list.html'
     context_object_name = 'documents'
     paginate_by = 25
 
-    def get_queryset(self):
+    def verifier(self):
         from .utils import get_documents_for_user
-        qs = (
-            get_documents_for_user(self.request.user)
-            .select_related('type_document', 'uploaded_by')
-            .order_by('-date_creation')
-        )
-        # Depuis la fiche d'un usager : uniquement SES documents
+        self.documents = get_documents_for_user(self.request.user)
+        self.beneficiaire = None
         code_interne = self.kwargs.get('code_interne')
         if code_interne:
-            beneficiaire = get_object_or_404(Beneficiaire, code_interne=code_interne)
-            qs = qs.filter(
-                content_type=ContentType.objects.get_for_model(Beneficiaire),
-                object_id=beneficiaire.pk,
-            )
-        return qs
+            self.beneficiaire = get_object_or_404(Beneficiaire, code_interne=code_interne)
+            self.documents = self.documents.filter(
+                content_type=ContentType.objects.get_for_model(Beneficiaire), object_id=self.beneficiaire.pk)
+            # Autre structure : la page ne s'ouvre que s'il y a un document à lire (ancien site, agent nommé)
+            if not self.beneficiaire.peut_etre_vu_par(self.request.user) and not self.documents.exists():
+                return HttpResponseForbidden("Accès refusé : périmètre territorial non autorisé.")
+
+    def get_queryset(self):
+        return self.documents.select_related('type_document', 'uploaded_by').order_by('-date_creation')
 
     def get_paginate_by(self, queryset):
         # Dossier d'un usager : tout sur une page, rangé par rubriques
@@ -203,10 +169,9 @@ class DocumentListView(LoginRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        code_interne = self.kwargs.get('code_interne')
-        if code_interne:
+        if self.beneficiaire:
             from .utils import grouper_par_rubrique
-            context['beneficiaire'] = get_object_or_404(Beneficiaire, code_interne=code_interne)
+            context['beneficiaire'] = self.beneficiaire
             context['rubriques'] = grouper_par_rubrique(context['documents'])
         return context
 
@@ -225,7 +190,6 @@ class DownloadDocumentView(LoginRequiredMixin, View):
         version = document.versions.first()
         # Anciens documents (V1) : le fichier est référencé sur le document lui-même
         fid = version.seaweedfs_id if version else document.seaweedfs_id
-        extension = version.extension if version else document.extension
         if not fid:
             messages.error(request, "Aucun fichier disponible pour ce document.")
             return redirect("ged:document_detail", pk=document.pk)
@@ -234,11 +198,11 @@ class DownloadDocumentView(LoginRequiredMixin, View):
         try:
             file_data = storage.open(fid)
         except FileNotFoundError:
-            messages.error(
-                request,
-                "Ce fichier n'est plus disponible : il avait été déposé dans le "
-                "stockage temporaire, effacé au redémarrage du serveur.",
-            )
+            messages.error(request, "Ce fichier n'existe plus dans le stockage des documents. "
+                                    "Prévenez l'administrateur de CID.")
+            return redirect("ged:document_detail", pk=document.pk)
+        except LectureIndisponible as e:
+            messages.error(request, str(e))
             return redirect("ged:document_detail", pk=document.pk)
 
         document.log_action(
@@ -251,7 +215,7 @@ class DownloadDocumentView(LoginRequiredMixin, View):
         return FileResponse(
             file_data,
             as_attachment=True,
-            filename=f"{document.titre}.{extension}",
+            filename=document.nom_fichier,
         )
 
 
@@ -260,19 +224,16 @@ class DownloadDocumentView(LoginRequiredMixin, View):
 # MODIFICATION MÉTADONNÉES
 # =============================================================================
 
-class DocumentUpdateView(LoginRequiredMixin, UpdateView):
-    """Modification des métadonnées GED."""
+class DocumentUpdateView(AccesVerifie, UpdateView):
+    """Modification de la fiche du document et, si un fichier est choisi, dépôt d'une nouvelle version."""
     model = DocumentGED
     form_class = DocumentGEDForm
     template_name = 'ged/document_form.html'
+    context_object_name = 'document'
 
-    def dispatch(self, request, *args, **kwargs):
-        document = self.get_object()
-        if not document.peut_etre_modifie_par(request.user):
-            return HttpResponseForbidden(
-                "Droits insuffisants pour modifier ce document."
-            )
-        return super().dispatch(request, *args, **kwargs)
+    def verifier(self):
+        if not self.get_object().peut_etre_modifie_par(self.request.user):
+            return HttpResponseForbidden("Droits insuffisants pour modifier ce document.")
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -280,14 +241,24 @@ class DocumentUpdateView(LoginRequiredMixin, UpdateView):
         return kwargs
 
     def form_valid(self, form):
-        document = form.save()
-        document.log_action(
-            'MODIFICATION',
-            self.request.user,
-            "Mise à jour des métadonnées",
-            self.request,
-        )
-        messages.success(self.request, "Modifications enregistrées.")
+        fichier = form.cleaned_data.get('file')
+        document = form.save(commit=False)
+        if 'date_expiration' in form.changed_data:
+            document.notification_envoyee = False      # nouvelle échéance : l'alerte repart
+        try:
+            with depot_atomique():
+                if fichier:
+                    document.add_new_version(buffer=fichier, filename=fichier.name, user=self.request.user,
+                                             raison="Fichier remplacé", request=self.request)
+                document.save()
+                form.save_m2m()
+                document.log_action('MODIFICATION', self.request.user, "Mise à jour de la fiche", self.request)
+        except Exception as e:
+            logger.exception("GED : modification du document %s refusée", document.pk)
+            form.add_error('file', texte_echec(e, "Erreur technique : rien n'a été modifié."))
+            return self.form_invalid(form)
+        messages.success(self.request, "Modifications enregistrées."
+                         + (" Le nouveau fichier remplace l'ancien." if fichier else ""))
         return redirect('ged:document_detail', pk=document.pk)
 
 
@@ -295,35 +266,26 @@ class DocumentUpdateView(LoginRequiredMixin, UpdateView):
 # SUPPRESSION
 # =============================================================================
 
-class DocumentDeleteView(LoginRequiredMixin, DeleteView):
-    """
-    Suppression LOGIQUE en base.
-    La suppression physique SeaweedFS est gérée EXCLUSIVEMENT
-    par le signal post_delete.
-    """
+class DocumentDeleteView(AccesVerifie, DeleteView):
+    """Suppression du document ; ses fichiers sont ensuite effacés du stockage (ged/signals.py, ged/effacement.py)."""
     model = DocumentGED
     template_name = 'ged/document_confirm_delete.html'
+    context_object_name = 'document'
     success_url = reverse_lazy('ged:document_list')
 
-    def dispatch(self, request, *args, **kwargs):
-        document = self.get_object()
-        if not document.peut_etre_modifie_par(request.user):
-            return HttpResponseForbidden(
-                "Droits de suppression insuffisants."
-            )
-        return super().dispatch(request, *args, **kwargs)
+    def verifier(self):
+        if not self.get_object().peut_etre_modifie_par(self.request.user):
+            return HttpResponseForbidden("Droits de suppression insuffisants.")
 
-    def delete(self, request, *args, **kwargs):
-        document = self.get_object()
-        logger.info(
-            f"GED: Document ID {document.id} supprimé par "
-            f"{request.user.username}"
-        )
-        messages.success(
-            request,
-            "Document définitivement supprimé."
-        )
-        return super().delete(request, *args, **kwargs)
+    def form_valid(self, form):
+        document = self.object
+        with transaction.atomic():
+            document.delete()
+            HistoriqueDocument.objects.create(
+                document=None, document_titre_archive=document.titre, action='SUPPRESSION', utilisateur=self.request.user,
+                commentaire="Document et fichier supprimés", ip_address=self.request.META.get('REMOTE_ADDR'))
+        messages.success(self.request, "Document définitivement supprimé.")
+        return redirect(self.success_url)
 
 
 # =============================================================================
@@ -340,7 +302,7 @@ def validate_document(request, pk):
         return HttpResponseForbidden(
             "Capacité de validation requise."
         )
-    if not document.peut_etre_vu_par(request.user):
+    if not document.peut_etre_modifie_par(request.user):
         return HttpResponseForbidden("Ce document ne relève pas de vos MDS.")
 
     document.statut = 'VALIDE'
@@ -363,38 +325,28 @@ def validate_document(request, pk):
 # ADMINISTRATION TYPES
 # =============================================================================
 
-class DocumentTypeListView(LoginRequiredMixin, ListView):
+class _GestionDesTypes(AccesVerifie):
     model = DocumentType
+    success_url = reverse_lazy('ged:document_type_list')
+
+    def verifier(self):
+        if not self.request.user.a_la_capacite('peut_administrer'):
+            raise PermissionDenied
+
+
+class DocumentTypeListView(_GestionDesTypes, ListView):
     template_name = 'ged/admin/type_list.html'
-
-    def dispatch(self, request, *args, **kwargs):
-        if not request.user.a_la_capacite('peut_administrer'):
-            raise PermissionDenied
-        return super().dispatch(request, *args, **kwargs)
+    context_object_name = 'types'
 
 
-class DocumentTypeCreateView(LoginRequiredMixin, CreateView):
-    model = DocumentType
-    fields = '__all__'
+class DocumentTypeCreateView(_GestionDesTypes, CreateView):
+    form_class = DocumentTypeForm
     template_name = 'ged/admin/type_form.html'
-    success_url = reverse_lazy('ged:document_type_list')
-
-    def dispatch(self, request, *args, **kwargs):
-        if not request.user.a_la_capacite('peut_administrer'):
-            raise PermissionDenied
-        return super().dispatch(request, *args, **kwargs)
 
 
-class DocumentTypeUpdateView(LoginRequiredMixin, UpdateView):
-    model = DocumentType
-    fields = '__all__'
+class DocumentTypeUpdateView(_GestionDesTypes, UpdateView):
+    form_class = DocumentTypeForm
     template_name = 'ged/admin/type_form.html'
-    success_url = reverse_lazy('ged:document_type_list')
-
-    def dispatch(self, request, *args, **kwargs):
-        if not request.user.a_la_capacite('peut_administrer'):
-            raise PermissionDenied
-        return super().dispatch(request, *args, **kwargs)
 
 
 # -----------------------------------------------------------------------------

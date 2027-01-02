@@ -45,10 +45,6 @@ urlpatterns = [
          views.DocumentUpdateView.as_view(), 
          name='document_edit'),
     
-    path('document-types/<int:pk>/edit/', 
-         views.DocumentTypeUpdateView.as_view(), 
-         name='document_type_edit'),
-         
     path('documents/<int:pk>/delete/', 
          views.DocumentDeleteView.as_view(), 
          name='document_delete'),

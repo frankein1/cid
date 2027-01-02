@@ -455,7 +455,7 @@ page('afase-transmettre', qui="Cadre de la MDS", ou="Fiche de l'AFASE accordée"
           ["Dans « Circuit du paiement », la liste des <b>pièces exigées</b> doit être entièrement cochée : le lien <b>ajouter</b> ouvre le dépôt de la pièce manquante.",
            "Choisissez à qui l'aide est versée : <b>la famille</b> (son RIB) ou <b>un organisme</b> (cantine, centre de loisirs… : son nom et son RIB).",
            "Cochez la confirmation des pièces d'identité, puis cliquez sur <span class=\"clic\">Transmettre à l'UAGAF</span>.",
-           "Le dossier passe au statut <b>Transmise à l'UAGAF</b>."],
+           "Le dossier passe au statut <b>Transmise à l'UAGAF</b>. L'UAGAF reçoit le <b>PDF de la décision</b> ; les pièces annexes restent à la MDS."],
           [("attention", "Tant qu'une pièce manque, le bouton reste grisé avec la mention « Transmission impossible : dossier incomplet ».")]),
      ],
      savoir=["Si l'UAGAF renvoie le dossier (pièce illisible, RIB…), il revient à la MDS avec le motif du renvoi : corrigez puis transmettez à nouveau.",
@@ -467,7 +467,7 @@ page('afase-uagaf', qui="Agents de l'UAGAF", ou="Menu « UAGAF (AFASE) »", dure
      etapes=[
          ("Ouvrir les dossiers transmis", [fig('afase-uagaf', '01', "La liste des AFASE transmises.")],
           ["Menu <span class=\"clic\">UAGAF (AFASE)</span> : les dossiers transmis par les MDS, avec la date, la MDS, le montant, le destinataire du paiement et l'état.",
-           "Cliquez sur <b>Ouvrir</b> : vous voyez le dossier et ses pièces."], []),
+           "Cliquez sur <b>Ouvrir</b> : vous voyez le dossier et le <b>PDF de la décision</b> validé par le cadre. Les pièces annexes (RIB, identité, livret de famille…) y figurent avec la mention « réservée à la MDS »."], []),
          ("Demander le paiement, ou renvoyer", [fig('afase-uagaf', '02', "Demande de paiement saisie dans le logiciel comptable."),
                                                fig('afase-uagaf', '03', "Ou renvoi à la MDS, avec le motif.")],
           ["Après contrôle, saisissez la demande de paiement dans le logiciel comptable (nom, RIB, somme), puis dans CID : la <b>date</b> et, si vous le souhaitez, le <b>n° d'enregistrement comptable</b> → <b>Paiement demandé</b>.",
@@ -477,7 +477,7 @@ page('afase-uagaf', qui="Agents de l'UAGAF", ou="Menu « UAGAF (AFASE) »", dure
           ["Quand la paierie a payé : indiquez la <b>date</b> et le <b>montant payé</b> (vide : le montant accordé ; un paiement partiel est possible).",
            "Cliquez sur <span class=\"clic\">Payé : clôturer le dossier</span>. La MDS est prévenue ; le dossier est <b>Clôturé</b>."], []),
      ],
-     savoir=["Vous ne voyez que les dossiers transmis à l'UAGAF, et leurs pièces : pas le reste des dossiers des usagers.",
+     savoir=["Vous ne voyez que les dossiers transmis à l'UAGAF et le PDF de leur décision : ni les pièces annexes, ni le reste des dossiers des usagers.",
              "Les étapes (transmission, demande de paiement, paiement) alimentent les statistiques des aides de chaque MDS."],
      ensuite=['afase-transmettre'])
 
@@ -793,16 +793,18 @@ page('ged-deposer', qui="Agents de la MDS", ou="Fiche usager → bouton « Docum
                                  fig('ged-deposer', '03', "Document archivé.")],
           ["Sur la fiche de l'usager, cliquez sur <span class=\"clic\">Document</span>.",
            "Choisissez le <b>fichier</b>, donnez un <b>titre</b> et le <b>type de document</b> (une date d'expiration si besoin).",
-           "<b>Confidentialité</b> : Public (agents du Département), MDS uniquement, ou Nominatif (agents autorisés).",
+           "<b>Confidentialité</b> : Public (agents de la MDS), MDS uniquement, ou Nominatif (agents autorisés).",
            "Cliquez sur <span class=\"clic\">Archiver</span>."],
           [("attention", "Un document médical ne s'enregistre pas dans CID : il se transmet sous pli scellé au médecin du service.")]),
          ("Consulter les documents", [fig('ged-deposer', '04', "Les derniers documents sur la fiche, « Voir tout »."),
                                      fig('ged-deposer', '05', "La GED de l'usager, classée par catégorie."),
                                      fig('ged-deposer', '06', "Le détail d'un document, « Télécharger ».")],
           ["La fiche usager affiche les derniers documents ; <b>Voir tout</b> ouvre la GED complète, classée par catégorie.",
-           "Ouvrez un document pour le <b>télécharger</b>, le <b>modifier</b> (titre, type…) ou le supprimer."], []),
+           "Ouvrez un document pour le <b>télécharger</b>. Le <b>modifier</b>, le remplacer ou le <b>supprimer</b> est réservé au référent de l'usager et aux cadres de sa MDS."], []),
      ],
-     savoir=["Les pièces déposées dans une demande d'aide ou jointes à un message arrivent aussi dans la GED de l'usager."],
+     savoir=["Les pièces déposées dans une demande d'aide ou jointes à un message arrivent aussi dans la GED de l'usager.",
+             "Si l'usager change de MDS, la nouvelle MDS reprend tous les droits ; l'ancienne garde la lecture des documents déposés avant le transfert.",
+             "Les agents des autres structures ne voient rien, sauf s'ils sont nommés : binôme d'une IP, référent d'une situation d'adulte vulnérable, ou « agent autorisé » sur le document (suivi conjoint)."],
      ensuite=['messagerie'])
 
 page('rdv-prendre', qui="Agents de la MDS", ou="Fiche usager → « Prendre rendez-vous »", duree="2 minutes",

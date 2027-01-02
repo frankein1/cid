@@ -133,6 +133,22 @@ Variables à définir pour CID :
 
 Ne pas définir `PCLOUD_USER` ni `PCLOUD_PASSWORD` : ils feraient passer les documents chez pCloud. Ne pas définir non plus `GED_STOCKAGE_TEMPORAIRE`. Si SeaweedFS ne répond pas, CID refuse le dépôt et prévient l'agent. Lire aussi « Stockage des documents » dans `SECURITE.md`.
 
+**Copie vers un serveur central.** L'architecture prévue : un SeaweedFS dans chaque MDS, et un serveur central (disques en RAID) mis à jour une à deux fois par jour. Cette copie relève de la configuration des serveurs ; CID n'a rien à régler. Sur le serveur central, avec un dossier par MDS :
+
+```bash
+# à répéter pour chaque volume de la MDS (1, 2, 3…), par une tâche planifiée
+weed backup -master=SERVEUR_MDS:9333 -dir=/srv/central/mds_01 -volumeId=1
+```
+
+- La liste des volumes s'obtient avec `echo volume.list | weed shell -master=SERVEUR_MDS:9333`. De nouveaux volumes apparaissent avec le temps : la tâche planifiée doit relire cette liste.
+- Un dossier **par MDS** : deux MDS numérotent leurs volumes de la même façon, et leurs fichiers se mélangeraient.
+- `weed backup` ne copie que ce qui a changé. Essai réussi en janvier 2027 avec SeaweedFS 4.60, sur une seule machine : les fichiers copiés ont été relus depuis un second serveur.
+- Entre deux copies, les documents du jour n'existent que dans la MDS.
+- Chaque instance de CID lit une seule adresse : elle ne va pas chercher un document absent sur le serveur central.
+- Faire un essai de restauration, avec la clé maîtresse, avant la mise en service.
+
+**Tâche quotidienne.** Planifier `python manage.py entretien_ged` : alertes sur les documents qui expirent sous 30 jours, et fichiers restés à effacer.
+
 **Contrôle.** Déposer un document fictif sur une fiche, redémarrer CID, puis le télécharger.
 
 ## 9. Options

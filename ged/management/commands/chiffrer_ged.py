@@ -25,6 +25,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from ged import chiffrement
+from ged.effacement import mettre_en_attente
 from ged.models import DocumentGED, DocumentVersion
 from ged.storage import SeaweedFSStorage
 
@@ -71,7 +72,8 @@ class Command(BaseCommand):
                 with transaction.atomic():
                     DocumentVersion.objects.filter(seaweedfs_id=fid).update(seaweedfs_id=nouveau)
                     DocumentGED.objects.filter(seaweedfs_id=fid).update(seaweedfs_id=nouveau)
-                storage.delete(fid)
+                if not storage.delete(fid):
+                    mettre_en_attente(fid)
             except Exception as e:
                 erreurs += 1
                 self.stderr.write(f"❌ {fid} : {e}")

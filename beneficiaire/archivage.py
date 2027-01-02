@@ -260,6 +260,8 @@ def effacer(beneficiaire, user):
         raise ErreurRGPD(b['blocage'])
     with transaction.atomic():
         _, documents = _collecte(beneficiaire)
+        from ged.models import HistoriqueDocument
+        HistoriqueDocument.objects.filter(document__in=documents).delete()   # titres et commentaires nominatifs
         for d in documents:
             d.delete()           # les fichiers sont purgés du stockage par les signaux de la GED
         trace = OperationRGPD.objects.create(

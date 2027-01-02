@@ -87,4 +87,7 @@ class ClotureCAPForm(forms.Form):
             raise forms.ValidationError("Fichier trop volumineux (10 Mo maximum).")
         if not f.name.lower().endswith(('.pdf', '.jpg', '.jpeg', '.png')):
             raise forms.ValidationError("Formats acceptés : PDF, JPG, PNG.")
+        from ged.validation import contenu_conforme
+        if not contenu_conforme(f):
+            raise forms.ValidationError("Le contenu de ce fichier ne correspond pas à son extension.")
         return f

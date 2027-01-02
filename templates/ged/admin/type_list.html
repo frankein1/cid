@@ -1,0 +1,35 @@
+<!-- /templates/ged/admin/type_list.html -->
+{% extends "base.html" %}
+
+{% block title %}Types de documents{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-black"><i class="fas fa-tags mr-2 text-indigo-600"></i>Types de documents</h1>
+        <a href="{% url 'ged:document_type_create' %}" class="bg-indigo-600 text-white px-6 py-2 rounded-lg font-bold">Ajouter un type</a>
+    </div>
+    <div class="bg-white border rounded-xl overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200 text-sm">
+            <thead class="bg-gray-50 text-left text-xs font-black">
+                <tr><th class="px-6 py-3">Nom</th><th class="px-6 py-3">Catégorie</th><th class="px-6 py-3">Extensions</th>
+                    <th class="px-6 py-3">Taille maximum</th><th class="px-6 py-3">Actif</th><th class="px-6 py-3"></th></tr>
+            </thead>
+            <tbody class="divide-y">
+            {% for type in types %}
+                <tr>
+                    <td class="px-6 py-3 font-bold">{{ type.nom }} <span class="font-normal text-gray-400">{{ type.code }}</span></td>
+                    <td class="px-6 py-3">{{ type.get_categorie_display }}</td>
+                    <td class="px-6 py-3">{{ type.extensions_autorisees|join:", " }}</td>
+                    <td class="px-6 py-3">{{ type.taille_max_mb }} Mo</td>
+                    <td class="px-6 py-3">{{ type.actif|yesno:"Oui,Non" }}</td>
+                    <td class="px-6 py-3 text-right"><a href="{% url 'ged:document_type_edit' pk=type.pk %}" class="text-indigo-600 font-bold">Modifier</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="p-8 text-center text-gray-400 italic">Aucun type de document</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

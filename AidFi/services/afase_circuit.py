@@ -18,7 +18,7 @@ Circuit du paiement d'une AFASE accordée :
 
 - La transmission est BLOQUÉE tant que le dossier est incomplet (évite les allers-retours) :
   identité(s), livret de famille, RIB du destinataire du paiement, facture ou devis.
-- Le service de contrôle voit le dossier complet (pièces comprises) ; les finances ne reçoivent,
+- Le service de contrôle reçoit et ouvre le PDF de la décision, pas les pièces annexes ; les finances ne reçoivent,
   via le logiciel comptable, que le nom, le RIB et la somme : rien n'en passe par CID.
 - Le contrôle peut renvoyer le dossier à la MDS avec un motif.
 - Chaque étape prévient le suivant par message CID ; le paiement prévient l'AS et le cadre.
@@ -104,14 +104,19 @@ def _titre(demande):
     return f"{b.prenom} {b.nom.upper()} (dossier {demande.pk})"
 
 
-def _pieces_et_documents(demande):
-    """(documents de la GED joints au dossier, pages réelles de ces pièces)."""
+def _pdf_decision(demande):
+    """(nom, contenu) du PDF de la décision validée par le cadre : le seul document envoyé au service de contrôle.
+    Les pièces annexes (RIB, identité, livret de famille…) restent dans la MDS (choix de Fred, 2/1/2027)."""
     from logement.services import envoi
-    pieces = demande.pieces_justificatives.filter(document_ged__isnull=False).select_related('document_ged')
-    documents = []
-    for code, _libelle in PIECES_REQUISES_AFASE:
-        documents += [p.document_ged for p in pieces.filter(type_piece__in=PIECES_EQUIVALENTES.get(code, (code,)))]
-    return documents, envoi.pages_documents(documents)
+    piece = (demande.pieces_justificatives.filter(type_piece="DECISION", document_ged__type_document__code="AFASE_DECISION")
+             .select_related("document_ged").order_by("-pk").first())
+    if piece is None:
+        raise CircuitErreur("Le PDF de la décision est absent du dossier : il ne peut pas être envoyé.")
+    contenu = envoi.contenu_document(piece.document_ged)
+    if contenu is None:
+        raise CircuitErreur("Dossier non transmis : le PDF de la décision est illisible pour le moment. "
+                            "Réessayez dans quelques minutes.")
+    return contenu
 
 
 def _adresses_uagaf():
@@ -132,7 +137,7 @@ def _envoyer_dossier(demande, user, mode):
     """Envoi du dossier au service de contrôle ; enregistre l'envoi (pages évitées si envoi par mail)."""
     from logement.models import EnvoiDossier
     from logement.services import envoi
-    documents, pages_pieces = _pieces_et_documents(demande)
+    nom_pdf, pdf = _pdf_decision(demande)
     if mode == EnvoiDossier.MAIL:
         if not envoi.mail_configure():
             raise CircuitErreur("La messagerie de CID n'est pas réglée : choisissez l'envoi imprimé.")
@@ -141,16 +146,16 @@ def _envoyer_dossier(demande, user, mode):
             raise CircuitErreur("Aucune adresse de l'UAGAF n'est réglée (administration : Destinataires de l'UAGAF).")
         d = demande.decision
         objet = envoi.objet_mail(demande.mds, f"AFASE n° {demande.pk}", demande.beneficiaire)
-        message = (f"Dossier AFASE complet, transmis par {user.get_full_name() or user.username}.\n"
+        message = (f"AFASE accordée, transmise par {user.get_full_name() or user.username}.\n"
                    f"Montant accordé : {d.montant_accorde} € ; paiement à : {d.get_paiement_a_display()}"
                    f"{' – ' + d.organisme_paiement if d.organisme_paiement else ''}.\n"
-                   f"Pièces jointes : {len(documents)} document(s).")
+                   f"Pièce jointe : la décision (PDF). Les pièces justificatives sont conservées par la MDS.")
         try:
-            envoi.envoyer_mail(destinataires, objet, message, None, None, documents,
+            envoi.envoyer_mail(destinataires, objet, message, pdf, nom_pdf, [],
                                reply_to=demande.mds.email if demande.mds else None)
         except Exception as e:                                       # noqa: BLE001
             raise CircuitErreur(f"L'envoi par mail à l'UAGAF a échoué : {e}") from e
-    envoi.enregistrer(demande, "AFASE", demande.mds, mode, 0, pages_pieces)   # l'AFASE n'a pas de PDF : dossier = 0
+    envoi.enregistrer(demande, "AFASE", demande.mds, mode, envoi.pages_a4(pdf), 0)
 
 
 # -----------------------------------------------------------------------------
