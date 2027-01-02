@@ -115,6 +115,7 @@ CHAMPS_TEXTE = ['date_saisie', 'nud', 'date_creation_nud', 'anciennete', 'situat
 def _deposer_pieces(request, s):
     """Pièces ajoutées depuis la saisine : déposées dans la GED de l'usager, puis jointes à la saisine."""
     from ged.models import DocumentGED, DocumentType
+    from ged.storage import StockageIndisponible
     from ged.validation import erreurs_fichier
     types = {c: (lib, cat) for c, lib, cat in TYPES_PIECE}
     for i, f in enumerate(request.FILES.getlist('nouvelles_pieces')):
@@ -127,10 +128,14 @@ def _deposer_pieces(request, s):
             continue
         buf = BytesIO(f.read())
         buf.name = f.name
-        doc = DocumentGED.create_from_buffer(buffer=buf, filename=f.name, content_object=s.beneficiaire,
-                                             type_document=type_doc, user=request.user, confidentialite='RESTREINT',
-                                             raison="Pièce de la saisine de la commission des publics prioritaires",
-                                             request=request)
+        try:
+            doc = DocumentGED.create_from_buffer(buffer=buf, filename=f.name, content_object=s.beneficiaire,
+                                                 type_document=type_doc, user=request.user, confidentialite='RESTREINT',
+                                                 raison="Pièce de la saisine de la commission des publics prioritaires",
+                                                 request=request)
+        except StockageIndisponible as e:      # la saisine est enregistrée, sans cette pièce
+            messages.error(request, f"{f.name} : {e}")
+            continue
         s.pieces.add(doc)
         s.tracer(request.user, "Pièce ajoutée", f"{lib} : {f.name}")
 

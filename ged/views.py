@@ -43,7 +43,7 @@ from .models import (
     DocumentCategorie,
 )
 from .forms import DocumentGEDForm
-from .storage import SeaweedFSStorage
+from .storage import SeaweedFSStorage, texte_echec
 
 from mds.models import UserMDSProfile
 from beneficiaire.models import Beneficiaire
@@ -120,9 +120,9 @@ class DocumentUploadView(LoginRequiredMixin, CreateView):
                 user=self.request.user, raison="Version initiale",
                 request=self.request,
             )
-        except Exception:
+        except Exception as e:
             document.delete()
-            form.add_error('file', "Erreur technique de stockage.")
+            form.add_error('file', texte_echec(e, "Erreur technique de stockage."))
             return self.form_invalid(form)
 
         # --- AUDIT ---

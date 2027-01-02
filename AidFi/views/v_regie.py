@@ -88,8 +88,9 @@ def regie_urgence_create(request, beneficiaire_id):
                 if cd['mode_paiement'] == 'TIERS':
                     _joindre(demande, cd['facture'], 'FACTURE_DEVIS', "Facture du tiers", request.user, request)
                     _joindre(demande, cd['rib_tiers'], 'RIB', "RIB du tiers", request.user, request)
-        except Exception:
-            messages.error(request, "Les pièces n'ont pas pu être enregistrées. Réessayez plus tard.")
+        except Exception as e:
+            from ged.storage import texte_echec
+            messages.error(request, texte_echec(e, "Les pièces n'ont pas pu être enregistrées. Réessayez plus tard."))
             return render(request, "AidFi/regie_form.html", {"form": form, "beneficiaire": beneficiaire})
         messages.success(request, "Demande de régie d'urgence transmise au cadre.")
         return redirect("AidFi:regie_detail", demande_id=demande.pk)

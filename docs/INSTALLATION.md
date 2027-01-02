@@ -44,7 +44,10 @@ ALWAYSDATA_PASSWORD=le-mot-de-passe-choisi
 ALWAYSDATA_HOST=localhost
 ADMIN_USERNAME=admin
 ADMIN_PASSWORD=un-mot-de-passe-a-vous
+GED_STOCKAGE_TEMPORAIRE=1
 ```
+
+`GED_STOCKAGE_TEMPORAIRE=1` range les documents dans `/tmp/ged_docs`, pour essayer CID sans installer SeaweedFS. Sans cette ligne et sans SeaweedFS, tout dépôt de document est refusé. **À retirer en production.**
 
 Les variables de base s'appellent `ALWAYSDATA_*` pour des raisons historiques. Elles valent pour n'importe quel serveur PostgreSQL ; le port est toujours 5432.
 
@@ -73,7 +76,7 @@ CID répond sur <http://localhost:8000>.
 python manage.py test --pattern="test*.py"
 ```
 
-Au 1er janvier 2027, dans la CI : 679 tests, aucun échec, 3 ignorés, environ 5 minutes.
+Au 2 janvier 2027 : 686 tests, aucun échec, 3 ignorés, environ 5 minutes.
 
 L'option `--pattern` compte : sans elle, Django laisse de côté une partie des fichiers de tests. La CI lance les mêmes tests avec `pytest`, dont les réglages sont dans `pytest.ini`.
 
@@ -128,7 +131,7 @@ Variables à définir pour CID :
 | `SEAWEEDFS_VOLUME_URL` | Serveur de volumes, qui garde les fichiers | `http://localhost:8080` |
 | `GED_CLE_MAITRESSE` | Clé de chiffrement des documents (`CHIFFREMENT_GED.md`) | vide : fichiers en clair |
 
-Ne pas définir `PCLOUD_USER` ni `PCLOUD_PASSWORD` : ils feraient passer les documents chez pCloud. Lire aussi « Stockage des documents » dans `SECURITE.md` : si SeaweedFS ne répond pas, un document déposé est aujourd'hui perdu sans message pour l'agent.
+Ne pas définir `PCLOUD_USER` ni `PCLOUD_PASSWORD` : ils feraient passer les documents chez pCloud. Ne pas définir non plus `GED_STOCKAGE_TEMPORAIRE`. Si SeaweedFS ne répond pas, CID refuse le dépôt et prévient l'agent. Lire aussi « Stockage des documents » dans `SECURITE.md`.
 
 **Contrôle.** Déposer un document fictif sur une fiche, redémarrer CID, puis le télécharger.
 
