@@ -279,6 +279,10 @@ MEDIA_ROOT = BASE_DIR / 'media'
 SEAWEEDFS_MASTER_URL = get_env('SEAWEEDFS_MASTER_URL', 'http://localhost:9333')
 SEAWEEDFS_VOLUME_URL = get_env('SEAWEEDFS_VOLUME_URL', 'http://localhost:8080')
 SEAWEEDFS_FILER_URL = get_env('SEAWEEDFS_FILER_URL', 'http://localhost:8888')
+# « 1 » : documents dans /tmp/ged_docs, pour essayer CID sans SeaweedFS. Jamais en production : ils se perdent.
+# Les tests l'utilisent toujours.
+GED_STOCKAGE_TEMPORAIRE = (get_env('GED_STOCKAGE_TEMPORAIRE', '').strip().lower() in ('1', 'true', 'oui')
+                           or 'pytest' in sys.modules or sys.argv[1:2] == ['test'])
 
 if 'RENDER' in os.environ:
     try:

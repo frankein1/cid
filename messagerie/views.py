@@ -23,6 +23,7 @@ from django.http import JsonResponse
 from io import BytesIO  # ✅ AJOUTÉ pour create_from_buffer()
 from .models import ISSUE_CHOICES, MODE_CONTACT_CHOICES, MOTIFS_CONTACT, Message, StatutLecture
 from ged.models import DocumentGED, DocumentType, DocumentCategorie
+from ged.storage import StockageIndisponible
 from django.contrib.contenttypes.models import ContentType
 from core.models import User
 from beneficiaire.models import Beneficiaire  # ✅ Import anticipé pour sécurité
@@ -293,55 +294,59 @@ def nouveau_message(request, beneficiaire_id=None):
                 django_messages.warning(request, "Message non envoyé : retirez ou remplacez les fichiers refusés.")
                 return redirect(request.get_full_path())
 
-            # Créer le message
-            nouveau_msg = Message.objects.create(
-                expediteur=request.user,
-                destinataire=destinataire,
-                copie=copie,
-                beneficiaire=beneficiaire_obj,
-                objet=objet,
-                contenu=contenu,
-                priorite=priorite,
-                motif=motif,
-                date_rappel=_date_saisie(request.POST.get('date_rappel')) if beneficiaire_obj else None,
-                mode_contact=_choix(request.POST.get('mode_contact'), MODE_CONTACT_CHOICES) if beneficiaire_obj else '',
-                motifs_contact=_choix_multiples(request.POST.getlist('motifs_contact'), MOTIFS_CONTACT) if beneficiaire_obj else [],
-                cree_par=request.user
-            )
+            # Message et pièces jointes ensemble : si un fichier est refusé, rien n'est envoyé
+            with transaction.atomic():
+                # Créer le message
+                nouveau_msg = Message.objects.create(
+                    expediteur=request.user,
+                    destinataire=destinataire,
+                    copie=copie,
+                    beneficiaire=beneficiaire_obj,
+                    objet=objet,
+                    contenu=contenu,
+                    priorite=priorite,
+                    motif=motif,
+                    date_rappel=_date_saisie(request.POST.get('date_rappel')) if beneficiaire_obj else None,
+                    mode_contact=_choix(request.POST.get('mode_contact'), MODE_CONTACT_CHOICES) if beneficiaire_obj else '',
+                    motifs_contact=_choix_multiples(request.POST.getlist('motifs_contact'), MOTIFS_CONTACT) if beneficiaire_obj else [],
+                    cree_par=request.user
+                )
             
-            # Demande de réaffectation : mémoriser la MDS qui la formule
-            if beneficiaire_obj and 'REAFFECTATION' in nouveau_msg.motifs_contact:
-                nouveau_msg.mds_demandeuse = _mds_principale(request.user)
-                nouveau_msg.save(update_fields=['mds_demandeuse'])
+                # Demande de réaffectation : mémoriser la MDS qui la formule
+                if beneficiaire_obj and 'REAFFECTATION' in nouveau_msg.motifs_contact:
+                    nouveau_msg.mds_demandeuse = _mds_principale(request.user)
+                    nouveau_msg.save(update_fields=['mds_demandeuse'])
 
-            # Attacher les documents GED existants
-            if docs_ged_ids:
-                nouveau_msg.pieces_jointes.set(_documents_autorises(docs_ged_ids, request.user))
+                # Attacher les documents GED existants
+                if docs_ged_ids:
+                    nouveau_msg.pieces_jointes.set(_documents_autorises(docs_ged_ids, request.user))
             
-            # Nouveaux fichiers : dans la GED (déjà vérifiés ci-dessus)
-            if fichiers_nouveaux:
-                _deposer(fichiers_nouveaux, nouveau_msg, type_pj, request.user,
-                         f'Via messagerie - {objet}' if beneficiaire_obj else f'Pièce jointe - Message: {objet}', request)
+                # Nouveaux fichiers : dans la GED (déjà vérifiés ci-dessus)
+                if fichiers_nouveaux:
+                    _deposer(fichiers_nouveaux, nouveau_msg, type_pj, request.user,
+                             f'Via messagerie - {objet}' if beneficiaire_obj else f'Pièce jointe - Message: {objet}', request)
 
-            # Créer les statuts de lecture
-            StatutLecture.objects.create(
-                message=nouveau_msg,
-                utilisateur=destinataire,
-                type_reception='destinataire'
-            )
-            
-            if copie:
+                # Créer les statuts de lecture
                 StatutLecture.objects.create(
                     message=nouveau_msg,
-                    utilisateur=copie,
-                    type_reception='copie'
+                    utilisateur=destinataire,
+                    type_reception='destinataire'
                 )
+            
+                if copie:
+                    StatutLecture.objects.create(
+                        message=nouveau_msg,
+                        utilisateur=copie,
+                        type_reception='copie'
+                    )
             
             django_messages.success(request, f'Message envoyé à {destinataire.get_full_name()}')
             return redirect('messagerie:boite_reception')
             
         except User.DoesNotExist:
             django_messages.error(request, 'Destinataire invalide')
+        except StockageIndisponible as e:
+            django_messages.error(request, f"Message non envoyé. {e}")
         except Exception as e:
             django_messages.error(request, f'Erreur lors de l\'envoi: {str(e)}')
     
@@ -399,44 +404,50 @@ def repondre_message(request, message_id):
             django_messages.warning(request, "Réponse non envoyée : retirez ou remplacez les fichiers refusés.")
             return redirect(request.get_full_path())
 
-        # Créer la réponse
-        reponse = Message.objects.create(
-            expediteur=request.user,
-            destinataire=destinataire,
-            copie=message_original.copie,
-            beneficiaire=message_original.beneficiaire,
-            objet=f"Re: {message_original.objet}",
-            contenu=contenu,
-            reponse_a=message_original,
-            priorite=message_original.priorite,
-            motif=message_original.motif,
-            cree_par=request.user
-        )
+        # Réponse et pièces jointes ensemble : si un fichier est refusé, rien n'est envoyé
+        try:
+            with transaction.atomic():
+                # Créer la réponse
+                reponse = Message.objects.create(
+                    expediteur=request.user,
+                    destinataire=destinataire,
+                    copie=message_original.copie,
+                    beneficiaire=message_original.beneficiaire,
+                    objet=f"Re: {message_original.objet}",
+                    contenu=contenu,
+                    reponse_a=message_original,
+                    priorite=message_original.priorite,
+                    motif=message_original.motif,
+                    cree_par=request.user
+                )
         
-        # Documents
-        if docs_ged_ids:
-            reponse.pieces_jointes.set(_documents_autorises(docs_ged_ids, request.user))
+                # Documents
+                if docs_ged_ids:
+                    reponse.pieces_jointes.set(_documents_autorises(docs_ged_ids, request.user))
 
-        # Nouveaux fichiers : dans la GED (déjà vérifiés ci-dessus)
-        if fichiers_nouveaux:
-            _deposer(fichiers_nouveaux, reponse, type_pj, request.user,
-                     f'Via messagerie - Réponse: {message_original.objet}' if message_original.beneficiaire
-                     else 'Pièce jointe - Réponse', request)
+                # Nouveaux fichiers : dans la GED (déjà vérifiés ci-dessus)
+                if fichiers_nouveaux:
+                    _deposer(fichiers_nouveaux, reponse, type_pj, request.user,
+                             f'Via messagerie - Réponse: {message_original.objet}' if message_original.beneficiaire
+                             else 'Pièce jointe - Réponse', request)
 
-        # Statuts de lecture
-        StatutLecture.objects.create(
-            message=reponse,
-            utilisateur=destinataire,
-            type_reception='destinataire'
-        )
+                # Statuts de lecture
+                StatutLecture.objects.create(
+                    message=reponse,
+                    utilisateur=destinataire,
+                    type_reception='destinataire'
+                )
         
-        if message_original.copie:
-            StatutLecture.objects.create(
-                message=reponse,
-                utilisateur=message_original.copie,
-                type_reception='copie'
-            )
-        
+                if message_original.copie:
+                    StatutLecture.objects.create(
+                        message=reponse,
+                        utilisateur=message_original.copie,
+                        type_reception='copie'
+                    )
+        except StockageIndisponible as e:
+            django_messages.error(request, f"Réponse non envoyée. {e}")
+            return redirect(request.get_full_path())
+
         django_messages.success(request, 'Réponse envoyée')
         return redirect('messagerie:voir_message', message_id=message_original.id)
     

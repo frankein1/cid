@@ -27,6 +27,7 @@ from AidFi.services.afase_pdf import generer_pdf_afase
 from AidFi.services import afase_circuit as circuit, plafonds_aides
 from ged.services import stocker_pdf_afase
 from ged.forms import DocumentGEDForm
+from ged.storage import StockageIndisponible, texte_echec
 from beneficiaire.models import Beneficiaire
 
 
@@ -366,28 +367,34 @@ def afase_decision(request, demande_id):
 
         form = DecisionAFASEForm(request.POST, instance=decision)
         if form.is_valid():
-            with transaction.atomic():
-                decision = form.save(commit=False)
-                decision.demande = demande
-                decision.decide_par = request.user
-                decision.save()
+            try:
+                with transaction.atomic():
+                    decision = form.save(commit=False)
+                    decision.demande = demande
+                    decision.decide_par = request.user
+                    decision.save()
 
-                demande.statut = {
-                    "ACCORD": "ACCORDEE",
-                    "REFUS": "REFUSEE",
-                    "AJO": "AJO",   # retour au travailleur social
-                }[decision.type_decision]
-                demande.date_ajournement = timezone.now() if decision.type_decision == "AJO" else None
-                demande._acteur = request.user   # journal des statuts
-                demande.save(update_fields=["statut", "date_ajournement"])
+                    demande.statut = {
+                        "ACCORD": "ACCORDEE",
+                        "REFUS": "REFUSEE",
+                        "AJO": "AJO",   # retour au travailleur social
+                    }[decision.type_decision]
+                    demande.date_ajournement = timezone.now() if decision.type_decision == "AJO" else None
+                    demande._acteur = request.user   # journal des statuts
+                    demande.save(update_fields=["statut", "date_ajournement"])
 
-                buffer = generer_pdf_afase(demande)
-                stocker_pdf_afase(demande, buffer, request.user)
+                    buffer = generer_pdf_afase(demande)
+                    stocker_pdf_afase(demande, buffer, request.user)
 
-                if decision.type_decision == "ACCORD":
-                    plafonds_aides.prevenir(request, demande)
-                messages.success(request, "Décision enregistrée.")
-                return redirect("AidFi:afase_detail", demande_id=demande.id)
+                    if decision.type_decision == "ACCORD":
+                        plafonds_aides.prevenir(request, demande)
+                    messages.success(request, "Décision enregistrée.")
+                    return redirect("AidFi:afase_detail", demande_id=demande.id)
+            except StockageIndisponible:
+                # Le PDF de la décision n'a pas pu être archivé : tout est annulé, le formulaire reste rempli
+                messages.error(request, "Décision non enregistrée : le stockage des documents ne répond pas. "
+                                        "Réessayez dans quelques minutes.")
+                demande.refresh_from_db()
     else:
         from AidFi.services.afase_delais import etat as _etat
         if decision and (_etat(demande) or {}).get("ajournement_echu"):
@@ -465,9 +472,9 @@ def ajouter_document_afase(request, demande_id):
                     user=request.user, raison=f"Pièce AFASE dossier {demande.id}",
                     request=request,
                 )
-            except Exception:
+            except Exception as e:
                 doc.delete()
-                messages.error(request, "Le fichier n'a pas pu être stocké. Réessayez plus tard.")
+                messages.error(request, texte_echec(e, "Le fichier n'a pas pu être stocké. Réessayez plus tard."))
                 return redirect("AidFi:afase_detail", demande_id=demande.id)
 
             from AidFi.models.m_generique import TYPE_PIECE_CHOICES

@@ -250,8 +250,9 @@ def ip_piece(request, ip_id):
                                     raison=f"IP {ip.numero}", request=request)
             circuit.journal(ip, user, f"Pièce ajoutée : {titre}")
             messages.success(request, "Pièce ajoutée.")
-        except Exception:
-            messages.error(request, "La pièce n'a pas pu être enregistrée. Réessayez plus tard.")
+        except Exception as e:
+            from ged.storage import texte_echec
+            messages.error(request, texte_echec(e, "La pièce n'a pas pu être enregistrée. Réessayez plus tard."))
     return redirect('protection_enfance:ip_detail', ip_id=ip.numero)
 
 

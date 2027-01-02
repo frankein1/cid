@@ -25,11 +25,25 @@ from . import chiffrement
 
 
 def _dossier_temporaire():
-    """Dossier des fichiers de repli quand SeaweedFS est indisponible (réglable pour les tests)."""
+    """Dossier du stockage temporaire (réglable pour les tests)."""
     return getattr(settings, 'GED_DOSSIER_TEMPORAIRE', '/tmp/ged_docs')
 
 
 logger = logging.getLogger(__name__)
+
+
+class StockageIndisponible(IOError):
+    """SeaweedFS n'a pas enregistré le fichier : le dépôt est refusé. Le texte s'affiche à l'agent."""
+
+    def __init__(self, message="Document refusé : le stockage des documents ne répond pas. "
+                               "Le fichier n'a pas été enregistré. Réessayez dans quelques minutes."):
+        super().__init__(message)
+
+
+def texte_echec(erreur, defaut):
+    """Message pour l'agent : celui du stockage indisponible, sinon le texte propre à l'écran."""
+    return str(erreur) if isinstance(erreur, StockageIndisponible) else defaut
+
 
 def is_render_environment():
     """Détecte Render sans ambiguïté"""
@@ -66,8 +80,10 @@ class SeaweedFSStorage(Storage):
     """
     Stockage UNIQUE de la GED. Trois modes, par ordre de priorité :
       1. pCloud (WebDAV)  : démonstration seulement, si PCLOUD_USER et PCLOUD_PASSWORD sont définis
-      2. temporaire /tmp  : sur Render sans pCloud (fichiers perdus au redémarrage)
-      3. SeaweedFS        : production (serveurs de la collectivité) ; voir docs/SECURITE.md
+      2. temporaire /tmp  : sur Render sans pCloud, ou si GED_STOCKAGE_TEMPORAIRE=1 (essai local, tests) ;
+                            fichiers perdus au redémarrage
+      3. SeaweedFS        : production (serveurs de la collectivité) ; voir docs/SECURITE.md.
+                            S'il ne répond pas, le dépôt est refusé (StockageIndisponible), jamais écrit ailleurs.
     """
 
     _pcloud_dossier_pret = False   # le dossier n'est créé qu'une fois par processus
@@ -89,15 +105,15 @@ class SeaweedFSStorage(Storage):
             self.use_temporary = False
             return
 
-        # --- MODE temporaire sur Render ---
-        self.use_temporary = is_render_environment()
+        # --- MODE temporaire : Render sans pCloud, ou demandé explicitement ---
+        self.use_temporary = is_render_environment() or getattr(settings, 'GED_STOCKAGE_TEMPORAIRE', False)
 
         if self.use_temporary:
             self.temp_dir = _dossier_temporaire()
             os.makedirs(self.temp_dir, exist_ok=True)
             logger.info(f"📁 Stockage TEMPORAIRE activé: {self.temp_dir}")
         else:
-            logger.info(f"🌿 Tentative SeaweedFS: {self.master_url}")
+            logger.info(f"🌿 Stockage SeaweedFS: {self.master_url}")
     
     # ==================== CŒUR DU STOCKAGE ====================
     
@@ -108,16 +124,8 @@ class SeaweedFSStorage(Storage):
             return self._save_pcloud(name, content)
         if self.use_temporary:
             return self._save_temporary(name, content)
-        else:
-            # Essayer le vrai SeaweedFS, fallback temporaire si échec
-            try:
-                return self._save_seaweedfs(name, content)
-            except Exception as e:
-                logger.warning(f"SeaweedFS échoué, fallback temporaire: {e}")
-                self.use_temporary = True
-                self.temp_dir = _dossier_temporaire()
-                os.makedirs(self.temp_dir, exist_ok=True)
-                return self._save_temporary(name, content)
+        # Aucun repli : un fichier écrit ailleurs ne serait plus retrouvé une fois SeaweedFS revenu
+        return self._save_seaweedfs(name, content)
     
     def _save_temporary(self, name, content):
         """Sauvegarde temporaire (pour Render)"""
@@ -141,7 +149,7 @@ class SeaweedFSStorage(Storage):
         return fid
     
     def _save_seaweedfs(self, name, content):
-        """Votre code REST API original (pour local)"""
+        """Envoie le fichier à SeaweedFS ; lève StockageIndisponible si l'envoi n'aboutit pas."""
         try:
             response = requests.get(f"{self.master_url}/dir/assign", timeout=5)
             response.raise_for_status()
@@ -158,9 +166,9 @@ class SeaweedFSStorage(Storage):
             logger.info(f"✅ [SeaweedFS] {name} → {assignment['fid']}")
             return assignment['fid']
             
-        except requests.exceptions.RequestException as e:
-            logger.error(f"❌ Erreur SeaweedFS: {e}")
-            raise
+        except (requests.exceptions.RequestException, KeyError, ValueError) as e:
+            logger.error(f"❌ Erreur SeaweedFS, dépôt refusé : {e!r}")
+            raise StockageIndisponible() from e
     
     def open(self, name, mode='rb'):
         """Ouvre un fichier par son FID ; il est rendu EN CLAIR (déchiffré s'il était chiffré)."""

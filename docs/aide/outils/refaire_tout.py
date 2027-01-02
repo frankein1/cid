@@ -55,7 +55,8 @@ def refaire(numero, nom):
     base, port = f"captures_aide_{numero}", 8100 + numero
     raw = JOURNAUX / nom
     raw.mkdir(parents=True, exist_ok=True)
-    env = {**os.environ, "ALWAYSDATA_NAME": base, "CID_URL": f"http://127.0.0.1:{port}", "RAW": str(raw)}
+    env = {**os.environ, "ALWAYSDATA_NAME": base, "CID_URL": f"http://127.0.0.1:{port}", "RAW": str(raw),
+           "GED_STOCKAGE_TEMPORAIRE": "1"}
     env["CAPTURE_ADMIN"] = "captures_admin"
     env["EMAIL_BACKEND"] = "django.core.mail.backends.locmem.EmailBackend"  # les courriels restent en mémoire, rien ne part
     if nom == "captures":  # la fiche « Se connecter » montre un mot de passe provisoire

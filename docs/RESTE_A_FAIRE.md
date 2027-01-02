@@ -1,17 +1,16 @@
 <!-- docs/RESTE_A_FAIRE.md -->
 # Où en est CID, et ce qui reste à faire
 
-État au 1er janvier 2027 (branche `render`, après la PR 182). À lire en premier pour reprendre le projet.
+État au 2 janvier 2027 (branche `render`). À lire en premier pour reprendre le projet.
 
 ## Où en est le code
 
 - L'installation à partir de zéro fonctionne (`INSTALLATION.md`).
-- 679 tests, aucun échec, 3 ignorés ; la CI les lance tous, sur `render` et sur chaque pull request.
+- 686 tests, aucun échec, 3 ignorés ; la CI les lance tous, sur `render` et sur chaque pull request.
 - Aucune migration oubliée.
 
 ## 1. À corriger d'abord (petits travaux)
 
-- [ ] **GED : refuser un dépôt quand SeaweedFS ne répond pas.** Aujourd'hui `ged/storage.py` écrit le document dans le stockage temporaire sans prévenir l'agent, et CID ne sait plus le rouvrir ensuite (`SECURITE.md`). À faire avant toute mise en production.
 - [ ] **Django** : le réglage `EMAIL_BACKEND` est annoncé comme obsolète, à remplacer par `MAILERS` avant Django 2028.
 - [ ] **Style du code** : relevé `ruff` non bloquant dans la CI, code pas encore mis aux normes.
 

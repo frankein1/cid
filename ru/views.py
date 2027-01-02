@@ -346,9 +346,10 @@ def ajouter_piece(request, pk):
             )
             journaliser(demande, "PIECE_AJOUTEE", request.user, form.cleaned_data["titre"])
             messages.success(request, "La pièce a été versée à la GED sécurisée.")
-        except Exception:
+        except Exception as exc:
+            from ged.storage import texte_echec
             logger.exception("Échec du dépôt GED d'une pièce RU %s", demande.pk)
-            messages.error(request, "La GED n'a pas pu enregistrer cette pièce.")
+            messages.error(request, texte_echec(exc, "La GED n'a pas pu enregistrer cette pièce."))
     else:
         messages.error(request, "Vérifiez le titre et le fichier PDF (format / taille autorisés).")
     return redirect("ru:detail", pk=demande.pk)
